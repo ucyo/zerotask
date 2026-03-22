@@ -3,6 +3,12 @@
 ## [Unreleased]
 
 ### Added
+- M2.1: `src/types/client.ts` — `ClientTask` type (dates as ISO strings matching JSON API)
+- M2.1: `src/hooks/useTasks.ts` — fetch hook for inbox/done task lists
+- M2.1: `src/components/Sidebar.tsx` — dark sidebar with Inbox/Done nav and live count badges
+- M2.1: `src/components/Layout.tsx` — sidebar + stacked right panel (task list top, detail bottom)
+- M2.1: `src/app/page.tsx` — replaced default Next.js page with Layout
+- M2.1: `src/app/layout.tsx` — updated title to ZeroTask, consistent light theme
 - `make docs-check` — shows ✅/⚠️ status of cornerstone docs (SPEC, PROGRESS, CONTRACTS, AGENTS)
 - `make check` now includes `docs-check` in the full gate validation
 

@@ -1,0 +1,16 @@
+/**
+ * Client-side task type — mirrors Task from contracts/task.ts
+ * but with dates as ISO strings (as returned by the JSON API).
+ */
+export type ClientTask = {
+  id:          string
+  title:       string
+  description: string | null
+  status:      'inbox' | 'done'
+  tag:         'waiting' | 'reference' | null
+  dueDate:     string | null   // ISO 8601 or null
+  snoozeUntil: string | null   // ISO 8601 or null
+  parentId:    string | null
+  createdAt:   string          // ISO 8601
+  updatedAt:   string          // ISO 8601
+}

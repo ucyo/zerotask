@@ -19,6 +19,9 @@
 
 ## Current: M2 - App Shell & Task List
 
+- [x] M2.1: completed - three-panel layout, dark sidebar, useTasks hook, inbox/done counts
+  - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (52/52 pass, UI not unit-tested)
+
 ## Notes
 - Boundary strategy: TypeScript strict mode + Zod schemas + Vitest
 - Stack: Next.js 14 App Router, SQLite via Drizzle ORM + better-sqlite3, Tailwind CSS

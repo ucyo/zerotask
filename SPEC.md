@@ -102,12 +102,12 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 > **Architecture Note:** Email-client layout: narrow left sidebar (Inbox / Done counts), main list panel, right detail panel. List panel shows tasks with title, description snippet, tag badge, due date, overdue highlight. Inbox count badge on sidebar shows number of non-snoozed inbox tasks. State managed with React `useState` + `useEffect` with SWR or plain fetch. No external state library.
 
 #### M2.1 - App shell layout
-- [ ] Create `src/components/Layout.tsx` — three-panel email-client layout using Tailwind (sidebar + list + detail)
-- [ ] Create `src/components/Sidebar.tsx` — "Inbox" and "Done" nav links with count badges
-- [ ] Create `app/page.tsx` — root page rendering Layout with default view = inbox
-- [ ] Create `src/hooks/useTasks.ts` — custom hook fetching tasks from `GET /api/tasks?view=inbox|done`, exposes `tasks`, `loading`, `error`, `refresh`
-- [ ] Wire Sidebar counts to `useTasks` inbox count
-- [ ] Apply base Tailwind theme — dark or light, email-client aesthetic (dense, readable, monospace hints)
+- [x] Create `src/components/Layout.tsx` — three-panel email-client layout using Tailwind (sidebar + list + detail)
+- [x] Create `src/components/Sidebar.tsx` — "Inbox" and "Done" nav links with count badges
+- [x] Create `app/page.tsx` — root page rendering Layout with default view = inbox
+- [x] Create `src/hooks/useTasks.ts` — custom hook fetching tasks from `GET /api/tasks?view=inbox|done`, exposes `tasks`, `loading`, `error`, `refresh`
+- [x] Wire Sidebar counts to `useTasks` inbox count
+- [x] Apply base Tailwind theme — dark or light, email-client aesthetic (dense, readable, monospace hints)
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M2.2 - Task list with preview, badges, overdue
