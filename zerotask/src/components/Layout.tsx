@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Sidebar } from './Sidebar'
 import { TaskList } from './TaskList'
 import { TaskDetail, TaskDetailEmpty } from './TaskDetail'
@@ -26,9 +26,10 @@ export function Layout() {
   const [view,          setView]          = useState<'inbox' | 'done'>('inbox')
   const [selectedTask,  setSelectedTask]  = useState<ClientTask | null>(null)
   const [showCapture,   setShowCapture]   = useState(false)
-  const [showSnooze,    setShowSnooze]    = useState(false)
-  const [showFollowUp,  setShowFollowUp]  = useState(false)
-  const [showHelp,      setShowHelp]      = useState(false)
+  const [showSnooze,      setShowSnooze]      = useState(false)
+  const [showFollowUp,    setShowFollowUp]    = useState(false)
+  const [showHelp,        setShowHelp]        = useState(false)
+  const [bannerDismissed, setBannerDismissed] = useState(false)
 
   const inbox = useTasks('inbox')
   const done  = useTasks('done')
@@ -39,6 +40,18 @@ export function Layout() {
     setView(next)
     setSelectedTask(null)
   }
+
+  // ── Dynamic page title ───────────────────────────────────────────────────────
+  useEffect(() => {
+    const n = inbox.tasks.length
+    document.title = n > 0 ? `ZeroTask — Inbox (${n})` : 'ZeroTask — Inbox'
+  }, [inbox.tasks.length])
+
+  // Tasks that have returned from snooze (snoozeUntil is in the past but set)
+  const resurfaced = view === 'inbox'
+    ? inbox.tasks.filter(t => t.snoozeUntil !== null && new Date(t.snoozeUntil) <= new Date())
+    : []
+  const showBanner = resurfaced.length > 0 && !bannerDismissed
 
   // ── Keyboard shortcut actions ────────────────────────────────────────────────
 
@@ -112,10 +125,29 @@ export function Layout() {
             <h2 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">
               {view === 'inbox' ? 'Inbox' : 'Done'}
             </h2>
-            {current.loading && (
-              <span className="text-xs text-gray-400">loading…</span>
-            )}
+            <span className={`ml-1 text-xs text-gray-400 font-mono transition-opacity duration-200
+                             ${current.loading ? 'opacity-100' : 'opacity-0'}`}>
+              ↻
+            </span>
           </div>
+
+          {/* Resurface banner */}
+          {showBanner && (
+            <div className="flex items-center gap-2 px-4 py-2 bg-amber-50 border-b border-amber-100 text-xs text-amber-700">
+              <span>🔔</span>
+              <span className="flex-1">
+                {resurfaced.length === 1
+                  ? '1 task returned from snooze'
+                  : `${resurfaced.length} tasks returned from snooze`}
+              </span>
+              <button
+                onClick={() => setBannerDismissed(true)}
+                className="text-amber-400 hover:text-amber-600 font-medium"
+              >
+                ✕
+              </button>
+            </div>
+          )}
 
           {/* Task list */}
           <div className="flex-1 overflow-y-auto">

@@ -3,7 +3,14 @@
 ## [Unreleased]
 
 ### Added
-- M5.2: `src/hooks/useKeyboardShortcuts.ts` — global shortcut hook, ignores inputs/textareas
+- M5.3: dynamic page title — "ZeroTask — Inbox (N)" updates on every refresh
+- M5.3: emoji favicon (✓ SVG) via layout.tsx metadata
+- M5.3: snooze resurface banner — amber dismissible banner when tasks return from snooze
+- M5.3: subtle ↻ refresh spinner in list panel header
+- M5.2: `src/hooks/useKeyboardShortcuts.ts`
+
+### Fixed
+- M5.3: resurface banner no longer reappears after every action (was resetting dismissed state on each inbox refresh) — global shortcut hook, ignores inputs/textareas
 - M5.2: `src/components/ShortcutsHelp.tsx` — grouped help overlay (Navigation/Create/Status/Schedule/App)
 - M5.2: shortcuts: `c` capture, `d` done, `w` waiting, `r` reference, `s` snooze, `f` follow-up, `j/k` navigate, `?` help
 - M5.1: `src/components/QuickCapture.tsx` — quick task capture modal with expandable fields

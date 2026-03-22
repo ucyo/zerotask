@@ -38,13 +38,15 @@
 - [x] M4.2: completed - tree API route, ClientTaskTree type, TaskLineage component, 5 tree integration tests
   - Gates: ✅ static | ✅ contract | ✅ integration (57/57 pass)
 
-## Current: M5 - Keyboard Shortcuts & Quick Capture
+## Completed: M5 - Keyboard Shortcuts & Quick Capture ✅
 
 - [x] M5.1: completed - QuickCapture modal, blue Compose button in sidebar, Enter to submit, expandable fields
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (57/57 pass)
 - [x] M5.2: completed - useKeyboardShortcuts hook, all 8 shortcuts wired, grouped ShortcutsHelp overlay
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (57/57 pass)
   - Shortcuts: c=capture, d=done, w=waiting, r=reference, s=snooze, f=follow-up, j/k=navigate, ?=help
+- [x] M5.3: completed - dynamic page title, emoji favicon, resurface banner (fixed bug: banner no longer reappears after actions)
+  - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (57/57 pass)
 
 ## Notes
 - Boundary strategy: TypeScript strict mode + Zod schemas + Vitest

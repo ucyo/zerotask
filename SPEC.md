@@ -183,8 +183,8 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M5.3 - Final polish
-- [ ] Add snooze auto-resurface indicator — small banner "X tasks returned from snooze" when inbox loads and snoozed tasks have become due
-- [ ] Ensure consistent loading states (skeleton or spinner) on list and detail pane
-- [ ] Add favicon and page title ("ZeroTask — Inbox (N)")
-- [ ] Verify full keyboard-only workflow: open app → `c` to create → `j/k` to navigate → `e` to done → works end to end
+- [x] Add snooze auto-resurface indicator — small banner "X tasks returned from snooze" when inbox loads and snoozed tasks have become due
+- [x] Ensure consistent loading states (skeleton or spinner) on list and detail pane
+- [x] Add favicon and page title ("ZeroTask — Inbox (N)")
+- [x] Verify full keyboard-only workflow: open app → `c` to create → `j/k` to navigate → `d` to done → works end to end
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->

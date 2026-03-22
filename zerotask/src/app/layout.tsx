@@ -16,6 +16,9 @@ const geistMono = localFont({
 export const metadata: Metadata = {
   title: 'ZeroTask',
   description: 'Inbox Zero for your tasks',
+  icons: {
+    icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="85">✓</text></svg>',
+  },
 }
 
 export default function RootLayout({
