@@ -3,21 +3,23 @@
 import { useState, useEffect } from 'react'
 import type { ClientTask } from '@/types/client'
 import { TaskActions } from './TaskActions'
+import { TaskLineage } from './TaskLineage'
 
 type Props = {
-  task:     ClientTask
-  onUpdate: () => void
-  onDone:   () => void
+  task:       ClientTask
+  onUpdate:   () => void
+  onDone:     () => void
+  onNavigate: (task: ClientTask) => void
 }
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error'
 
-export function TaskDetail({ task, onUpdate, onDone }: Props) {
+export function TaskDetail({ task, onUpdate, onDone, onNavigate }: Props) {
   const [title,       setTitle]       = useState(task.title)
   const [description, setDescription] = useState(task.description ?? '')
   const [dueDate,     setDueDate]     = useState(toDateInput(task.dueDate))
   const [saveState,   setSaveState]   = useState<SaveState>('idle')
-  const [parentTitle, setParentTitle] = useState<string | null>(null)
+
 
   // Reset fields when selected task changes
   useEffect(() => {
@@ -27,14 +29,6 @@ export function TaskDetail({ task, onUpdate, onDone }: Props) {
     setSaveState('idle')
   }, [task.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Fetch parent task title if linked
-  useEffect(() => {
-    if (!task.parentId) { setParentTitle(null); return }
-    fetch(`/api/tasks/${task.parentId}`)
-      .then(r => r.json())
-      .then((data: { data?: ClientTask }) => setParentTitle(data.data?.title ?? null))
-      .catch(() => setParentTitle(null))
-  }, [task.parentId])
 
   async function patch(body: Record<string, unknown>) {
     setSaveState('saving')
@@ -162,18 +156,6 @@ export function TaskDetail({ task, onUpdate, onDone }: Props) {
           </div>
         )}
 
-        {/* Parent task */}
-        {task.parentId && parentTitle && (
-          <div className="flex items-center gap-3">
-            <span className="text-xs text-gray-400 font-mono uppercase tracking-wide w-20">
-              Origin
-            </span>
-            <span className="text-sm text-blue-500 hover:underline cursor-pointer">
-              ↑ {parentTitle}
-            </span>
-          </div>
-        )}
-
         {/* Created */}
         <div className="flex items-center gap-3 pt-1">
           <span className="text-xs text-gray-300 font-mono uppercase tracking-wide w-20">
@@ -185,6 +167,9 @@ export function TaskDetail({ task, onUpdate, onDone }: Props) {
             })}
           </span>
         </div>
+
+        {/* Lineage tree */}
+        <TaskLineage task={task} onNavigate={onNavigate} />
 
       </div>
       </div> {/* end scrollable content */}

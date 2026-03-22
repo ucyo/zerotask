@@ -14,3 +14,13 @@ export type ClientTask = {
   createdAt:   string          // ISO 8601
   updatedAt:   string          // ISO 8601
 }
+
+/**
+ * Recursive lineage tree — mirrors TaskTree from contracts/task.ts
+ * but using ClientTask (dates as strings).
+ */
+export type ClientTaskTree = {
+  task:     ClientTask
+  parent:   ClientTaskTree | null
+  children: ClientTaskTree[]
+}

@@ -31,10 +31,14 @@
 - [x] M3.2: completed - TaskActions toolbar (Done, Waiting, Reference, Snooze), SnoozePopover with quick picks
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (52/52 pass)
 
-## Current: M4 - Follow-up Tasks & Lineage
+## Completed: M4 - Follow-up Tasks & Lineage
 
 - [x] M4.1: completed - FollowUpModal, ↩ Follow-up button in action bar, parent stays selected after creation
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (52/52 pass)
+- [x] M4.2: completed - tree API route, ClientTaskTree type, TaskLineage component, 5 tree integration tests
+  - Gates: ✅ static | ✅ contract | ✅ integration (57/57 pass)
+
+## Current: M5 - Keyboard Shortcuts & Quick Capture
 
 ## Notes
 - Boundary strategy: TypeScript strict mode + Zod schemas + Vitest

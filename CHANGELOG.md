@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Added
+- M4.2: `app/api/tasks/[id]/tree/route.ts` — GET endpoint returning full TaskTree
+- M4.2: `src/components/TaskLineage.tsx` — ancestor chain + follow-ups list, each clickable
+- M4.2: `src/types/client.ts` — added `ClientTaskTree` recursive type
+- M4.2: `tests/integration/task_tree.test.ts` — 5 tree integration tests
 - M4.1: `src/components/FollowUpModal.tsx` — modal for creating follow-up tasks linked to a parent
 - M4.1: `TaskActions.tsx` — added ↩ Follow-up button
 - M3.2: `src/components/TaskActions.tsx` — Done/Waiting/Reference/Snooze action toolbar

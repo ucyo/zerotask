@@ -155,12 +155,12 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M4.2 - Lineage tree view
-- [ ] Add `getTree(id: string): TaskTree` method to `TaskService` — fetches task + all ancestors (walk `parent_id` up) + all descendants (walk children down)
-- [ ] 🔒 Define `TaskTree` type in `contracts/task.ts` — `{ task: Task, parent: TaskTree | null, children: TaskTree[] }`
-- [ ] Create `app/api/tasks/[id]/tree/route.ts` — `GET` returns `TaskTree`
-- [ ] Create `src/components/TaskLineage.tsx` — renders ancestor chain at top ("originated from → ... → parent") and children list at bottom ("follow-ups: ..."), each item clickable to navigate to that task
-- [ ] Wire `TaskLineage` into `TaskDetail.tsx`
-- [ ] 🧪 Write integration test in `tests/integration/task_tree.test.ts` — verifies tree is built correctly for a 3-level chain
+- [x] Add `getTree(id: string): TaskTree` method to `TaskService` — fetches task + all ancestors (walk `parent_id` up) + all descendants (walk children down)
+- [x] 🔒 Define `TaskTree` type in `contracts/task.ts` — `{ task: Task, parent: TaskTree | null, children: TaskTree[] }`
+- [x] Create `app/api/tasks/[id]/tree/route.ts` — `GET` returns `TaskTree`
+- [x] Create `src/components/TaskLineage.tsx` — renders ancestor chain at top ("originated from → ... → parent") and children list at bottom ("follow-ups: ..."), each item clickable to navigate to that task
+- [x] Wire `TaskLineage` into `TaskDetail.tsx`
+- [x] 🧪 Write integration test in `tests/integration/task_tree.test.ts` — verifies tree is built correctly for a 3-level chain
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 ---
