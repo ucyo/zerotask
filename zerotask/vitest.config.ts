@@ -6,8 +6,12 @@ export default defineConfig({
     environment: 'node',
     globals: true,
     include: ['tests/**/*.test.ts'],
-    // Run tests serially — they all share the same SQLite file
+    // Run test files serially — they share the same SQLite file
     fileParallelism: false,
+    env: {
+      // Tests use a separate DB so they never touch zerotask.db
+      DATABASE_PATH: path.join(path.resolve(__dirname), 'zerotask-test.db'),
+    },
   },
   resolve: {
     alias: {

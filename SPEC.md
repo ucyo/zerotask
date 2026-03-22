@@ -49,13 +49,13 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M0.2 - Database schema and migrations
-- [ ] 🔒 Define `TaskRow` schema in `contracts/task.ts` — Zod schema matching the DB shape
-- [ ] Create `src/db/schema.ts` — Drizzle schema for `tasks` table with all columns
-- [ ] Create `drizzle.config.ts` — Drizzle Kit config pointing to `zerotask.db`
-- [ ] Run `drizzle-kit generate` to produce migration files in `src/db/migrations/`
-- [ ] Create `src/db/migrate.ts` — runs migrations on startup
-- [ ] Wire migration into `src/db/client.ts` so DB is always up to date on boot
-- [ ] 🧪 Write integration test in `tests/integration/db.test.ts` — verifies DB file is created, `tasks` table exists, and a row can be inserted and retrieved
+- [x] 🔒 Define `TaskRow` schema in `contracts/task.ts` — Zod schema matching the DB shape
+- [x] Create `src/db/schema.ts` — Drizzle schema for `tasks` table with all columns
+- [x] Create `drizzle.config.ts` — Drizzle Kit config pointing to `zerotask.db`
+- [x] Run `drizzle-kit generate` to produce migration files in `src/db/migrations/`
+- [x] Create `src/db/migrate.ts` — runs migrations on startup
+- [x] Wire migration into `src/db/client.ts` so DB is always up to date on boot
+- [x] 🧪 Write integration test in `tests/integration/db.test.ts` — verifies DB file is created, `tasks` table exists, and a row can be inserted and retrieved
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 ---

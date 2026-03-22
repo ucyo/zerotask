@@ -1,17 +1,23 @@
 import Database from 'better-sqlite3'
+import { drizzle } from 'drizzle-orm/better-sqlite3'
 import path from 'path'
+import * as schema from './schema'
+import { runMigrations } from './migrate'
 
-const DB_PATH = path.join(process.cwd(), 'zerotask.db')
+const DB_PATH =
+  process.env['DATABASE_PATH'] ?? path.join(process.cwd(), 'zerotask.db')
 
-// Singleton: reuse the same connection across the process
-let _db: Database.Database | null = null
+type DbInstance = ReturnType<typeof drizzle<typeof schema>>
 
-export function getDb(): Database.Database {
+let _db: DbInstance | null = null
+
+export function getDb(): DbInstance {
   if (!_db) {
-    _db = new Database(DB_PATH)
-    // Enable WAL mode for better concurrent read performance
-    _db.pragma('journal_mode = WAL')
-    _db.pragma('foreign_keys = ON')
+    const sqlite = new Database(DB_PATH)
+    sqlite.pragma('journal_mode = WAL')
+    sqlite.pragma('foreign_keys = ON')
+    _db = drizzle(sqlite, { schema })
+    runMigrations(_db)
   }
   return _db
 }

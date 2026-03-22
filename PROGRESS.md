@@ -1,9 +1,13 @@
 # Progress
 
-## Current: M0 - Project Setup
+## Completed: M0 - Project Setup
 
 - [x] M0.1: completed - Next.js 14 scaffolded, all deps installed, folder structure created, DB client singleton
-  - Gates: ✅ static (`tsc --noEmit` clean) | ✅ contract (n/a) | ✅ integration (no tests yet, `--passWithNoTests`)
+  - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (no tests yet)
+- [x] M0.2: completed - Drizzle schema, migrations generated, DB client upgraded, integration tests
+  - Gates: ✅ static (`tsc --noEmit` clean) | ✅ contract (TaskRowSchema validates) | ✅ integration (6/6 pass)
+
+## Current: M1 - Database & Core API
 
 ## Notes
 - Boundary strategy: TypeScript strict mode + Zod schemas + Vitest
@@ -12,6 +16,6 @@
 - Snooze resurface handled at query time (snooze_until <= now)
 - Reference tag moves task to done; Waiting tag keeps task in inbox
 - Follow-up tasks linked via parent_id forming a lineage tree
-- Added `noUncheckedIndexedAccess` + `noImplicitReturns` to tsconfig for extra strictness
-- Vitest config uses `fileParallelism: false` so all tests share the same SQLite file safely
-- `npm test` uses `--passWithNoTests` so the gate doesn't fail on empty suites
+- Tests use `DATABASE_PATH=zerotask-test.db` (set in vitest.config.ts) — never touches zerotask.db
+- `drizzle-kit generate` produced `src/db/migrations/0000_conscious_payback.sql`
+- DB client singleton uses `ReturnType<typeof drizzle<typeof schema>>` to avoid explicit type import

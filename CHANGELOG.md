@@ -3,6 +3,13 @@
 ## [Unreleased]
 
 ### Added
+- M0.2: `contracts/task.ts` — `TaskRowSchema` Zod contract for raw DB rows
+- M0.2: `src/db/schema.ts` — Drizzle `tasks` table definition
+- M0.2: `drizzle.config.ts` — Drizzle Kit config
+- M0.2: `src/db/migrations/` — generated SQL migration for `tasks` table
+- M0.2: `src/db/migrate.ts` — `runMigrations()` wired into DB client on first boot
+- M0.2: `src/db/client.ts` — upgraded to return Drizzle ORM instance, auto-migrates on startup
+- M0.2: `tests/integration/db.test.ts` — 4 integration tests: DB creation, table existence, insert/retrieve, schema validation
 - `Makefile` — `make test`, `make typecheck`, `make check`, `make dev`, `make build`, `make lint`, `make test-watch`
 - `tests/integration/sanity.test.ts` — placeholder tests to verify Vitest setup works
 - Dev server now runs on port 8000
