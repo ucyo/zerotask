@@ -23,8 +23,8 @@ The app lives in `zerotask/`. All commands below are run from there unless state
 ## Setup
 
 ```bash
-cd zerotask
-npm install        # install dependencies
+# All make commands are run from the workspace root (where the Makefile lives)
+npm install --prefix zerotask   # install dependencies
 make dev           # start dev server on http://localhost:8000
 make test          # run all tests
 make typecheck     # TypeScript strict check
@@ -71,8 +71,10 @@ zerotask/
   contracts/        ← Zod schemas and TypeScript interfaces (boundary layer)
   src/
     app/            ← Next.js App Router pages and API routes
+      api/tasks/    ← REST endpoints (GET/POST tasks, done, tag, snooze, followup)
     components/     ← React components
     hooks/          ← React hooks
+    lib/            ← Shared utilities (api-helpers.ts)
     services/       ← Business logic (implements contracts/)
     db/             ← Drizzle schema, client, migrations
   tests/

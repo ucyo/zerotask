@@ -10,7 +10,7 @@
 |---|---|
 | **Language** | TypeScript 5, strict mode |
 | **Interface enforcement** | TypeScript `interface` + strict mode (`noImplicitAny`, `strictNullChecks`) |
-| **Data validation** | Zod v3 |
+| **Data validation** | Zod v4 (v4.3.6 installed — API compatible with v3 for all used features) |
 | **Test framework** | Vitest |
 | **Static checker** | `tsc --noEmit` |
 
@@ -185,6 +185,21 @@ export const SnoozeTaskBodySchema = z.object({
   until: z.string().datetime(),  // ISO 8601
 })
 export type SnoozeTaskBody = z.infer<typeof SnoozeTaskBodySchema>
+```
+
+---
+
+### API Response Helpers
+
+**File:** `src/lib/api-helpers.ts`
+
+Shared utilities used by all route handlers. Not a Zod schema boundary, but a consistent response-shaping contract:
+
+```typescript
+ok(data, status?)      // 200 { data: T }
+badRequest(details)    // 400 { error: 'Validation failed', details }
+notFound(message)      // 404 { error: message }
+serverError(message?)  // 500 { error: message }
 ```
 
 ---

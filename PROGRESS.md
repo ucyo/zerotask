@@ -5,9 +5,9 @@
 - [x] M0.1: completed - Next.js 14 scaffolded, all deps installed, folder structure created, DB client singleton
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (no tests yet)
 - [x] M0.2: completed - Drizzle schema, migrations generated, DB client upgraded, integration tests
-  - Gates: ✅ static (`tsc --noEmit` clean) | ✅ contract (TaskRowSchema validates) | ✅ integration (6/6 pass)
+  - Gates: ✅ static | ✅ contract (TaskRowSchema validates) | ✅ integration (6/6 pass)
 
-## Current: M1 - Database & Core API
+## Completed: M1 - Database & Core API
 
 - [x] M1.1: completed - TaskService interface, full Task/Input schemas, API body schemas, 27 test stubs
   - Gates: ✅ static | ✅ contract | ✅ integration (6 pass, 27 todo)
@@ -17,13 +17,19 @@
   - Gates: ✅ static | ✅ contract | ✅ integration (52/52 pass)
   - Deviation: `NextRequest` → `Request` in handlers (no Next.js-specific features used)
 
+## Current: M2 - App Shell & Task List
+
 ## Notes
 - Boundary strategy: TypeScript strict mode + Zod schemas + Vitest
 - Stack: Next.js 14 App Router, SQLite via Drizzle ORM + better-sqlite3, Tailwind CSS
 - Single-user app, no authentication
+- Zod v4.3.6 installed (not v3 — API is mostly compatible, `.nullable()`, `.datetime()` all work the same)
 - Snooze resurface handled at query time (snooze_until <= now)
 - Reference tag moves task to done; Waiting tag keeps task in inbox
 - Follow-up tasks linked via parent_id forming a lineage tree
 - Tests use `DATABASE_PATH=zerotask-test.db` (set in vitest.config.ts) — never touches zerotask.db
 - `drizzle-kit generate` produced `src/db/migrations/0000_conscious_payback.sql`
 - DB client singleton uses `ReturnType<typeof drizzle<typeof schema>>` to avoid explicit type import
+- `src/lib/api-helpers.ts` — shared response helpers (ok, badRequest, notFound, serverError)
+- Route handlers accept standard `Request` not `NextRequest` — makes them testable without Next.js runtime
+- 52 integration tests passing across 4 test files

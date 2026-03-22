@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed
+- `PROGRESS.md` — M1 moved to Completed, Current updated to M2; added Zod v4 note and api-helpers note
+- `CONTRACTS.md` — corrected Zod version from v3 to v4; added `api-helpers.ts` response contract
+- `AGENTS.md` — fixed setup commands (Makefile at workspace root); added `src/lib/` to project structure
+
 ### Added
 - M1.3: `src/lib/api-helpers.ts` — shared `ok()`, `badRequest()`, `notFound()`, `serverError()` response helpers
 - M1.3: `app/api/tasks/route.ts` — `GET /api/tasks?view=` and `POST /api/tasks`
