@@ -5,28 +5,39 @@ import { useEffect, useRef, useState } from 'react'
 type Props = {
   onSnooze: (until: Date) => void
   onClose:  () => void
+  modal?:   boolean   // render as a centered modal overlay (for keyboard shortcut)
 }
 
-export function SnoozePopover({ onSnooze, onClose }: Props) {
+export function SnoozePopover({ onSnooze, onClose, modal = false }: Props) {
   const ref                     = useRef<HTMLDivElement>(null)
   const [custom, setCustom]     = useState('')
 
-  // Close on outside click
+  // Close on outside click (popover mode)
   useEffect(() => {
+    if (modal) return
     function handle(e: MouseEvent) {
       if (ref.current && !ref.current.contains(e.target as Node)) onClose()
     }
     document.addEventListener('mousedown', handle)
     return () => document.removeEventListener('mousedown', handle)
+  }, [onClose, modal])
+
+  // Close on Escape
+  useEffect(() => {
+    function handle(e: KeyboardEvent) { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', handle)
+    return () => document.removeEventListener('keydown', handle)
   }, [onClose])
 
   function pick(d: Date) { onSnooze(d); onClose() }
 
-  return (
+  const panel = (
     <div
       ref={ref}
-      className="absolute top-full mt-1 left-0 z-50 bg-white border border-gray-200
-                 rounded-lg shadow-lg p-3 w-52 text-sm"
+      className={modal
+        ? 'bg-white rounded-xl shadow-xl p-4 w-64 text-sm'
+        : 'absolute top-full mt-1 left-0 z-50 bg-white border border-gray-200 rounded-lg shadow-lg p-3 w-52 text-sm'
+      }
     >
       <p className="text-xs text-gray-400 font-mono uppercase tracking-wide mb-2">
         Snooze until…
@@ -61,6 +72,19 @@ export function SnoozePopover({ onSnooze, onClose }: Props) {
       </div>
     </div>
   )
+
+  if (modal) {
+    return (
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-sm"
+        onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}
+      >
+        {panel}
+      </div>
+    )
+  }
+
+  return panel
 }
 
 function QuickOption({ label, onClick }: { label: string; onClick: () => void }) {

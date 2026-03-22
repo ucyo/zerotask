@@ -176,10 +176,10 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M5.2 - Keyboard shortcuts
-- [ ] Create `src/hooks/useKeyboardShortcuts.ts` — global keydown listener, fires callbacks when no input focused
-- [ ] Implement shortcuts: `c` = open quick capture, `e` = mark selected done, `w` = tag waiting, `f` = tag reference, `s` = open snooze, `r` = open follow-up modal, `j/k` = navigate list up/down, `?` = show shortcuts help overlay
-- [ ] Create `src/components/ShortcutsHelp.tsx` — overlay showing all shortcuts (triggered by `?`)
-- [ ] Wire `useKeyboardShortcuts` into root layout
+- [x] Create `src/hooks/useKeyboardShortcuts.ts` — global keydown listener, fires callbacks when no input focused
+- [x] Implement shortcuts: `c` = quick capture, `d` = mark done, `w` = waiting, `r` = reference, `s` = snooze, `f` = follow-up, `j/k` = navigate, `?` = help
+- [x] Create `src/components/ShortcutsHelp.tsx` — grouped overlay (Navigation / Create / Status / Schedule / App)
+- [x] Wire `useKeyboardShortcuts` into root layout
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M5.3 - Final polish

@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Added
+- M5.2: `src/hooks/useKeyboardShortcuts.ts` — global shortcut hook, ignores inputs/textareas
+- M5.2: `src/components/ShortcutsHelp.tsx` — grouped help overlay (Navigation/Create/Status/Schedule/App)
+- M5.2: shortcuts: `c` capture, `d` done, `w` waiting, `r` reference, `s` snooze, `f` follow-up, `j/k` navigate, `?` help
 - M5.1: `src/components/QuickCapture.tsx` — quick task capture modal with expandable fields
 - M5.1: `Sidebar.tsx` — blue ✏ New task compose button
 - M4.2: `app/api/tasks/[id]/tree/route.ts` — GET endpoint returning full TaskTree

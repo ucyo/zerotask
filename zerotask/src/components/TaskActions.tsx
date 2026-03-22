@@ -60,7 +60,7 @@ export function TaskActions({ task, onDone, onUpdate }: Props) {
           onClick={markDone}
           disabled={busy}
           active={false}
-          title="Mark done (e)"
+          title="Mark done (d)"
           className="text-green-700 hover:bg-green-50"
         >
           ✓ Done
@@ -89,7 +89,7 @@ export function TaskActions({ task, onDone, onUpdate }: Props) {
           onClick={() => setTag('reference')}
           disabled={busy}
           active={false}
-          title="Tag as reference — moves to done (f)"
+          title="Tag as reference — moves to done (r)"
           className="text-gray-600 hover:bg-blue-50 hover:text-blue-700"
         >
           📌 Reference
@@ -122,7 +122,7 @@ export function TaskActions({ task, onDone, onUpdate }: Props) {
         onClick={() => setFollowUpOpen(true)}
         disabled={busy}
         active={false}
-        title="Create follow-up (r)"
+        title="Create follow-up (f)"
         className="text-gray-600 hover:bg-purple-50 hover:text-purple-700"
       >
         ↩ Follow-up

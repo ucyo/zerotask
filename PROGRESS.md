@@ -42,6 +42,9 @@
 
 - [x] M5.1: completed - QuickCapture modal, blue Compose button in sidebar, Enter to submit, expandable fields
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (57/57 pass)
+- [x] M5.2: completed - useKeyboardShortcuts hook, all 8 shortcuts wired, grouped ShortcutsHelp overlay
+  - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (57/57 pass)
+  - Shortcuts: c=capture, d=done, w=waiting, r=reference, s=snooze, f=follow-up, j/k=navigate, ?=help
 
 ## Notes
 - Boundary strategy: TypeScript strict mode + Zod schemas + Vitest

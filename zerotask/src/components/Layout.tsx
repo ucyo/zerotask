@@ -5,7 +5,11 @@ import { Sidebar } from './Sidebar'
 import { TaskList } from './TaskList'
 import { TaskDetail, TaskDetailEmpty } from './TaskDetail'
 import { QuickCapture } from './QuickCapture'
+import { FollowUpModal } from './FollowUpModal'
+import { SnoozePopover } from './SnoozePopover'
+import { ShortcutsHelp } from './ShortcutsHelp'
 import { useTasks } from '@/hooks/useTasks'
+import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
 import type { ClientTask } from '@/types/client'
 
 export type LayoutState = {
@@ -22,6 +26,9 @@ export function Layout() {
   const [view,          setView]          = useState<'inbox' | 'done'>('inbox')
   const [selectedTask,  setSelectedTask]  = useState<ClientTask | null>(null)
   const [showCapture,   setShowCapture]   = useState(false)
+  const [showSnooze,    setShowSnooze]    = useState(false)
+  const [showFollowUp,  setShowFollowUp]  = useState(false)
+  const [showHelp,      setShowHelp]      = useState(false)
 
   const inbox = useTasks('inbox')
   const done  = useTasks('done')
@@ -32,6 +39,56 @@ export function Layout() {
     setView(next)
     setSelectedTask(null)
   }
+
+  // ── Keyboard shortcut actions ────────────────────────────────────────────────
+
+  function navigate(dir: 'up' | 'down') {
+    const list = current.tasks
+    if (list.length === 0) return
+    const idx  = selectedTask ? list.findIndex(t => t.id === selectedTask.id) : -1
+    const next = dir === 'down'
+      ? Math.min(idx + 1, list.length - 1)
+      : Math.max(idx - 1, 0)
+    setSelectedTask(list[next] ?? null)
+  }
+
+  async function kbdMarkDone() {
+    if (!selectedTask) return
+    await fetch(`/api/tasks/${selectedTask.id}/done`, { method: 'POST' })
+    setSelectedTask(null)
+    inbox.refresh(); done.refresh()
+  }
+
+  async function kbdToggleWaiting() {
+    if (!selectedTask) return
+    const tag = selectedTask.tag === 'waiting' ? null : 'waiting'
+    await fetch(`/api/tasks/${selectedTask.id}/tag`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tag }),
+    })
+    inbox.refresh(); done.refresh()
+  }
+
+  async function kbdReference() {
+    if (!selectedTask) return
+    await fetch(`/api/tasks/${selectedTask.id}/tag`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tag: 'reference' }),
+    })
+    inbox.refresh(); done.refresh()
+  }
+
+  useKeyboardShortcuts({
+    c: () => setShowCapture(true),
+    d: () => void kbdMarkDone(),
+    w: () => void kbdToggleWaiting(),
+    r: () => void kbdReference(),
+    s: () => { if (selectedTask) setShowSnooze(true) },
+    f: () => { if (selectedTask) setShowFollowUp(true) },
+    j: () => navigate('down'),
+    k: () => navigate('up'),
+    '?': () => setShowHelp(true),
+  })
 
   return (
     <div className="flex h-screen overflow-hidden bg-white">
@@ -88,13 +145,40 @@ export function Layout() {
         </div>
 
       </div>
-      {/* Quick capture modal */}
+      {/* Quick capture */}
       {showCapture && (
         <QuickCapture
           onCreated={() => { inbox.refresh(); done.refresh() }}
           onClose={() => setShowCapture(false)}
         />
       )}
+
+      {/* Snooze modal (keyboard shortcut) */}
+      {showSnooze && selectedTask && (
+        <SnoozePopover
+          modal
+          onSnooze={async (until) => {
+            await fetch(`/api/tasks/${selectedTask.id}/snooze`, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ until: until.toISOString() }),
+            })
+            inbox.refresh(); done.refresh()
+          }}
+          onClose={() => setShowSnooze(false)}
+        />
+      )}
+
+      {/* Follow-up modal (keyboard shortcut) */}
+      {showFollowUp && selectedTask && (
+        <FollowUpModal
+          parentTask={selectedTask}
+          onCreated={() => { inbox.refresh(); done.refresh() }}
+          onClose={() => setShowFollowUp(false)}
+        />
+      )}
+
+      {/* Shortcuts help */}
+      {showHelp && <ShortcutsHelp onClose={() => setShowHelp(false)} />}
 
     </div>
   )
