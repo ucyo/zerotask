@@ -69,6 +69,10 @@ Run `make docs-check` to see their status at any time.
 | `CONTRACTS.md` | Update if any boundary interface or Zod schema changed |
 | `CHANGELOG.md` | Add entry under `[Unreleased]` describing what was added/changed |
 
+Run `make docs-check` to see which files have uncommitted changes. If a file shows ✅
+it is already committed and up to date — no action needed. If it shows ⚠️ it has
+pending changes that should be reviewed before committing.
+
 > If you are unsure whether CONTRACTS.md needs updating, ask: "Did I add, remove, or
 > change any function signature, data schema, or API response shape?" If yes — update it.
 

@@ -1,14 +1,10 @@
-.PHONY: test typecheck lint dev build help install-hooks docs-check check
+.PHONY: test typecheck lint dev build help docs-check check
 
 APP_DIR := zerotask
 DOCS     := SPEC.md PROGRESS.md CONTRACTS.md AGENTS.md
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
-
-install-hooks: ## Activate git hooks from .githooks/ (run once after cloning)
-	git config core.hooksPath .githooks
-	@echo "✅  Git hooks installed from .githooks/"
 
 docs-check: ## Show whether cornerstone docs have uncommitted changes
 	@echo "--- Cornerstone doc status ---"
