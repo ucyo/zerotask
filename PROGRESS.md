@@ -9,6 +9,9 @@
 
 ## Current: M1 - Database & Core API
 
+- [x] M1.1: completed - TaskService interface, full Task/Input schemas, API body schemas, 27 test stubs
+  - Gates: ✅ static | ✅ contract | ✅ integration (6 pass, 27 todo)
+
 ## Notes
 - Boundary strategy: TypeScript strict mode + Zod schemas + Vitest
 - Stack: Next.js 14 App Router, SQLite via Drizzle ORM + better-sqlite3, Tailwind CSS

@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 ### Added
+- M1.1: `contracts/task.ts` — extended with `TaskSchema`, `CreateTaskInputSchema`, `UpdateTaskInputSchema`, `TaskTree`
+- M1.1: `contracts/task_service.ts` — `TaskService` interface (9 methods)
+- M1.1: `contracts/api.ts` — `ApiResponse<T>`, `ApiError`, request body schemas
+- M1.1: `tests/integration/task_service.test.ts` — 27 todo stubs, one per TaskService method
 - `AGENTS.md` — agent onboarding guide: project overview, setup, workflow rules, structure, pointer to SPEC/CONTRACTS/PROGRESS
 
 ### Added

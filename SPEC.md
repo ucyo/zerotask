@@ -65,10 +65,10 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 > **Architecture Note:** All API routes are Next.js Route Handlers in `app/api/tasks/`. Each route validates input with Zod before touching the DB. Services in `src/services/` encapsulate DB logic and are tested via integration tests. Snooze resurface is handled at query time — any task with `snooze_until <= now` is treated as inbox-visible.
 
 #### M1.1 - Task service contracts
-- [ ] 🔒 Define `Task` (app-level), `CreateTaskInput`, `UpdateTaskInput`, `TaskAction` union in `contracts/task.ts`
-- [ ] 🔒 Define `TaskService` interface in `contracts/task_service.ts` — methods: `create`, `getById`, `list`, `update`, `markDone`, `tag`, `snooze`, `delete`
-- [ ] 🔒 Define `ApiResponse<T>` and `ApiError` schemas in `contracts/api.ts`
-- [ ] 🧪 Write integration test stubs in `tests/integration/task_service.test.ts` — one test per `TaskService` method (all failing initially)
+- [x] 🔒 Define `Task` (app-level), `CreateTaskInput`, `UpdateTaskInput`, `TaskAction` union in `contracts/task.ts`
+- [x] 🔒 Define `TaskService` interface in `contracts/task_service.ts` — methods: `create`, `getById`, `list`, `update`, `markDone`, `tag`, `snooze`, `delete`
+- [x] 🔒 Define `ApiResponse<T>` and `ApiError` schemas in `contracts/api.ts`
+- [x] 🧪 Write integration test stubs in `tests/integration/task_service.test.ts` — one test per `TaskService` method (all failing initially)
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M1.2 - Task service implementation
