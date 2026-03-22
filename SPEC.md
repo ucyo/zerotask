@@ -228,11 +228,11 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M7.2 - Sortable column headers
-- [ ] Add sort state to `Layout.tsx`: `sortCol: 'title' | 'tag' | 'createdAt' | 'updatedAt'` and `sortDir: 'asc' | 'desc'`
-- [ ] Create `src/components/SortableHeader.tsx` — column header with ▲/▼ indicator, toggles direction on click
-- [ ] Implement client-side sort function applied to task list before rendering
-- [ ] Default sort: `updatedAt` descending (most recently modified first)
-- [ ] Clicking an already-active column header toggles direction; clicking a new column resets to descending
+- [x] Add sort state to `Layout.tsx`: `sortCol: 'title' | 'tag' | 'createdAt' | 'updatedAt'` and `sortDir: 'asc' | 'desc'`
+- [x] Create `src/components/SortableHeader.tsx` — column header with ▲/▼ indicator, toggles direction on click
+- [x] Implement client-side sort function applied to task list before rendering
+- [x] Default sort: `updatedAt` descending (most recently modified first)
+- [x] Clicking an already-active column header toggles direction; clicking a new column resets to descending
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 ---

@@ -55,10 +55,15 @@
 - [x] M6.2: completed - SnoozedListItem with colour-coded urgency, 🕐 Snoozed nav, refreshAll helper
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (60/60 pass)
 
-## Current: M7 - Table View
+## Completed: M7 - Table View ✅
+
+## Current: M8 - Collapsible Lineage Tree
 
 - [x] M7.1: completed - TaskTable + TaskTableRow, sticky header, relative dates, replaces TaskList
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (60/60 pass)
+- [x] M7.2: completed - SortableHeader, sortCol/sortDir state, client-side sort, refined date format
+  - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (60/60 pass)
+  - Date format: time only for today, "Yesterday HH:MM", "Mar 15" for this year, "15 Mar 25" older
 
 ## Notes
 - Boundary strategy: TypeScript strict mode + Zod schemas + Vitest

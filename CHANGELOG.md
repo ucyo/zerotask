@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Added
+- M7.2: `src/components/SortableHeader.tsx` — clickable column headers with ▲/▼ sort indicators
+- M7.2: `Layout.tsx` — sortCol/sortDir state, handleSort(), sortedTasks() client-side sort
+- M7.2: date format: time-only for today, "Yesterday HH:MM", "Mar 15" for this year
 - M7.1: `src/components/TaskTable.tsx` — table layout with sticky header, loading skeleton, empty state
 - M7.1: `src/components/TaskTableRow.tsx` — row with title+snippet, tag badge, relative date columns
 - M6.2: `src/components/SnoozedListItem.tsx` — resurface date prominent, colour-coded by urgency

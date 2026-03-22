@@ -81,9 +81,10 @@ function formatDate(dateStr: string): string {
   const today = new Date()
   today.setHours(0, 0, 0, 0)
   const diff  = Math.floor((d.getTime() - today.getTime()) / 86_400_000)
+  const time  = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
 
-  if (diff === 0)  return 'Today'
-  if (diff === -1) return 'Yesterday'
+  if (diff === 0)  return time
+  if (diff === -1) return `Yesterday ${time}`
 
   if (d.getFullYear() === new Date().getFullYear()) {
     return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })

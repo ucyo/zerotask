@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Sidebar } from './Sidebar'
 import { TaskTable } from './TaskTable'
+import { SortableHeader, type SortCol, type SortDir } from './SortableHeader'
 import { SnoozedListItem } from './SnoozedListItem'
 import { TaskDetail, TaskDetailEmpty } from './TaskDetail'
 import { QuickCapture } from './QuickCapture'
@@ -31,6 +32,8 @@ export function Layout() {
   const [showFollowUp,    setShowFollowUp]    = useState(false)
   const [showHelp,        setShowHelp]        = useState(false)
   const [bannerDismissed, setBannerDismissed] = useState(false)
+  const [sortCol,         setSortCol]         = useState<SortCol>('updatedAt')
+  const [sortDir,         setSortDir]         = useState<SortDir>('desc')
 
   const inbox   = useTasks('inbox')
   const done    = useTasks('done')
@@ -75,6 +78,37 @@ export function Layout() {
   }
 
   function refreshAll() { inbox.refresh(); done.refresh(); snoozed.refresh() }
+
+  function handleSort(col: SortCol) {
+    if (col === sortCol) {
+      setSortDir(d => d === 'asc' ? 'desc' : 'asc')
+    } else {
+      setSortCol(col)
+      setSortDir('desc')
+    }
+  }
+
+  function sortedTasks(tasks: ClientTask[]): ClientTask[] {
+    return [...tasks].sort((a, b) => {
+      let av: string
+      let bv: string
+      if (sortCol === 'title') {
+        av = a.title.toLowerCase()
+        bv = b.title.toLowerCase()
+      } else if (sortCol === 'tag') {
+        av = a.tag ?? ''
+        bv = b.tag ?? ''
+      } else if (sortCol === 'createdAt') {
+        av = a.createdAt
+        bv = b.createdAt
+      } else {
+        av = a.updatedAt
+        bv = b.updatedAt
+      }
+      const cmp = av < bv ? -1 : av > bv ? 1 : 0
+      return sortDir === 'asc' ? cmp : -cmp
+    })
+  }
 
   async function kbdMarkDone() {
     if (!selectedTask) return
@@ -172,12 +206,20 @@ export function Layout() {
               />
             ) : (
               <TaskTable
-                tasks={current.tasks}
+                tasks={sortedTasks(current.tasks)}
                 selectedId={selectedTask?.id ?? null}
                 onSelect={setSelectedTask}
                 loading={current.loading}
                 error={current.error}
                 view={view}
+                renderHeader={() => (
+                  <tr className="border-b border-gray-200 bg-white">
+                    <SortableHeader col="title"     label="Title"    activeCol={sortCol} activeDir={sortDir} onClick={handleSort} />
+                    <SortableHeader col="tag"       label="Tag"      activeCol={sortCol} activeDir={sortDir} onClick={handleSort} width="w-24" />
+                    <SortableHeader col="createdAt" label="Created"  activeCol={sortCol} activeDir={sortDir} onClick={handleSort} width="w-28" />
+                    <SortableHeader col="updatedAt" label="Modified" activeCol={sortCol} activeDir={sortDir} onClick={handleSort} width="w-28" />
+                  </tr>
+                )}
               />
             )}
           </div>
