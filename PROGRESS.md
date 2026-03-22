@@ -13,6 +13,9 @@
   - Gates: ✅ static | ✅ contract | ✅ integration (6 pass, 27 todo)
 - [x] M1.2: completed - DrizzleTaskService implementation, all 27 stubs replaced with passing tests
   - Gates: ✅ static | ✅ contract | ✅ integration (33/33 pass)
+- [x] M1.3: completed - all 7 API route handlers, 19 API integration tests
+  - Gates: ✅ static | ✅ contract | ✅ integration (52/52 pass)
+  - Deviation: `NextRequest` → `Request` in handlers (no Next.js-specific features used)
 
 ## Notes
 - Boundary strategy: TypeScript strict mode + Zod schemas + Vitest

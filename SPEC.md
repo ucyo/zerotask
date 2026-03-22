@@ -85,14 +85,14 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M1.3 - API route handlers
-- [ ] Create `app/api/tasks/route.ts` — `GET /api/tasks?view=inbox|done` and `POST /api/tasks`
-- [ ] Create `app/api/tasks/[id]/route.ts` — `GET`, `PATCH`, `DELETE` by ID
-- [ ] Create `app/api/tasks/[id]/done/route.ts` — `POST` to mark done
-- [ ] Create `app/api/tasks/[id]/tag/route.ts` — `POST` to set/clear tag
-- [ ] Create `app/api/tasks/[id]/snooze/route.ts` — `POST` with `until` date
-- [ ] Create `app/api/tasks/[id]/followup/route.ts` — `POST` to create a follow-up task linked to parent
-- [ ] All routes validate input with Zod and return `ApiResponse<T>` or `ApiError`
-- [ ] 🧪 Write integration tests in `tests/integration/api.test.ts` — test each route with valid and invalid input
+- [x] Create `app/api/tasks/route.ts` — `GET /api/tasks?view=inbox|done` and `POST /api/tasks`
+- [x] Create `app/api/tasks/[id]/route.ts` — `GET`, `PATCH`, `DELETE` by ID
+- [x] Create `app/api/tasks/[id]/done/route.ts` — `POST` to mark done
+- [x] Create `app/api/tasks/[id]/tag/route.ts` — `POST` to set/clear tag
+- [x] Create `app/api/tasks/[id]/snooze/route.ts` — `POST` with `until` date
+- [x] Create `app/api/tasks/[id]/followup/route.ts` — `POST` to create a follow-up task linked to parent
+- [x] All routes validate input with Zod and return `ApiResponse<T>` or `ApiError`
+- [x] 🧪 Write integration tests in `tests/integration/api.test.ts` — test each route with valid and invalid input
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 ---

@@ -3,6 +3,14 @@
 ## [Unreleased]
 
 ### Added
+- M1.3: `src/lib/api-helpers.ts` — shared `ok()`, `badRequest()`, `notFound()`, `serverError()` response helpers
+- M1.3: `app/api/tasks/route.ts` — `GET /api/tasks?view=` and `POST /api/tasks`
+- M1.3: `app/api/tasks/[id]/route.ts` — `GET`, `PATCH`, `DELETE` by ID
+- M1.3: `app/api/tasks/[id]/done/route.ts` — `POST` mark done
+- M1.3: `app/api/tasks/[id]/tag/route.ts` — `POST` set/clear tag
+- M1.3: `app/api/tasks/[id]/snooze/route.ts` — `POST` snooze until date
+- M1.3: `app/api/tasks/[id]/followup/route.ts` — `POST` create follow-up linked to parent
+- M1.3: `tests/integration/api.test.ts` — 19 API route tests (happy paths + validation errors)
 - M1.2: `src/services/task_service.ts` — `DrizzleTaskService` implementing all 9 TaskService methods, factory + singleton exports
 - M1.2: `tests/integration/task_service.test.ts` — 27 tests covering every method (create, getById, list, update, markDone, tag, snooze, delete, getTree)
 - M1.1: `contracts/task.ts` — extended with `TaskSchema`, `CreateTaskInputSchema`, `UpdateTaskInputSchema`, `TaskTree`
