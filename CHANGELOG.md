@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Added
+- `SPEC.md` — added M6 (Snoozed View), M7 (Table View), M8 (Collapsible Lineage Tree) to execution plan
+
+### Added
 - M5.3: dynamic page title — "ZeroTask — Inbox (N)" updates on every refresh
 - M5.3: emoji favicon (✓ SVG) via layout.tsx metadata
 - M5.3: snooze resurface banner — amber dismissible banner when tasks return from snooze

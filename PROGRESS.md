@@ -40,6 +40,8 @@
 
 ## Completed: M5 - Keyboard Shortcuts & Quick Capture ✅
 
+## Current: M6 - Snoozed View
+
 - [x] M5.1: completed - QuickCapture modal, blue Compose button in sidebar, Enter to submit, expandable fields
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (57/57 pass)
 - [x] M5.2: completed - useKeyboardShortcuts hook, all 8 shortcuts wired, grouped ShortcutsHelp overlay

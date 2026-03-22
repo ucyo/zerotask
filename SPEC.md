@@ -25,6 +25,9 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 | M3 | Task Detail & Actions | Detail pane, mark done, tag waiting/reference, snooze |
 | M4 | Follow-up Tasks & Lineage | Create follow-up tasks, lineage tree view |
 | M5 | Keyboard Shortcuts & Quick Capture | Shortcuts, compose modal, final polish |
+| M6 | Snoozed View | Dedicated sidebar view for snoozed tasks, sorted by resurface date |
+| M7 | Table View | Sortable table layout with Title, Tag, Created, Modified columns |
+| M8 | Collapsible Lineage Tree | Collapse/expand ancestors and follow-ups like email threads |
 
 ---
 
@@ -187,4 +190,60 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 - [x] Ensure consistent loading states (skeleton or spinner) on list and detail pane
 - [x] Add favicon and page title ("ZeroTask — Inbox (N)")
 - [x] Verify full keyboard-only workflow: open app → `c` to create → `j/k` to navigate → `d` to done → works end to end
+<!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
+
+---
+
+### M6 - Snoozed View
+
+> **Architecture Note:** A new `snoozed` view shows tasks where `snooze_until > now`, sorted by `snooze_until` ascending (soonest resurface first). The resurface date is displayed prominently as the primary piece of information on each row, with the task title secondary. Requires extending the `TaskService`, API, `useTasks` hook, and Sidebar to support a third view.
+
+#### M6.1 - Snoozed API and service
+- [ ] Extend `TaskService.list()` to accept `'snoozed'` — returns tasks where `snooze_until > now`, ordered by `snooze_until ASC`
+- [ ] Update `contracts/task_service.ts` — update `list()` signature to `'inbox' | 'done' | 'snoozed'`
+- [ ] Update `app/api/tasks/route.ts` — accept `view=snoozed` and pass to service
+- [ ] 🧪 Add integration tests for `list('snoozed')` in `task_service.test.ts`
+- [ ] 🧪 Add integration test for `GET /api/tasks?view=snoozed` in `api.test.ts`
+<!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
+
+#### M6.2 - Snoozed view UI
+- [ ] Add `'snoozed'` to `useTasks` hook and `ClientTask` view type
+- [ ] Add "Snoozed" nav item to `Sidebar.tsx` with count badge
+- [ ] Create `src/components/SnoozedListItem.tsx` — resurface date displayed prominently (large, coloured by urgency), task title below it
+- [ ] Wire snoozed view into `Layout.tsx` — selecting Snoozed shows `SnoozedListItem` list sorted by resurface date
+- [ ] Update page title to reflect snoozed count: `"ZeroTask — Snoozed (N)"`
+<!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
+
+---
+
+### M7 - Table View
+
+> **Architecture Note:** Replace the card-style `TaskList` / `TaskListItem` with a table layout. Columns: Title (with description snippet below), Tag, Created, Modified. Column headers are clickable to sort ascending/descending. Sort state (column + direction) lives in `Layout.tsx` and is applied client-side to the already-fetched task list. Applies to Inbox, Done, and Snoozed views.
+
+#### M7.1 - Table layout and columns
+- [ ] Create `src/components/TaskTable.tsx` — table with columns: Title+snippet, Tag, Created, Modified
+- [ ] Create `src/components/TaskTableRow.tsx` — one row per task: title + description snippet in first col, tag badge, formatted dates
+- [ ] Replace `TaskList` usage in `Layout.tsx` with `TaskTable`
+- [ ] Preserve selected row highlight and click-to-select behaviour
+<!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
+
+#### M7.2 - Sortable column headers
+- [ ] Add sort state to `Layout.tsx`: `sortCol: 'title' | 'tag' | 'createdAt' | 'updatedAt'` and `sortDir: 'asc' | 'desc'`
+- [ ] Create `src/components/SortableHeader.tsx` — column header with ▲/▼ indicator, toggles direction on click
+- [ ] Implement client-side sort function applied to task list before rendering
+- [ ] Default sort: `updatedAt` descending (most recently modified first)
+- [ ] Clicking an already-active column header toggles direction; clicking a new column resets to descending
+<!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
+
+---
+
+### M8 - Collapsible Lineage Tree
+
+> **Architecture Note:** The lineage tree in `TaskDetail` is collapsed by default, showing only a summary line ("↑ 2 ancestors" / "↓ 3 follow-ups"). Clicking the summary expands the full chain. Each section (ancestors, follow-ups) collapses and expands independently, like email thread segments in Gmail.
+
+#### M8.1 - Collapsible ancestors and follow-ups
+- [ ] Refactor `src/components/TaskLineage.tsx` — ancestors section collapsed by default, shows "↑ N ancestors" summary; follow-ups section collapsed by default, shows "↓ N follow-ups" summary
+- [ ] Clicking a summary header expands that section; clicking again collapses it
+- [ ] When expanded, render the full chain/tree exactly as today (clickable items, indentation, ✓ for done)
+- [ ] Reset collapse state when selected task changes
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
