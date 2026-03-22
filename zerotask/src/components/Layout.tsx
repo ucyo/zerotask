@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Sidebar } from './Sidebar'
 import { TaskList } from './TaskList'
 import { TaskDetail, TaskDetailEmpty } from './TaskDetail'
+import { QuickCapture } from './QuickCapture'
 import { useTasks } from '@/hooks/useTasks'
 import type { ClientTask } from '@/types/client'
 
@@ -18,8 +19,9 @@ export type LayoutState = {
 }
 
 export function Layout() {
-  const [view, setView]               = useState<'inbox' | 'done'>('inbox')
-  const [selectedTask, setSelectedTask] = useState<ClientTask | null>(null)
+  const [view,          setView]          = useState<'inbox' | 'done'>('inbox')
+  const [selectedTask,  setSelectedTask]  = useState<ClientTask | null>(null)
+  const [showCapture,   setShowCapture]   = useState(false)
 
   const inbox = useTasks('inbox')
   const done  = useTasks('done')
@@ -40,6 +42,7 @@ export function Layout() {
         onViewChange={handleViewChange}
         inboxCount={inbox.tasks.length}
         doneCount={done.tasks.length}
+        onCompose={() => setShowCapture(true)}
       />
 
       {/* ── Right side: list on top, detail below ────── */}
@@ -85,6 +88,14 @@ export function Layout() {
         </div>
 
       </div>
+      {/* Quick capture modal */}
+      {showCapture && (
+        <QuickCapture
+          onCreated={() => { inbox.refresh(); done.refresh() }}
+          onClose={() => setShowCapture(false)}
+        />
+      )}
+
     </div>
   )
 }

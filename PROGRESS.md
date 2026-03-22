@@ -40,6 +40,9 @@
 
 ## Current: M5 - Keyboard Shortcuts & Quick Capture
 
+- [x] M5.1: completed - QuickCapture modal, blue Compose button in sidebar, Enter to submit, expandable fields
+  - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (57/57 pass)
+
 ## Notes
 - Boundary strategy: TypeScript strict mode + Zod schemas + Vitest
 - Stack: Next.js 14 App Router, SQLite via Drizzle ORM + better-sqlite3, Tailwind CSS

@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Added
+- M5.1: `src/components/QuickCapture.tsx` — quick task capture modal with expandable fields
+- M5.1: `Sidebar.tsx` — blue ✏ New task compose button
 - M4.2: `app/api/tasks/[id]/tree/route.ts` — GET endpoint returning full TaskTree
 - M4.2: `src/components/TaskLineage.tsx` — ancestor chain + follow-ups list, each clickable
 - M4.2: `src/types/client.ts` — added `ClientTaskTree` recursive type

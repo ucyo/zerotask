@@ -170,9 +170,9 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 > **Architecture Note:** Keyboard shortcuts are registered globally via a `useKeyboardShortcuts` hook. Shortcuts only fire when no text input is focused. Quick capture is a modal triggered by `c` — minimal friction, just a title input with optional description/due date fields that expand on demand.
 
 #### M5.1 - Quick capture modal
-- [ ] Create `src/components/QuickCapture.tsx` — modal with title input (autofocused), expandable description + due date fields, submit on Enter
-- [ ] Wire to `POST /api/tasks` — creates task in inbox, closes modal, refreshes list
-- [ ] Add "Compose" button in sidebar triggering modal (for mouse users)
+- [x] Create `src/components/QuickCapture.tsx` — modal with title input (autofocused), expandable description + due date fields, submit on Enter
+- [x] Wire to `POST /api/tasks` — creates task in inbox, closes modal, refreshes list
+- [x] Add "Compose" button in sidebar triggering modal (for mouse users)
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M5.2 - Keyboard shortcuts

@@ -5,9 +5,10 @@ type Props = {
   onViewChange:  (view: 'inbox' | 'done') => void
   inboxCount:    number
   doneCount:     number
+  onCompose:     () => void
 }
 
-export function Sidebar({ view, onViewChange, inboxCount, doneCount }: Props) {
+export function Sidebar({ view, onViewChange, inboxCount, doneCount, onCompose }: Props) {
   return (
     <aside className="flex flex-col w-52 h-full bg-gray-900 text-gray-300 flex-shrink-0 select-none">
 
@@ -16,6 +17,19 @@ export function Sidebar({ view, onViewChange, inboxCount, doneCount }: Props) {
         <span className="text-white font-semibold tracking-wide text-sm font-mono">
           ZeroTask
         </span>
+      </div>
+
+      {/* Compose button */}
+      <div className="px-3 pt-3">
+        <button
+          onClick={onCompose}
+          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-md
+                     bg-blue-500 hover:bg-blue-400 text-white text-sm font-medium
+                     transition-colors duration-75"
+        >
+          <span className="text-base leading-none">✏</span>
+          New task
+        </button>
       </div>
 
       {/* Nav */}
@@ -37,6 +51,7 @@ export function Sidebar({ view, onViewChange, inboxCount, doneCount }: Props) {
       {/* Footer hint */}
       <div className="px-4 py-3 border-t border-gray-700 text-xs text-gray-500 font-mono">
         Press <kbd className="bg-gray-700 text-gray-300 rounded px-1">c</kbd> to compose
+        · <kbd className="bg-gray-700 text-gray-300 rounded px-1">?</kbd> for help
       </div>
     </aside>
   )
