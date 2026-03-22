@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- M3.1: `src/components/TaskDetail.tsx` — editable title/description (auto-save on blur), date picker, tag badge, snooze indicator, parent origin link, created date, save state indicator
 - M2.2: `src/components/TaskList.tsx` — task list with loading skeleton, empty state, error state
 - M2.2: `src/components/TaskListItem.tsx` — title, description snippet, waiting/reference badges, due date, overdue highlight
 - M2.1: `src/types/client.ts` — `ClientTask` type (dates as ISO strings matching JSON API)

@@ -17,11 +17,16 @@
   - Gates: ✅ static | ✅ contract | ✅ integration (52/52 pass)
   - Deviation: `NextRequest` → `Request` in handlers (no Next.js-specific features used)
 
-## Current: M2 - App Shell & Task List
+## Completed: M2 - App Shell & Task List
 
 - [x] M2.1: completed - three-panel layout, dark sidebar, useTasks hook, inbox/done counts
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (52/52 pass, UI not unit-tested)
 - [x] M2.2: completed - TaskList + TaskListItem with badges, snippets, due dates, overdue, empty state
+  - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (52/52 pass)
+
+## Current: M3 - Task Detail & Actions
+
+- [x] M3.1: completed - TaskDetail with editable fields, auto-save, due date, snooze info, parent link
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (52/52 pass)
 
 ## Notes

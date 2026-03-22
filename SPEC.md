@@ -125,11 +125,11 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 > **Architecture Note:** Detail panel shows full task, editable fields (title, description, due date) with auto-save on blur. Action buttons and keyboard shortcuts trigger API calls and refresh the task list. Snooze opens a small date picker popover.
 
 #### M3.1 - Task detail pane
-- [ ] Create `src/components/TaskDetail.tsx` — full task view: title (editable), description (editable textarea), due date picker, tag badge, parent task link (if any), created date
-- [ ] Wire title and description to `PATCH /api/tasks/:id` on blur (auto-save)
-- [ ] Wire due date to `PATCH /api/tasks/:id` on change
-- [ ] Show parent task as a clickable link if `parent_id` exists
-- [ ] Show "No task selected" placeholder when nothing is selected in detail pane
+- [x] Create `src/components/TaskDetail.tsx` — full task view: title (editable), description (editable textarea), due date picker, tag badge, parent task link (if any), created date
+- [x] Wire title and description to `PATCH /api/tasks/:id` on blur (auto-save)
+- [x] Wire due date to `PATCH /api/tasks/:id` on change
+- [x] Show parent task as a clickable link if `parent_id` exists
+- [x] Show "No task selected" placeholder when nothing is selected in detail pane
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M3.2 - Task actions (done, tag, snooze)

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Sidebar } from './Sidebar'
 import { TaskList } from './TaskList'
+import { TaskDetail, TaskDetailEmpty } from './TaskDetail'
 import { useTasks } from '@/hooks/useTasks'
 import type { ClientTask } from '@/types/client'
 
@@ -70,23 +71,14 @@ export function Layout() {
         </div>
 
         {/* ── Detail panel ─────────────────────────────── */}
-        <div className="flex-1 flex flex-col overflow-y-auto bg-gray-50">
+        <div className="flex-1 overflow-hidden bg-white">
           {selectedTask ? (
-            <div className="p-8">
-              <h1 className="text-xl font-semibold text-gray-900">{selectedTask.title}</h1>
-              {selectedTask.description && (
-                <p className="mt-2 text-gray-600 text-sm">{selectedTask.description}</p>
-              )}
-              <p className="mt-4 text-xs text-gray-400 font-mono">
-                Detail pane — coming in M3
-              </p>
-            </div>
+            <TaskDetail
+              task={selectedTask}
+              onUpdate={() => { inbox.refresh(); done.refresh() }}
+            />
           ) : (
-            <div className="flex-1 flex items-center justify-center">
-              <p className="text-gray-400 text-sm select-none">
-                Select a task to view details
-              </p>
-            </div>
+            <TaskDetailEmpty />
           )}
         </div>
 
