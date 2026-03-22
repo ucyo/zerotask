@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Added
+- `AGENTS.md` — agent onboarding guide: project overview, setup, workflow rules, structure, pointer to SPEC/CONTRACTS/PROGRESS
+
+### Added
 - M0.2: `contracts/task.ts` — `TaskRowSchema` Zod contract for raw DB rows
 - M0.2: `src/db/schema.ts` — Drizzle `tasks` table definition
 - M0.2: `drizzle.config.ts` — Drizzle Kit config

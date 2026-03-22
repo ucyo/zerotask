@@ -1,0 +1,84 @@
+# ZeroTask — Agent Guide
+
+## What this project is
+
+ZeroTask is a personal to-do web application built on the Inbox Zero email methodology.
+Tasks land in an inbox, get processed (done, tagged, or snoozed), and move to a done folder.
+The UI looks and feels like an email client — two-panel layout, keyboard shortcuts, inbox
+count badge, and task threading via lineage trees.
+
+## Stack
+
+| Layer | Technology |
+|---|---|
+| Framework | Next.js 14 (App Router) |
+| Language | TypeScript 5, strict mode |
+| Database | SQLite via Drizzle ORM + better-sqlite3 |
+| Styling | Tailwind CSS |
+| Validation | Zod |
+| Tests | Vitest |
+
+The app lives in `zerotask/`. All commands below are run from there unless stated otherwise.
+
+## Setup
+
+```bash
+cd zerotask
+npm install        # install dependencies
+make dev           # start dev server on http://localhost:8000
+make test          # run all tests
+make typecheck     # TypeScript strict check
+make check         # typecheck + tests (full gate validation)
+```
+
+The SQLite database file (`zerotask.db`) is created automatically on first boot.
+Tests use a separate `zerotask-test.db` file (set via `DATABASE_PATH` env var in `vitest.config.ts`).
+
+## Before doing any work — read these files
+
+Always read all three files completely before starting or resuming work:
+
+1. **`SPEC.md`** — full project specification, milestones, sub-milestones, and task checklists
+2. **`CONTRACTS.md`** — boundary interfaces, Zod schemas, and integration test requirements
+3. **`PROGRESS.md`** — what has been completed, current sub-milestone, notes and decisions
+
+These three files are the source of truth. The spec may have been updated since the last
+session. Do not rely on memory.
+
+## Workflow rules
+
+- Work through **one sub-milestone at a time** (M0.1, M0.2, M1.1, …)
+- Each sub-milestone ends with a `<!-- ⛔ STOP -->` marker in `SPEC.md` — stop there
+- After completing a sub-milestone, **present a review** and **wait for user approval** before committing
+- Only commit after the user has approved the sub-milestone
+- Three-gate validation must pass before any review is presented:
+  1. `make typecheck` — zero TypeScript errors
+  2. Contract check — Zod schemas parse correctly (verified in tests)
+  3. `make test` — all integration tests pass
+- Mark completed tasks `[x]` in `SPEC.md` and update `PROGRESS.md` after each sub-milestone
+- Update `CHANGELOG.md` as part of every commit
+
+## Project structure
+
+```
+AGENTS.md           ← this file
+SPEC.md             ← specification and milestone checklists
+CONTRACTS.md        ← boundary interfaces and Zod schemas
+PROGRESS.md         ← progress tracker and notes
+CHANGELOG.md        ← changelog
+Makefile            ← make test / typecheck / check / dev / build
+zerotask/
+  contracts/        ← Zod schemas and TypeScript interfaces (boundary layer)
+  src/
+    app/            ← Next.js App Router pages and API routes
+    components/     ← React components
+    hooks/          ← React hooks
+    services/       ← Business logic (implements contracts/)
+    db/             ← Drizzle schema, client, migrations
+  tests/
+    integration/    ← Integration tests (exercise module boundaries)
+```
+
+## Current state
+
+See `PROGRESS.md` for the exact current sub-milestone and what has been completed.
