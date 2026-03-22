@@ -3,7 +3,12 @@
 ## [Unreleased]
 
 ### Added
-- M8.1: `TaskLineage.tsx` — collapsible ancestors (↑ N ancestors) and follow-ups (↓ N follow-ups), independent toggle, resets on task change, countDescendants() for accurate totals
+- M8.1: `src/components/TaskTreeModal.tsx` — thread popup showing ancestor chain, current task highlighted, follow-ups tree; all items clickable to navigate
+- M8.1: `TaskTableRow.tsx` — ↕ pill button next to task title opens thread modal
+- M8.1: `TaskLineage.tsx` — collapsible tree (kept for reference, removed from TaskDetail)
+
+### Fixed
+- M8.1: thread button now uses `bg-gray-100 text-gray-500` (was invisible at `text-gray-300` on white)
 - M7.2: `src/components/SortableHeader.tsx` — clickable column headers with ▲/▼ sort indicators
 - M7.2: `Layout.tsx` — sortCol/sortDir state, handleSort(), sortedTasks() client-side sort
 - M7.2: date format: time-only for today, "Yesterday HH:MM", "Mar 15" for this year

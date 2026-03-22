@@ -3,18 +3,16 @@
 import { useState, useEffect } from 'react'
 import type { ClientTask } from '@/types/client'
 import { TaskActions } from './TaskActions'
-import { TaskLineage } from './TaskLineage'
 
 type Props = {
-  task:       ClientTask
-  onUpdate:   () => void
-  onDone:     () => void
-  onNavigate: (task: ClientTask) => void
+  task:     ClientTask
+  onUpdate: () => void
+  onDone:   () => void
 }
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error'
 
-export function TaskDetail({ task, onUpdate, onDone, onNavigate }: Props) {
+export function TaskDetail({ task, onUpdate, onDone }: Props) {
   const [title,       setTitle]       = useState(task.title)
   const [description, setDescription] = useState(task.description ?? '')
   const [dueDate,     setDueDate]     = useState(toDateInput(task.dueDate))
@@ -167,9 +165,6 @@ export function TaskDetail({ task, onUpdate, onDone, onNavigate }: Props) {
             })}
           </span>
         </div>
-
-        {/* Lineage tree */}
-        <TaskLineage task={task} onNavigate={onNavigate} />
 
       </div>
       </div> {/* end scrollable content */}

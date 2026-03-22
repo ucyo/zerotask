@@ -3,12 +3,13 @@
 import type { ClientTask } from '@/types/client'
 
 type Props = {
-  task:     ClientTask
-  selected: boolean
-  onSelect: () => void
+  task:       ClientTask
+  selected:   boolean
+  onSelect:   () => void
+  onOpenTree: () => void
 }
 
-export function TaskTableRow({ task, selected, onSelect }: Props) {
+export function TaskTableRow({ task, selected, onSelect, onOpenTree }: Props) {
   const overdue = isOverdue(task.dueDate)
 
   return (
@@ -26,10 +27,22 @@ export function TaskTableRow({ task, selected, onSelect }: Props) {
     >
       {/* Title + description snippet */}
       <td className="px-4 py-2.5 min-w-0">
-        <p className={`text-sm font-medium truncate leading-snug
-          ${selected ? 'text-blue-900' : 'text-gray-800'}`}>
-          {task.title}
-        </p>
+        <div className="flex items-center gap-1.5 group/title">
+          <p className={`text-sm font-medium truncate leading-snug flex-1
+            ${selected ? 'text-blue-900' : 'text-gray-800'}`}>
+            {task.title}
+          </p>
+          {/* Thread button */}
+          <button
+            onClick={e => { e.stopPropagation(); onOpenTree() }}
+            title="View task thread"
+            className="flex-shrink-0 bg-gray-100 text-gray-500 hover:bg-blue-100
+                       hover:text-blue-600 transition-colors duration-100
+                       text-xs font-semibold leading-none px-2 py-1 rounded-full"
+          >
+            ↕
+          </button>
+        </div>
         {task.description && (
           <p className="text-xs text-gray-400 truncate mt-0.5 leading-snug">
             {task.description.slice(0, 80)}

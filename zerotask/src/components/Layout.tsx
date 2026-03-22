@@ -209,6 +209,7 @@ export function Layout() {
                 tasks={sortedTasks(current.tasks)}
                 selectedId={selectedTask?.id ?? null}
                 onSelect={setSelectedTask}
+                onNavigate={setSelectedTask}
                 loading={current.loading}
                 error={current.error}
                 view={view}
@@ -232,7 +233,6 @@ export function Layout() {
               task={selectedTask}
               onUpdate={refreshAll}
               onDone={() => { setSelectedTask(null); refreshAll() }}
-              onNavigate={(task) => setSelectedTask(task)}
             />
           ) : (
             <TaskDetailEmpty />

@@ -59,8 +59,9 @@
 
 ## Completed: M8 - Collapsible Lineage Tree ✅
 
-- [x] M8.1: completed - ancestors + follow-ups collapsed by default, independent toggle, resets on task change
+- [x] M8.1: completed - TaskTreeModal popup with ↕ button in task row, ancestor chain + current task + follow-ups
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (60/60 pass)
+  - Deviation: moved from inline list expansion to modal popup per user request
 
 - [x] M7.1: completed - TaskTable + TaskTableRow, sticky header, relative dates, replaces TaskList
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (60/60 pass)

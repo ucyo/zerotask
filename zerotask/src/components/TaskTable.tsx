@@ -1,16 +1,18 @@
 'use client'
 
+import { useState } from 'react'
 import type { ClientTask } from '@/types/client'
 import { TaskTableRow } from './TaskTableRow'
+import { TaskTreeModal } from './TaskTreeModal'
 
 type Props = {
-  tasks:      ClientTask[]
-  selectedId: string | null
-  onSelect:   (task: ClientTask) => void
-  loading:    boolean
-  error:      string | null
-  view:       'inbox' | 'done'
-  // Header rendering slot — M7.2 will pass sortable headers here
+  tasks:         ClientTask[]
+  selectedId:    string | null
+  onSelect:      (task: ClientTask) => void
+  onNavigate:    (task: ClientTask) => void
+  loading:       boolean
+  error:         string | null
+  view:          'inbox' | 'done'
   renderHeader?: () => React.ReactNode
 }
 
@@ -32,8 +34,9 @@ const DEFAULT_HEADER = (
 )
 
 export function TaskTable({
-  tasks, selectedId, onSelect, loading, error, view, renderHeader,
+  tasks, selectedId, onSelect, onNavigate, loading, error, view, renderHeader,
 }: Props) {
+  const [treeTask, setTreeTask] = useState<ClientTask | null>(null)
   // ── Loading ───────────────────────────────────────────────────────────────
   if (loading) {
     return (
@@ -79,6 +82,7 @@ export function TaskTable({
 
   // ── Table ─────────────────────────────────────────────────────────────────
   return (
+    <>
     <table className="w-full table-fixed border-collapse">
       <thead className="sticky top-0 z-10">
         {renderHeader ? renderHeader() : DEFAULT_HEADER}
@@ -90,9 +94,19 @@ export function TaskTable({
             task={task}
             selected={task.id === selectedId}
             onSelect={() => onSelect(task)}
+            onOpenTree={() => setTreeTask(task)}
           />
         ))}
       </tbody>
     </table>
+
+    {treeTask && (
+      <TaskTreeModal
+        task={treeTask}
+        onNavigate={task => { onNavigate(task); setTreeTask(null) }}
+        onClose={() => setTreeTask(null)}
+      />
+    )}
+  </>
   )
 }

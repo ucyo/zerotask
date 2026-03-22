@@ -246,4 +246,5 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 - [x] Clicking a summary header expands that section; clicking again collapses it
 - [x] When expanded, render the full chain/tree exactly as today (clickable items, indentation, ✓ for done)
 - [x] Reset collapse state when selected task changes
+- [x] Moved to `TaskTreeModal` — popup triggered by ↕ button next to task title in list
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
