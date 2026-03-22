@@ -28,6 +28,8 @@
 
 - [x] M3.1: completed - TaskDetail with editable fields, auto-save, due date, snooze info, parent link
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (52/52 pass)
+- [x] M3.2: completed - TaskActions toolbar (Done, Waiting, Reference, Snooze), SnoozePopover with quick picks
+  - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (52/52 pass)
 
 ## Notes
 - Boundary strategy: TypeScript strict mode + Zod schemas + Vitest

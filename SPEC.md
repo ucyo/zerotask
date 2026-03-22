@@ -133,12 +133,12 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M3.2 - Task actions (done, tag, snooze)
-- [ ] Create `src/components/TaskActions.tsx` — action bar with buttons: "Mark Done" (`e`), "Waiting" (`w`), "Reference" (`f`), "Snooze" (`s`)
-- [ ] Wire "Mark Done" to `POST /api/tasks/:id/done` then refresh list and clear selection
-- [ ] Wire "Waiting" to `POST /api/tasks/:id/tag` with `{ tag: 'waiting' }` — task stays in inbox
-- [ ] Wire "Reference" to `POST /api/tasks/:id/tag` with `{ tag: 'reference' }` — task moves to done
-- [ ] Create `src/components/SnoozePopover.tsx` — date picker popover, on confirm calls `POST /api/tasks/:id/snooze`
-- [ ] Show snoozed tasks with a clock icon and snooze date in the detail pane
+- [x] Create `src/components/TaskActions.tsx` — action bar with buttons: "Mark Done" (`e`), "Waiting" (`w`), "Reference" (`f`), "Snooze" (`s`)
+- [x] Wire "Mark Done" to `POST /api/tasks/:id/done` then refresh list and clear selection
+- [x] Wire "Waiting" to `POST /api/tasks/:id/tag` with `{ tag: 'waiting' }` — task stays in inbox
+- [x] Wire "Reference" to `POST /api/tasks/:id/tag` with `{ tag: 'reference' }` — task moves to done
+- [x] Create `src/components/SnoozePopover.tsx` — date picker popover, on confirm calls `POST /api/tasks/:id/snooze`
+- [x] Show snoozed tasks with a clock icon and snooze date in the detail pane
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 ---

@@ -76,6 +76,7 @@ export function Layout() {
             <TaskDetail
               task={selectedTask}
               onUpdate={() => { inbox.refresh(); done.refresh() }}
+              onDone={() => { setSelectedTask(null); inbox.refresh(); done.refresh() }}
             />
           ) : (
             <TaskDetailEmpty />

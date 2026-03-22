@@ -2,15 +2,17 @@
 
 import { useState, useEffect } from 'react'
 import type { ClientTask } from '@/types/client'
+import { TaskActions } from './TaskActions'
 
 type Props = {
   task:     ClientTask
   onUpdate: () => void
+  onDone:   () => void
 }
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error'
 
-export function TaskDetail({ task, onUpdate }: Props) {
+export function TaskDetail({ task, onUpdate, onDone }: Props) {
   const [title,       setTitle]       = useState(task.title)
   const [description, setDescription] = useState(task.description ?? '')
   const [dueDate,     setDueDate]     = useState(toDateInput(task.dueDate))
@@ -67,7 +69,12 @@ export function TaskDetail({ task, onUpdate }: Props) {
   }
 
   return (
-    <div className="h-full flex flex-col p-6 overflow-y-auto">
+    <div className="h-full flex flex-col overflow-hidden">
+
+      {/* ── Action bar ────────────────────────────────── */}
+      <TaskActions task={task} onDone={onDone} onUpdate={onUpdate} />
+
+      <div className="flex-1 overflow-y-auto p-6">
 
       {/* ── Top bar: tag + save indicator ─────────────── */}
       <div className="flex items-center gap-2 mb-5 min-h-[20px]">
@@ -180,6 +187,7 @@ export function TaskDetail({ task, onUpdate }: Props) {
         </div>
 
       </div>
+      </div> {/* end scrollable content */}
     </div>
   )
 }

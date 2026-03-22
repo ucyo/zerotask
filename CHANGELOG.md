@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Added
+- M3.2: `src/components/TaskActions.tsx` — Done/Waiting/Reference/Snooze action toolbar
+- M3.2: `src/components/SnoozePopover.tsx` — snooze popover with quick options and custom date picker
 - M3.1: `src/components/TaskDetail.tsx` — editable title/description (auto-save on blur), date picker, tag badge, snooze indicator, parent origin link, created date, save state indicator
 - M2.2: `src/components/TaskList.tsx` — task list with loading skeleton, empty state, error state
 - M2.2: `src/components/TaskListItem.tsx` — title, description snippet, waiting/reference badges, due date, overdue highlight
