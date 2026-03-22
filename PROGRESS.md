@@ -11,6 +11,8 @@
 
 - [x] M1.1: completed - TaskService interface, full Task/Input schemas, API body schemas, 27 test stubs
   - Gates: ✅ static | ✅ contract | ✅ integration (6 pass, 27 todo)
+- [x] M1.2: completed - DrizzleTaskService implementation, all 27 stubs replaced with passing tests
+  - Gates: ✅ static | ✅ contract | ✅ integration (33/33 pass)
 
 ## Notes
 - Boundary strategy: TypeScript strict mode + Zod schemas + Vitest

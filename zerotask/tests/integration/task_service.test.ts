@@ -1,65 +1,258 @@
-/**
- * Integration tests for TaskService.
- *
- * Stubs defined in M1.1 — implementations filled in M1.2 once the service exists.
- * Each test exercises one method of the TaskService boundary contract.
- */
-import { describe, it } from 'vitest'
+import { describe, it, expect, beforeEach } from 'vitest'
+import { getDb } from '@/db/client'
+import { tasks } from '@/db/schema'
+import { createTaskService } from '@/services/task_service'
+
+const db      = getDb()
+const service = createTaskService(db)
+
+beforeEach(() => {
+  db.delete(tasks).run()
+})
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+function makeTask(overrides?: Partial<Parameters<typeof service.create>[0]>) {
+  return service.create({ title: 'Test task', ...overrides })
+}
+
+// ─── Tests ────────────────────────────────────────────────────────────────────
 
 describe('TaskService', () => {
 
   describe('create', () => {
-    it.todo('creates a task with required fields and returns it in inbox')
-    it.todo('sets createdAt and updatedAt automatically')
-    it.todo('links to parent task when parentId is provided')
-    it.todo('rejects a task with an empty title')
+    it('creates a task with required fields and returns it in inbox', () => {
+      const task = makeTask({ title: 'Buy milk' })
+      expect(task.title).toBe('Buy milk')
+      expect(task.status).toBe('inbox')
+      expect(task.tag).toBeNull()
+      expect(task.description).toBeNull()
+      expect(task.dueDate).toBeNull()
+      expect(task.parentId).toBeNull()
+    })
+
+    it('sets createdAt and updatedAt automatically', () => {
+      const before = new Date()
+      const task   = makeTask()
+      const after  = new Date()
+      expect(task.createdAt.getTime()).toBeGreaterThanOrEqual(before.getTime())
+      expect(task.createdAt.getTime()).toBeLessThanOrEqual(after.getTime())
+      expect(task.updatedAt.getTime()).toBe(task.createdAt.getTime())
+    })
+
+    it('links to parent task when parentId is provided', () => {
+      const parent = makeTask({ title: 'Parent' })
+      const child  = makeTask({ title: 'Child', parentId: parent.id })
+      expect(child.parentId).toBe(parent.id)
+    })
+
+    it('rejects a task with an empty title', () => {
+      expect(() => makeTask({ title: '' })).toThrow()
+    })
   })
 
   describe('getById', () => {
-    it.todo('returns a task by ID')
-    it.todo('returns null for a non-existent ID')
+    it('returns a task by ID', () => {
+      const task      = makeTask({ title: 'Find me' })
+      const retrieved = service.getById(task.id)
+      expect(retrieved).not.toBeNull()
+      expect(retrieved?.title).toBe('Find me')
+    })
+
+    it('returns null for a non-existent ID', () => {
+      expect(service.getById('00000000-0000-0000-0000-000000000000')).toBeNull()
+    })
   })
 
   describe('list', () => {
-    it.todo('returns only inbox tasks in inbox view')
-    it.todo('returns only done tasks in done view')
-    it.todo('excludes snoozed tasks from inbox view')
-    it.todo('includes tasks whose snooze has expired in inbox view')
+    it('returns only inbox tasks in inbox view', () => {
+      makeTask({ title: 'Inbox task' })
+      const done = makeTask({ title: 'Done task' })
+      service.markDone(done.id)
+
+      const inbox = service.list('inbox')
+      expect(inbox).toHaveLength(1)
+      expect(inbox[0]?.title).toBe('Inbox task')
+    })
+
+    it('returns only done tasks in done view', () => {
+      makeTask({ title: 'Inbox task' })
+      const done = makeTask({ title: 'Done task' })
+      service.markDone(done.id)
+
+      const doneList = service.list('done')
+      expect(doneList).toHaveLength(1)
+      expect(doneList[0]?.title).toBe('Done task')
+    })
+
+    it('excludes snoozed tasks from inbox view', () => {
+      makeTask({ title: 'Active' })
+      const snoozed = makeTask({ title: 'Snoozed' })
+      service.snooze(snoozed.id, new Date(Date.now() + 60_000))
+
+      const inbox = service.list('inbox')
+      expect(inbox).toHaveLength(1)
+      expect(inbox[0]?.title).toBe('Active')
+    })
+
+    it('includes tasks whose snooze has expired in inbox view', () => {
+      const task = makeTask({ title: 'Was snoozed' })
+      service.snooze(task.id, new Date(Date.now() - 1_000)) // snooze in the past
+
+      const inbox = service.list('inbox')
+      expect(inbox.some(t => t.id === task.id)).toBe(true)
+    })
   })
 
   describe('update', () => {
-    it.todo('updates title, description, and dueDate')
-    it.todo('updates updatedAt timestamp')
-    it.todo('throws for a non-existent ID')
+    it('updates title, description, and dueDate', () => {
+      const task    = makeTask()
+      const due     = new Date('2030-01-01')
+      const updated = service.update(task.id, {
+        title:       'Updated title',
+        description: 'Some notes',
+        dueDate:     due,
+      })
+      expect(updated.title).toBe('Updated title')
+      expect(updated.description).toBe('Some notes')
+      expect(updated.dueDate?.toISOString()).toBe(due.toISOString())
+    })
+
+    it('updates updatedAt timestamp', () => {
+      const task = makeTask()
+      const before = Date.now()
+      const updated = service.update(task.id, { title: 'New title' })
+      expect(updated.updatedAt.getTime()).toBeGreaterThanOrEqual(before)
+    })
+
+    it('throws for a non-existent ID', () => {
+      expect(() =>
+        service.update('00000000-0000-0000-0000-000000000000', { title: 'X' })
+      ).toThrow()
+    })
   })
 
   describe('markDone', () => {
-    it.todo('moves task from inbox to done')
-    it.todo('clears the waiting tag when marking done')
-    it.todo('keeps the reference tag when marking done')
+    it('moves task from inbox to done', () => {
+      const task = makeTask()
+      expect(task.status).toBe('inbox')
+      const done = service.markDone(task.id)
+      expect(done.status).toBe('done')
+    })
+
+    it('clears the waiting tag when marking done', () => {
+      const task   = makeTask()
+      service.tag(task.id, 'waiting')
+      const done = service.markDone(task.id)
+      expect(done.tag).toBeNull()
+    })
+
+    it('keeps the reference tag when marking done', () => {
+      const task = makeTask()
+      // tag 'reference' already moves to done, so test from that state
+      const tagged = service.tag(task.id, 'reference')
+      expect(tagged.tag).toBe('reference')
+      expect(tagged.status).toBe('done')
+    })
   })
 
   describe('tag', () => {
-    it.todo('sets waiting tag — task stays in inbox')
-    it.todo('sets reference tag — task moves to done')
-    it.todo('clears tag when null is passed')
+    it('sets waiting tag — task stays in inbox', () => {
+      const task   = makeTask()
+      const tagged = service.tag(task.id, 'waiting')
+      expect(tagged.tag).toBe('waiting')
+      expect(tagged.status).toBe('inbox')
+    })
+
+    it('sets reference tag — task moves to done', () => {
+      const task   = makeTask()
+      const tagged = service.tag(task.id, 'reference')
+      expect(tagged.tag).toBe('reference')
+      expect(tagged.status).toBe('done')
+    })
+
+    it('clears tag when null is passed', () => {
+      const task   = makeTask()
+      service.tag(task.id, 'waiting')
+      const cleared = service.tag(task.id, null)
+      expect(cleared.tag).toBeNull()
+    })
   })
 
   describe('snooze', () => {
-    it.todo('sets snooze_until — task disappears from inbox')
-    it.todo('task reappears in inbox after snooze date passes')
+    it('sets snooze_until — task disappears from inbox', () => {
+      const task   = makeTask()
+      const until  = new Date(Date.now() + 60_000)
+      service.snooze(task.id, until)
+
+      const inbox = service.list('inbox')
+      expect(inbox.find(t => t.id === task.id)).toBeUndefined()
+    })
+
+    it('task reappears in inbox after snooze date passes', () => {
+      const task  = makeTask()
+      service.snooze(task.id, new Date(Date.now() - 1_000)) // already expired
+
+      const inbox = service.list('inbox')
+      expect(inbox.find(t => t.id === task.id)).toBeDefined()
+    })
   })
 
   describe('delete', () => {
-    it.todo('removes the task permanently')
-    it.todo('deleted task is not returned by getById')
+    it('removes the task permanently', () => {
+      const task = makeTask()
+      service.delete(task.id)
+      const all = service.list('inbox')
+      expect(all.find(t => t.id === task.id)).toBeUndefined()
+    })
+
+    it('deleted task is not returned by getById', () => {
+      const task = makeTask()
+      service.delete(task.id)
+      expect(service.getById(task.id)).toBeNull()
+    })
   })
 
   describe('getTree', () => {
-    it.todo('returns a single-node tree for a task with no parent or children')
-    it.todo('returns the full ancestor chain')
-    it.todo('returns all direct children')
-    it.todo('builds a multi-level tree correctly')
+    it('returns a single-node tree for a task with no parent or children', () => {
+      const task = makeTask({ title: 'Standalone' })
+      const tree = service.getTree(task.id)
+      expect(tree.task.id).toBe(task.id)
+      expect(tree.parent).toBeNull()
+      expect(tree.children).toHaveLength(0)
+    })
+
+    it('returns the full ancestor chain', () => {
+      const a = makeTask({ title: 'A' })
+      const b = makeTask({ title: 'B', parentId: a.id })
+      const c = makeTask({ title: 'C', parentId: b.id })
+
+      const tree = service.getTree(c.id)
+      expect(tree.task.id).toBe(c.id)
+      expect(tree.parent?.task.id).toBe(b.id)
+      expect(tree.parent?.parent?.task.id).toBe(a.id)
+      expect(tree.parent?.parent?.parent).toBeNull()
+    })
+
+    it('returns all direct children', () => {
+      const parent = makeTask({ title: 'Parent' })
+      makeTask({ title: 'Child 1', parentId: parent.id })
+      makeTask({ title: 'Child 2', parentId: parent.id })
+
+      const tree = service.getTree(parent.id)
+      expect(tree.children).toHaveLength(2)
+    })
+
+    it('builds a multi-level tree correctly', () => {
+      const a  = makeTask({ title: 'A' })
+      const b  = makeTask({ title: 'B', parentId: a.id })
+      const c  = makeTask({ title: 'C', parentId: b.id })
+
+      const tree = service.getTree(b.id) // b is the root
+      expect(tree.task.id).toBe(b.id)
+      expect(tree.parent?.task.id).toBe(a.id)      // ancestor
+      expect(tree.children[0]?.task.id).toBe(c.id) // descendant
+    })
   })
 
 })

@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Added
+- M1.2: `src/services/task_service.ts` — `DrizzleTaskService` implementing all 9 TaskService methods, factory + singleton exports
+- M1.2: `tests/integration/task_service.test.ts` — 27 tests covering every method (create, getById, list, update, markDone, tag, snooze, delete, getTree)
 - M1.1: `contracts/task.ts` — extended with `TaskSchema`, `CreateTaskInputSchema`, `UpdateTaskInputSchema`, `TaskTree`
 - M1.1: `contracts/task_service.ts` — `TaskService` interface (9 methods)
 - M1.1: `contracts/api.ts` — `ApiResponse<T>`, `ApiError`, request body schemas

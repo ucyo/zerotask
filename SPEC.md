@@ -72,16 +72,16 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M1.2 - Task service implementation
-- [ ] Create `src/services/task_service.ts` implementing `TaskService` interface against Drizzle/SQLite
-- [ ] Implement `create(input: CreateTaskInput): Task` — inserts task, defaults status to `inbox`
-- [ ] Implement `getById(id: string): Task | null`
-- [ ] Implement `list(view: 'inbox' | 'done'): Task[]` — inbox query excludes snoozed tasks where `snooze_until > now`
-- [ ] Implement `update(id: string, input: UpdateTaskInput): Task`
-- [ ] Implement `markDone(id: string): Task` — sets status to `done`, clears tag if `waiting`
-- [ ] Implement `tag(id: string, tag: 'waiting' | 'reference' | null): Task` — reference tag also moves task to done
-- [ ] Implement `snooze(id: string, until: Date): Task` — sets `snooze_until`, keeps in inbox
-- [ ] Implement `delete(id: string): void`
-- [ ] 🧪 Make all integration tests in `task_service.test.ts` pass
+- [x] Create `src/services/task_service.ts` implementing `TaskService` interface against Drizzle/SQLite
+- [x] Implement `create(input: CreateTaskInput): Task` — inserts task, defaults status to `inbox`
+- [x] Implement `getById(id: string): Task | null`
+- [x] Implement `list(view: 'inbox' | 'done'): Task[]` — inbox query excludes snoozed tasks where `snooze_until > now`
+- [x] Implement `update(id: string, input: UpdateTaskInput): Task`
+- [x] Implement `markDone(id: string): Task` — sets status to `done`, clears tag if `waiting`
+- [x] Implement `tag(id: string, tag: 'waiting' | 'reference' | null): Task` — reference tag also moves task to done
+- [x] Implement `snooze(id: string, until: Date): Task` — sets `snooze_until`, keeps in inbox
+- [x] Implement `delete(id: string): void`
+- [x] 🧪 Make all integration tests in `task_service.test.ts` pass
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M1.3 - API route handlers
