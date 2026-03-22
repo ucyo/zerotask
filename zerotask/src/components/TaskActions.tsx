@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { SnoozePopover } from './SnoozePopover'
+import { FollowUpModal } from './FollowUpModal'
 import type { ClientTask } from '@/types/client'
 
 type Props = {
@@ -11,8 +12,9 @@ type Props = {
 }
 
 export function TaskActions({ task, onDone, onUpdate }: Props) {
-  const [snoozeOpen, setSnoozeOpen] = useState(false)
-  const [busy,       setBusy]       = useState(false)
+  const [snoozeOpen,   setSnoozeOpen]   = useState(false)
+  const [followUpOpen, setFollowUpOpen] = useState(false)
+  const [busy,         setBusy]         = useState(false)
 
   async function markDone() {
     if (busy) return
@@ -115,11 +117,31 @@ export function TaskActions({ task, onDone, onUpdate }: Props) {
         </div>
       )}
 
+      {/* Follow-up */}
+      <ActionButton
+        onClick={() => setFollowUpOpen(true)}
+        disabled={busy}
+        active={false}
+        title="Create follow-up (r)"
+        className="text-gray-600 hover:bg-purple-50 hover:text-purple-700"
+      >
+        ↩ Follow-up
+      </ActionButton>
+
       {/* Done badge (when in done view) */}
       {isDone && (
         <span className="text-xs text-green-600 font-medium px-2 py-1">
           ✓ Completed
         </span>
+      )}
+
+      {/* Follow-up modal */}
+      {followUpOpen && (
+        <FollowUpModal
+          parentTask={task}
+          onCreated={() => onUpdate()}
+          onClose={() => setFollowUpOpen(false)}
+        />
       )}
 
     </div>

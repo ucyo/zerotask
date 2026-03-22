@@ -148,10 +148,10 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 > **Architecture Note:** Follow-up tasks are created via `POST /api/tasks/:id/followup`. They are linked via `parent_id`. The lineage tree is fetched recursively from the DB (up to 5 levels deep). The tree is rendered in the detail pane as a collapsible thread, similar to an email thread view.
 
 #### M4.1 - Follow-up task creation
-- [ ] Add "Follow-up" button (`r`) to `TaskActions.tsx`
-- [ ] Create `src/components/FollowUpModal.tsx` — modal pre-filled with parent task title as context, allows entering follow-up title and optional description
-- [ ] Wire modal confirm to `POST /api/tasks/:id/followup` — creates new inbox task with `parent_id` set
-- [ ] New follow-up task appears in inbox immediately after creation
+- [x] Add "Follow-up" button (`r`) to `TaskActions.tsx`
+- [x] Create `src/components/FollowUpModal.tsx` — modal pre-filled with parent task title as context, allows entering follow-up title and optional description
+- [x] Wire modal confirm to `POST /api/tasks/:id/followup` — creates new inbox task with `parent_id` set
+- [x] New follow-up task appears in inbox immediately after creation
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M4.2 - Lineage tree view

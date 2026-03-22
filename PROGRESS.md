@@ -31,6 +31,11 @@
 - [x] M3.2: completed - TaskActions toolbar (Done, Waiting, Reference, Snooze), SnoozePopover with quick picks
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (52/52 pass)
 
+## Current: M4 - Follow-up Tasks & Lineage
+
+- [x] M4.1: completed - FollowUpModal, ↩ Follow-up button in action bar, parent stays selected after creation
+  - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (52/52 pass)
+
 ## Notes
 - Boundary strategy: TypeScript strict mode + Zod schemas + Vitest
 - Stack: Next.js 14 App Router, SQLite via Drizzle ORM + better-sqlite3, Tailwind CSS

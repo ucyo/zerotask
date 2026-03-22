@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Added
+- M4.1: `src/components/FollowUpModal.tsx` — modal for creating follow-up tasks linked to a parent
+- M4.1: `TaskActions.tsx` — added ↩ Follow-up button
 - M3.2: `src/components/TaskActions.tsx` — Done/Waiting/Reference/Snooze action toolbar
 - M3.2: `src/components/SnoozePopover.tsx` — snooze popover with quick options and custom date picker
 - M3.1: `src/components/TaskDetail.tsx` — editable title/description (auto-save on blur), date picker, tag badge, snooze indicator, parent origin link, created date, save state indicator
