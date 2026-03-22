@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- `Makefile` — `make test`, `make typecheck`, `make check`, `make dev`, `make build`, `make lint`, `make test-watch`
 - M0.1: Next.js 14 app scaffolded in `zerotask/` with TypeScript strict mode, Tailwind, Drizzle ORM, better-sqlite3, Zod, Vitest
 - `zerotask/src/db/client.ts` — singleton SQLite connection with WAL mode and foreign keys
 - `zerotask/vitest.config.ts` — Vitest configured for node environment, serial execution, path alias
