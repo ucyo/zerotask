@@ -2,7 +2,15 @@
 
 ## [Unreleased]
 
+### Added
+- `.githooks/pre-commit` — warns when code is staged but SPEC.md / PROGRESS.md / CONTRACTS.md are not
+- `make install-hooks` — activates `.githooks/` as the git hooks directory
+- `make docs-check` — shows whether cornerstone docs have uncommitted changes
+- `make check` now includes `docs-check` in the full gate validation
+
 ### Changed
+- `AGENTS.md` — added mandatory doc-update table and `make docs-check` pointer to workflow rules
+- `Makefile` — added `install-hooks`, `docs-check` targets; `check` now runs doc status too
 - `PROGRESS.md` — M1 moved to Completed, Current updated to M2; added Zod v4 note and api-helpers note
 - `CONTRACTS.md` — corrected Zod version from v3 to v4; added `api-helpers.ts` response contract
 - `AGENTS.md` — fixed setup commands (Makefile at workspace root); added `src/lib/` to project structure

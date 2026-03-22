@@ -51,12 +51,26 @@ session. Do not rely on memory.
 - Each sub-milestone ends with a `<!-- ⛔ STOP -->` marker in `SPEC.md` — stop there
 - After completing a sub-milestone, **present a review** and **wait for user approval** before committing
 - Only commit after the user has approved the sub-milestone
-- Three-gate validation must pass before any review is presented:
-  1. `make typecheck` — zero TypeScript errors
-  2. Contract check — Zod schemas parse correctly (verified in tests)
-  3. `make test` — all integration tests pass
-- Mark completed tasks `[x]` in `SPEC.md` and update `PROGRESS.md` after each sub-milestone
-- Update `CHANGELOG.md` as part of every commit
+
+### Three-gate validation (must pass before every review)
+1. `make typecheck` — zero TypeScript errors
+2. Contract check — Zod schemas parse correctly (verified in tests)
+3. `make test` — all integration tests pass
+
+### Mandatory doc updates before every commit
+These four files must reflect the current state at every commit. The pre-commit hook
+in `.githooks/pre-commit` will warn if they are missing from the staged files.
+Run `make docs-check` to see their status at any time.
+
+| File | What to update |
+|---|---|
+| `SPEC.md` | Mark completed tasks `[x]` |
+| `PROGRESS.md` | Mark sub-milestone done, record gate results, move Current pointer |
+| `CONTRACTS.md` | Update if any boundary interface or Zod schema changed |
+| `CHANGELOG.md` | Add entry under `[Unreleased]` describing what was added/changed |
+
+> If you are unsure whether CONTRACTS.md needs updating, ask: "Did I add, remove, or
+> change any function signature, data schema, or API response shape?" If yes — update it.
 
 ## Project structure
 

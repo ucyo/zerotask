@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Pre-commit hook: warn if code changes are staged but cornerstone docs are not.
+# Does NOT block the commit — only warns.
+
+DOCS="SPEC.md PROGRESS.md CONTRACTS.md"
+CODE_PATTERN="zerotask/src/|zerotask/contracts/|zerotask/tests/"
+
+staged=$(git diff --cached --name-only)
+
+# Check if any code files are staged
+code_staged=$(echo "$staged" | grep -E "$CODE_PATTERN" || true)
+
+if [ -z "$code_staged" ]; then
+  exit 0  # no code changes — nothing to check
+fi
+
+missing_docs=()
+for doc in $DOCS; do
+  if ! echo "$staged" | grep -qx "$doc"; then
+    missing_docs+=("$doc")
+  fi
+done
+
+if [ ${#missing_docs[@]} -gt 0 ]; then
+  echo ""
+  echo "⚠️  WARNING: Code files are staged but these cornerstone docs are NOT:"
+  for doc in "${missing_docs[@]}"; do
+    echo "     - $doc"
+  done
+  echo ""
+  echo "   Please update SPEC.md (task checkboxes), PROGRESS.md (gates + notes),"
+  echo "   and CONTRACTS.md (if any boundary changed) before committing."
+  echo "   To commit anyway: git commit --no-verify"
+  echo ""
+fi
+
+exit 0
