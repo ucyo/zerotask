@@ -1,0 +1,21 @@
+# Pi agent workspace files
+.pi/
+
+# Node
+node_modules/
+.next/
+out/
+
+# SQLite database
+*.db
+*.db-shm
+*.db-wal
+
+# Environment
+.env
+.env.local
+.env*.local
+
+# OS
+.DS_Store
+Thumbs.db
