@@ -10,7 +10,7 @@ export type UseTasksResult = {
   refresh: () => void
 }
 
-export function useTasks(view: 'inbox' | 'done'): UseTasksResult {
+export function useTasks(view: 'inbox' | 'done' | 'snoozed'): UseTasksResult {
   const [tasks,   setTasks]   = useState<ClientTask[]>([])
   const [loading, setLoading] = useState(true)
   const [error,   setError]   = useState<string | null>(null)

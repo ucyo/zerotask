@@ -1,14 +1,15 @@
 'use client'
 
 type Props = {
-  view:          'inbox' | 'done'
-  onViewChange:  (view: 'inbox' | 'done') => void
+  view:          'inbox' | 'done' | 'snoozed'
+  onViewChange:  (view: 'inbox' | 'done' | 'snoozed') => void
   inboxCount:    number
   doneCount:     number
+  snoozedCount:  number
   onCompose:     () => void
 }
 
-export function Sidebar({ view, onViewChange, inboxCount, doneCount, onCompose }: Props) {
+export function Sidebar({ view, onViewChange, inboxCount, doneCount, snoozedCount, onCompose }: Props) {
   return (
     <aside className="flex flex-col w-52 h-full bg-gray-900 text-gray-300 flex-shrink-0 select-none">
 
@@ -41,6 +42,13 @@ export function Sidebar({ view, onViewChange, inboxCount, doneCount, onCompose }
           onClick={() => onViewChange('inbox')}
         />
         <NavItem
+          label="Snoozed"
+          count={snoozedCount}
+          active={view === 'snoozed'}
+          onClick={() => onViewChange('snoozed')}
+          icon="🕐"
+        />
+        <NavItem
           label="Done"
           count={doneCount}
           active={view === 'done'}
@@ -62,11 +70,13 @@ function NavItem({
   count,
   active,
   onClick,
+  icon,
 }: {
   label:   string
   count:   number
   active:  boolean
   onClick: () => void
+  icon?:   string
 }) {
   return (
     <button
@@ -80,6 +90,7 @@ function NavItem({
         }
       `}
     >
+      {icon && <span className="text-xs">{icon}</span>}
       <span className="flex-1 font-medium">{label}</span>
       {count > 0 && (
         <span className={`

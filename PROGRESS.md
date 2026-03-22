@@ -48,10 +48,14 @@
 - [x] M5.3: completed - dynamic page title, emoji favicon, resurface banner, bug fix
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (57/57 pass)
 
-## Current: M6 - Snoozed View
+## Completed: M6 - Snoozed View ✅
 
 - [x] M6.1: completed - list('snoozed') in service+API, sorted by snooze_until ASC, 3 new tests
   - Gates: ✅ static | ✅ contract | ✅ integration (60/60 pass)
+- [x] M6.2: completed - SnoozedListItem with colour-coded urgency, 🕐 Snoozed nav, refreshAll helper
+  - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (60/60 pass)
+
+## Current: M7 - Table View
 
 ## Notes
 - Boundary strategy: TypeScript strict mode + Zod schemas + Vitest

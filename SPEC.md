@@ -207,11 +207,11 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M6.2 - Snoozed view UI
-- [ ] Add `'snoozed'` to `useTasks` hook and `ClientTask` view type
-- [ ] Add "Snoozed" nav item to `Sidebar.tsx` with count badge
-- [ ] Create `src/components/SnoozedListItem.tsx` — resurface date displayed prominently (large, coloured by urgency), task title below it
-- [ ] Wire snoozed view into `Layout.tsx` — selecting Snoozed shows `SnoozedListItem` list sorted by resurface date
-- [ ] Update page title to reflect snoozed count: `"ZeroTask — Snoozed (N)"`
+- [x] Add `'snoozed'` to `useTasks` hook and `ClientTask` view type
+- [x] Add "Snoozed" nav item to `Sidebar.tsx` with count badge
+- [x] Create `src/components/SnoozedListItem.tsx` — resurface date displayed prominently (large, coloured by urgency), task title below it
+- [x] Wire snoozed view into `Layout.tsx` — selecting Snoozed shows `SnoozedListItem` list sorted by resurface date
+- [x] Update page title to reflect snoozed count: `"ZeroTask — Snoozed (N)"`
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 ---

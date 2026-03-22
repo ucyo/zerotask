@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Added
+- M6.2: `src/components/SnoozedListItem.tsx` — resurface date prominent, colour-coded by urgency
+- M6.2: `Sidebar.tsx` — 🕐 Snoozed nav item with count badge
+- M6.2: `Layout.tsx` — snoozed view wired, `refreshAll()` helper, dynamic page title for snoozed
 - M6.1: `TaskService.list('snoozed')` — tasks where snooze_until > now, sorted by snooze_until ASC
 - M6.1: `GET /api/tasks?view=snoozed` — API route extended to support snoozed view
 - M6.1: 3 new integration tests for snoozed list (service + API)

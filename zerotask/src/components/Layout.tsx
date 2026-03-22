@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Sidebar } from './Sidebar'
 import { TaskList } from './TaskList'
+import { SnoozedListItem } from './SnoozedListItem'
 import { TaskDetail, TaskDetailEmpty } from './TaskDetail'
 import { QuickCapture } from './QuickCapture'
 import { FollowUpModal } from './FollowUpModal'
@@ -23,7 +24,7 @@ export type LayoutState = {
 }
 
 export function Layout() {
-  const [view,          setView]          = useState<'inbox' | 'done'>('inbox')
+  const [view,          setView]          = useState<'inbox' | 'done' | 'snoozed'>('inbox')
   const [selectedTask,  setSelectedTask]  = useState<ClientTask | null>(null)
   const [showCapture,   setShowCapture]   = useState(false)
   const [showSnooze,      setShowSnooze]      = useState(false)
@@ -31,21 +32,29 @@ export function Layout() {
   const [showHelp,        setShowHelp]        = useState(false)
   const [bannerDismissed, setBannerDismissed] = useState(false)
 
-  const inbox = useTasks('inbox')
-  const done  = useTasks('done')
+  const inbox   = useTasks('inbox')
+  const done    = useTasks('done')
+  const snoozed = useTasks('snoozed')
 
-  const current = view === 'inbox' ? inbox : done
+  const current = view === 'inbox' ? inbox : view === 'done' ? done : snoozed
 
-  function handleViewChange(next: 'inbox' | 'done') {
+  function handleViewChange(next: 'inbox' | 'done' | 'snoozed') {
     setView(next)
     setSelectedTask(null)
   }
 
   // ── Dynamic page title ───────────────────────────────────────────────────────
   useEffect(() => {
-    const n = inbox.tasks.length
-    document.title = n > 0 ? `ZeroTask — Inbox (${n})` : 'ZeroTask — Inbox'
-  }, [inbox.tasks.length])
+    if (view === 'inbox') {
+      const n = inbox.tasks.length
+      document.title = n > 0 ? `ZeroTask — Inbox (${n})` : 'ZeroTask — Inbox'
+    } else if (view === 'snoozed') {
+      const n = snoozed.tasks.length
+      document.title = n > 0 ? `ZeroTask — Snoozed (${n})` : 'ZeroTask — Snoozed'
+    } else {
+      document.title = 'ZeroTask — Done'
+    }
+  }, [view, inbox.tasks.length, snoozed.tasks.length])
 
   // Tasks that have returned from snooze (snoozeUntil is in the past but set)
   const resurfaced = view === 'inbox'
@@ -65,11 +74,13 @@ export function Layout() {
     setSelectedTask(list[next] ?? null)
   }
 
+  function refreshAll() { inbox.refresh(); done.refresh(); snoozed.refresh() }
+
   async function kbdMarkDone() {
     if (!selectedTask) return
     await fetch(`/api/tasks/${selectedTask.id}/done`, { method: 'POST' })
     setSelectedTask(null)
-    inbox.refresh(); done.refresh()
+    refreshAll()
   }
 
   async function kbdToggleWaiting() {
@@ -79,7 +90,7 @@ export function Layout() {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ tag }),
     })
-    inbox.refresh(); done.refresh()
+    refreshAll()
   }
 
   async function kbdReference() {
@@ -88,7 +99,7 @@ export function Layout() {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ tag: 'reference' }),
     })
-    inbox.refresh(); done.refresh()
+    refreshAll()
   }
 
   useKeyboardShortcuts({
@@ -112,6 +123,7 @@ export function Layout() {
         onViewChange={handleViewChange}
         inboxCount={inbox.tasks.length}
         doneCount={done.tasks.length}
+        snoozedCount={snoozed.tasks.length}
         onCompose={() => setShowCapture(true)}
       />
 
@@ -123,7 +135,7 @@ export function Layout() {
           {/* Header */}
           <div className="px-4 py-3 border-b border-gray-200 flex items-center gap-2 flex-shrink-0">
             <h2 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">
-              {view === 'inbox' ? 'Inbox' : 'Done'}
+              {view === 'inbox' ? 'Inbox' : view === 'snoozed' ? 'Snoozed' : 'Done'}
             </h2>
             <span className={`ml-1 text-xs text-gray-400 font-mono transition-opacity duration-200
                              ${current.loading ? 'opacity-100' : 'opacity-0'}`}>
@@ -151,14 +163,23 @@ export function Layout() {
 
           {/* Task list */}
           <div className="flex-1 overflow-y-auto">
-            <TaskList
-              tasks={current.tasks}
-              selectedId={selectedTask?.id ?? null}
-              onSelect={setSelectedTask}
-              loading={current.loading}
-              error={current.error}
-              view={view}
-            />
+            {view === 'snoozed' ? (
+              <SnoozedList
+                tasks={current.tasks}
+                selectedId={selectedTask?.id ?? null}
+                onSelect={setSelectedTask}
+                loading={current.loading}
+              />
+            ) : (
+              <TaskList
+                tasks={current.tasks}
+                selectedId={selectedTask?.id ?? null}
+                onSelect={setSelectedTask}
+                loading={current.loading}
+                error={current.error}
+                view={view}
+              />
+            )}
           </div>
         </div>
 
@@ -167,8 +188,8 @@ export function Layout() {
           {selectedTask ? (
             <TaskDetail
               task={selectedTask}
-              onUpdate={() => { inbox.refresh(); done.refresh() }}
-              onDone={() => { setSelectedTask(null); inbox.refresh(); done.refresh() }}
+              onUpdate={refreshAll}
+              onDone={() => { setSelectedTask(null); refreshAll() }}
               onNavigate={(task) => setSelectedTask(task)}
             />
           ) : (
@@ -194,7 +215,7 @@ export function Layout() {
               method: 'POST', headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ until: until.toISOString() }),
             })
-            inbox.refresh(); done.refresh()
+            refreshAll()
           }}
           onClose={() => setShowSnooze(false)}
         />
@@ -204,7 +225,7 @@ export function Layout() {
       {showFollowUp && selectedTask && (
         <FollowUpModal
           parentTask={selectedTask}
-          onCreated={() => { inbox.refresh(); done.refresh() }}
+          onCreated={refreshAll}
           onClose={() => setShowFollowUp(false)}
         />
       )}
@@ -212,6 +233,53 @@ export function Layout() {
       {/* Shortcuts help */}
       {showHelp && <ShortcutsHelp onClose={() => setShowHelp(false)} />}
 
+    </div>
+  )
+}
+
+// ─── Snoozed list ─────────────────────────────────────────────────────────────
+
+function SnoozedList({
+  tasks, selectedId, onSelect, loading,
+}: {
+  tasks:      ClientTask[]
+  selectedId: string | null
+  onSelect:   (t: ClientTask) => void
+  loading:    boolean
+}) {
+  if (loading) {
+    return (
+      <div className="divide-y divide-gray-100">
+        {[1, 2, 3].map(i => (
+          <div key={i} className="px-4 py-3 animate-pulse">
+            <div className="h-3 bg-gray-200 rounded w-1/3 mb-2" />
+            <div className="h-3 bg-gray-100 rounded w-3/4" />
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  if (tasks.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center h-full py-16 text-center">
+        <span className="text-4xl mb-3">😴</span>
+        <p className="text-sm font-medium text-gray-600">Nothing snoozed</p>
+        <p className="text-xs text-gray-400 mt-1">Tasks you snooze will appear here.</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="divide-y divide-gray-100">
+      {tasks.map(task => (
+        <SnoozedListItem
+          key={task.id}
+          task={task}
+          selected={task.id === selectedId}
+          onSelect={() => onSelect(task)}
+        />
+      ))}
     </div>
   )
 }

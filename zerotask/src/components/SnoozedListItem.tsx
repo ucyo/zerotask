@@ -1,0 +1,85 @@
+'use client'
+
+import type { ClientTask } from '@/types/client'
+
+type Props = {
+  task:     ClientTask
+  selected: boolean
+  onSelect: () => void
+}
+
+export function SnoozedListItem({ task, selected, onSelect }: Props) {
+  const snoozeUntil = task.snoozeUntil ?? ''
+  const label       = formatResurface(snoozeUntil)
+  const urgency     = urgencyClass(snoozeUntil)
+
+  return (
+    <div
+      onClick={onSelect}
+      className={`
+        px-4 py-3 cursor-pointer border-l-2 transition-colors duration-75
+        ${selected
+          ? 'bg-blue-50 border-blue-500'
+          : 'border-transparent hover:bg-gray-50'
+        }
+      `}
+    >
+      {/* Resurface date — primary, prominent */}
+      <div className={`flex items-center gap-1.5 text-sm font-semibold ${urgency} mb-1`}>
+        <span>🕐</span>
+        <span>{label}</span>
+      </div>
+
+      {/* Task title — secondary */}
+      <p className={`text-sm truncate leading-snug
+        ${selected ? 'text-blue-900 font-medium' : 'text-gray-700'}`}>
+        {task.title}
+      </p>
+
+      {/* Description snippet */}
+      {task.description && (
+        <p className="text-xs text-gray-400 truncate mt-0.5">
+          {task.description.slice(0, 80)}
+        </p>
+      )}
+
+      {/* Tag badge */}
+      {task.tag === 'waiting' && (
+        <span className="inline-block mt-1 text-xs font-medium px-1.5 py-0.5 rounded-full
+                         bg-amber-100 text-amber-700 leading-none">
+          waiting
+        </span>
+      )}
+    </div>
+  )
+}
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+function urgencyClass(snoozeUntil: string): string {
+  const days = daysUntil(snoozeUntil)
+  if (days <= 1) return 'text-orange-600'
+  if (days <= 3) return 'text-amber-500'
+  if (days <= 7) return 'text-yellow-600'
+  return 'text-gray-500'
+}
+
+function formatResurface(snoozeUntil: string): string {
+  if (!snoozeUntil) return 'Unknown'
+  const d    = new Date(snoozeUntil)
+  const days = daysUntil(snoozeUntil)
+  const time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+
+  let day: string
+  if (days === 0)      day = 'Today'
+  else if (days === 1) day = 'Tomorrow'
+  else                 day = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })
+
+  return `${day} at ${time}`
+}
+
+function daysUntil(snoozeUntil: string): number {
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  return Math.max(0, Math.round((new Date(snoozeUntil).getTime() - today.getTime()) / 86_400_000))
+}
