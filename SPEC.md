@@ -199,11 +199,11 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 > **Architecture Note:** A new `snoozed` view shows tasks where `snooze_until > now`, sorted by `snooze_until` ascending (soonest resurface first). The resurface date is displayed prominently as the primary piece of information on each row, with the task title secondary. Requires extending the `TaskService`, API, `useTasks` hook, and Sidebar to support a third view.
 
 #### M6.1 - Snoozed API and service
-- [ ] Extend `TaskService.list()` to accept `'snoozed'` — returns tasks where `snooze_until > now`, ordered by `snooze_until ASC`
-- [ ] Update `contracts/task_service.ts` — update `list()` signature to `'inbox' | 'done' | 'snoozed'`
-- [ ] Update `app/api/tasks/route.ts` — accept `view=snoozed` and pass to service
-- [ ] 🧪 Add integration tests for `list('snoozed')` in `task_service.test.ts`
-- [ ] 🧪 Add integration test for `GET /api/tasks?view=snoozed` in `api.test.ts`
+- [x] Extend `TaskService.list()` to accept `'snoozed'` — returns tasks where `snooze_until > now`, ordered by `snooze_until ASC`
+- [x] Update `contracts/task_service.ts` — update `list()` signature to `'inbox' | 'done' | 'snoozed'`
+- [x] Update `app/api/tasks/route.ts` — accept `view=snoozed` and pass to service
+- [x] 🧪 Add integration tests for `list('snoozed')` in `task_service.test.ts`
+- [x] 🧪 Add integration test for `GET /api/tasks?view=snoozed` in `api.test.ts`
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M6.2 - Snoozed view UI

@@ -102,6 +102,32 @@ describe('TaskService', () => {
       const inbox = service.list('inbox')
       expect(inbox.some(t => t.id === task.id)).toBe(true)
     })
+
+    it('returns only actively snoozed tasks in snoozed view', () => {
+      const active   = makeTask({ title: 'Active' })
+      const snoozed  = makeTask({ title: 'Snoozed future' })
+      const expired  = makeTask({ title: 'Snooze expired' })
+
+      service.snooze(snoozed.id, new Date(Date.now() + 60_000)) // future
+      service.snooze(expired.id, new Date(Date.now() - 1_000))  // past
+
+      const result = service.list('snoozed')
+      expect(result.some(t => t.id === snoozed.id)).toBe(true)
+      expect(result.some(t => t.id === active.id)).toBe(false)
+      expect(result.some(t => t.id === expired.id)).toBe(false)
+    })
+
+    it('snoozed view is sorted by snooze_until ascending', () => {
+      const later  = makeTask({ title: 'Later' })
+      const sooner = makeTask({ title: 'Sooner' })
+
+      service.snooze(later.id,  new Date(Date.now() + 120_000))
+      service.snooze(sooner.id, new Date(Date.now() +  60_000))
+
+      const result = service.list('snoozed')
+      const ids    = result.map(t => t.id)
+      expect(ids.indexOf(sooner.id)).toBeLessThan(ids.indexOf(later.id))
+    })
   })
 
   describe('update', () => {

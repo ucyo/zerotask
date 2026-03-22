@@ -9,11 +9,12 @@ export interface TaskService {
 
   /**
    * List tasks by view.
-   * - inbox: status='inbox' AND (snooze_until IS NULL OR snooze_until <= now)
-   * - done:  status='done'
-   * Results are ordered by created_at descending (newest first).
+   * - inbox:   status='inbox' AND (snooze_until IS NULL OR snooze_until <= now)
+   * - done:    status='done'
+   * - snoozed: status='inbox' AND snooze_until > now, ordered by snooze_until ASC
+   * inbox and done are ordered by updated_at descending (most recently modified first).
    */
-  list(view: 'inbox' | 'done'): Task[]
+  list(view: 'inbox' | 'done' | 'snoozed'): Task[]
 
   /** Update title, description, or due date. */
   update(id: string, input: UpdateTaskInput): Task

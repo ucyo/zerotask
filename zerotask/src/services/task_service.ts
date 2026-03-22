@@ -1,4 +1,4 @@
-import { eq, and, or, isNull, lte, desc } from 'drizzle-orm'
+import { eq, and, or, isNull, lte, gt, asc, desc } from 'drizzle-orm'
 import { randomUUID } from 'crypto'
 import { getDb } from '@/db/client'
 import { tasks } from '@/db/schema'
@@ -59,7 +59,7 @@ export class DrizzleTaskService implements TaskService {
     return row ? rowToTask(row) : null
   }
 
-  list(view: 'inbox' | 'done'): Task[] {
+  list(view: 'inbox' | 'done' | 'snoozed'): Task[] {
     const now = Date.now()
 
     if (view === 'inbox') {
@@ -72,7 +72,22 @@ export class DrizzleTaskService implements TaskService {
             or(isNull(tasks.snooze_until), lte(tasks.snooze_until, now))
           )
         )
-        .orderBy(desc(tasks.created_at))
+        .orderBy(desc(tasks.updated_at))
+        .all()
+        .map(rowToTask)
+    }
+
+    if (view === 'snoozed') {
+      return this.db
+        .select()
+        .from(tasks)
+        .where(
+          and(
+            eq(tasks.status, 'inbox'),
+            gt(tasks.snooze_until, now)
+          )
+        )
+        .orderBy(asc(tasks.snooze_until))
         .all()
         .map(rowToTask)
     }
@@ -81,7 +96,7 @@ export class DrizzleTaskService implements TaskService {
       .select()
       .from(tasks)
       .where(eq(tasks.status, 'done'))
-      .orderBy(desc(tasks.created_at))
+      .orderBy(desc(tasks.updated_at))
       .all()
       .map(rowToTask)
   }

@@ -6,7 +6,10 @@ import { ok, badRequest, serverError } from '@/lib/api-helpers'
 // GET /api/tasks?view=inbox|done
 export async function GET(request: Request): Promise<NextResponse> {
   try {
-    const view = new URL(request.url).searchParams.get('view') === 'done' ? 'done' : 'inbox'
+    const viewParam = new URL(request.url).searchParams.get('view')
+    const view: 'inbox' | 'done' | 'snoozed' =
+      viewParam === 'done'    ? 'done'    :
+      viewParam === 'snoozed' ? 'snoozed' : 'inbox'
     const tasks = getTaskService().list(view)
     return ok(tasks)
   } catch {

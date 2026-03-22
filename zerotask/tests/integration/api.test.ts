@@ -79,6 +79,21 @@ describe('GET /api/tasks', () => {
     expect((body['data'] as unknown[]).length).toBe(1)
   })
 
+  it('returns snoozed tasks when view=snoozed', async () => {
+    const createRes = await createTask(jsonReq('/api/tasks', 'POST', { title: 'Will be snoozed' }))
+    const { data: created } = (await createRes.json()) as { data: { id: string } }
+
+    const until = new Date(Date.now() + 60_000).toISOString()
+    await snoozeTask(
+      jsonReq(`/api/tasks/${created.id}/snooze`, 'POST', { until }),
+      { params: { id: created.id } }
+    )
+
+    const res  = await listTasks(req('/api/tasks?view=snoozed'))
+    const body = await res.json() as { data: { id: string }[] }
+    expect(body.data.some(t => t.id === created.id)).toBe(true)
+  })
+
   it('returns done tasks when view=done', async () => {
     // Create and mark done via service layer
     const createRes = await createTask(jsonReq('/api/tasks', 'POST', { title: 'Done task' }))

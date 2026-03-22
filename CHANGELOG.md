@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Added
+- M6.1: `TaskService.list('snoozed')` — tasks where snooze_until > now, sorted by snooze_until ASC
+- M6.1: `GET /api/tasks?view=snoozed` — API route extended to support snoozed view
+- M6.1: 3 new integration tests for snoozed list (service + API)
 - `SPEC.md` — added M6 (Snoozed View), M7 (Table View), M8 (Collapsible Lineage Tree) to execution plan
 
 ### Added

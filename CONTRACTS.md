@@ -107,7 +107,7 @@ export interface TaskService {
    * - inbox: status='inbox' AND (snooze_until IS NULL OR snooze_until <= now)
    * - done: status='done'
    */
-  list(view: 'inbox' | 'done'): Task[]
+  list(view: 'inbox' | 'done' | 'snoozed'): Task[]
 
   /** Update title, description, or due date */
   update(id: string, input: UpdateTaskInput): Task
