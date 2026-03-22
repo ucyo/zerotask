@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Sidebar } from './Sidebar'
+import { TaskList } from './TaskList'
 import { useTasks } from '@/hooks/useTasks'
 import type { ClientTask } from '@/types/client'
 
@@ -55,38 +56,16 @@ export function Layout() {
             )}
           </div>
 
-          {/* List body — filled in M2.2 */}
+          {/* Task list */}
           <div className="flex-1 overflow-y-auto">
-            {current.error ? (
-              <div className="p-4 text-sm text-red-500">{current.error}</div>
-            ) : !current.loading && current.tasks.length === 0 ? (
-              <div className="p-8 text-center text-gray-400 text-sm">
-                {view === 'inbox' ? 'Inbox zero 🎉' : 'Nothing here yet.'}
-              </div>
-            ) : (
-              <div className="divide-y divide-gray-100">
-                {current.tasks.map(task => (
-                  <div
-                    key={task.id}
-                    onClick={() => setSelectedTask(task)}
-                    className={`
-                      px-4 py-3 cursor-pointer text-sm transition-colors
-                      ${selectedTask?.id === task.id
-                        ? 'bg-blue-50 border-l-2 border-blue-500'
-                        : 'hover:bg-gray-50 border-l-2 border-transparent'
-                      }
-                    `}
-                  >
-                    <p className="font-medium text-gray-800 truncate">{task.title}</p>
-                    {task.description && (
-                      <p className="text-gray-400 truncate text-xs mt-0.5">
-                        {task.description.slice(0, 80)}
-                      </p>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
+            <TaskList
+              tasks={current.tasks}
+              selectedId={selectedTask?.id ?? null}
+              onSelect={setSelectedTask}
+              loading={current.loading}
+              error={current.error}
+              view={view}
+            />
           </div>
         </div>
 

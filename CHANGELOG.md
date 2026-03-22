@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Added
+- M2.2: `src/components/TaskList.tsx` — task list with loading skeleton, empty state, error state
+- M2.2: `src/components/TaskListItem.tsx` — title, description snippet, waiting/reference badges, due date, overdue highlight
 - M2.1: `src/types/client.ts` — `ClientTask` type (dates as ISO strings matching JSON API)
 - M2.1: `src/hooks/useTasks.ts` — fetch hook for inbox/done task lists
 - M2.1: `src/components/Sidebar.tsx` — dark sidebar with Inbox/Done nav and live count badges

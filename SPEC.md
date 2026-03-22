@@ -111,11 +111,11 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M2.2 - Task list with preview, badges, overdue
-- [ ] Create `src/components/TaskList.tsx` — renders list of tasks, accepts `tasks[]` and `onSelect(task)` prop
-- [ ] Create `src/components/TaskListItem.tsx` — shows title, description snippet (first 80 chars), tag badge (waiting/reference), due date, overdue highlight (red tint if due_date < today)
-- [ ] Add `waiting` tag badge (amber) and `reference` tag badge (blue) styling
-- [ ] Highlight selected task row (email-style active state)
-- [ ] Show empty state message when inbox is empty ("Inbox zero 🎉")
+- [x] Create `src/components/TaskList.tsx` — renders list of tasks, accepts `tasks[]` and `onSelect(task)` prop
+- [x] Create `src/components/TaskListItem.tsx` — shows title, description snippet (first 80 chars), tag badge (waiting/reference), due date, overdue highlight (red tint if due_date < today)
+- [x] Add `waiting` tag badge (amber) and `reference` tag badge (blue) styling
+- [x] Highlight selected task row (email-style active state)
+- [x] Show empty state message when inbox is empty ("Inbox zero 🎉")
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 ---

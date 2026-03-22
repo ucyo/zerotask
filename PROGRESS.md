@@ -21,6 +21,8 @@
 
 - [x] M2.1: completed - three-panel layout, dark sidebar, useTasks hook, inbox/done counts
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (52/52 pass, UI not unit-tested)
+- [x] M2.2: completed - TaskList + TaskListItem with badges, snippets, due dates, overdue, empty state
+  - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (52/52 pass)
 
 ## Notes
 - Boundary strategy: TypeScript strict mode + Zod schemas + Vitest
