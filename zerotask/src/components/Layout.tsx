@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { Sidebar } from './Sidebar'
-import { TaskList } from './TaskList'
+import { TaskTable } from './TaskTable'
 import { SnoozedListItem } from './SnoozedListItem'
 import { TaskDetail, TaskDetailEmpty } from './TaskDetail'
 import { QuickCapture } from './QuickCapture'
@@ -171,7 +171,7 @@ export function Layout() {
                 loading={current.loading}
               />
             ) : (
-              <TaskList
+              <TaskTable
                 tasks={current.tasks}
                 selectedId={selectedTask?.id ?? null}
                 onSelect={setSelectedTask}

@@ -57,6 +57,9 @@
 
 ## Current: M7 - Table View
 
+- [x] M7.1: completed - TaskTable + TaskTableRow, sticky header, relative dates, replaces TaskList
+  - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (60/60 pass)
+
 ## Notes
 - Boundary strategy: TypeScript strict mode + Zod schemas + Vitest
 - Stack: Next.js 14 App Router, SQLite via Drizzle ORM + better-sqlite3, Tailwind CSS

@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Added
+- M7.1: `src/components/TaskTable.tsx` — table layout with sticky header, loading skeleton, empty state
+- M7.1: `src/components/TaskTableRow.tsx` — row with title+snippet, tag badge, relative date columns
 - M6.2: `src/components/SnoozedListItem.tsx` — resurface date prominent, colour-coded by urgency
 - M6.2: `Sidebar.tsx` — 🕐 Snoozed nav item with count badge
 - M6.2: `Layout.tsx` — snoozed view wired, `refreshAll()` helper, dynamic page title for snoozed

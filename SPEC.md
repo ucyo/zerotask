@@ -221,10 +221,10 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 > **Architecture Note:** Replace the card-style `TaskList` / `TaskListItem` with a table layout. Columns: Title (with description snippet below), Tag, Created, Modified. Column headers are clickable to sort ascending/descending. Sort state (column + direction) lives in `Layout.tsx` and is applied client-side to the already-fetched task list. Applies to Inbox, Done, and Snoozed views.
 
 #### M7.1 - Table layout and columns
-- [ ] Create `src/components/TaskTable.tsx` — table with columns: Title+snippet, Tag, Created, Modified
-- [ ] Create `src/components/TaskTableRow.tsx` — one row per task: title + description snippet in first col, tag badge, formatted dates
-- [ ] Replace `TaskList` usage in `Layout.tsx` with `TaskTable`
-- [ ] Preserve selected row highlight and click-to-select behaviour
+- [x] Create `src/components/TaskTable.tsx` — table with columns: Title+snippet, Tag, Created, Modified
+- [x] Create `src/components/TaskTableRow.tsx` — one row per task: title + description snippet in first col, tag badge, formatted dates
+- [x] Replace `TaskList` usage in `Layout.tsx` with `TaskTable`
+- [x] Preserve selected row highlight and click-to-select behaviour
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M7.2 - Sortable column headers
