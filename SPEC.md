@@ -39,13 +39,13 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 > **Architecture Note:** Next.js App Router with TypeScript strict mode. API routes live in `app/api/`. Boundary contracts live in `contracts/`. Drizzle handles SQLite via `better-sqlite3`. Tailwind for styling. Vitest for tests.
 
 #### M0.1 - Initialize project and folder structure
-- [ ] Scaffold Next.js 14 app with TypeScript in `zerotask/` using `create-next-app`
-- [ ] Configure `tsconfig.json` for strict mode
-- [ ] Install dependencies: `drizzle-orm`, `better-sqlite3`, `@types/better-sqlite3`, `zod`
-- [ ] Install dev dependencies: `drizzle-kit`, `vitest`, `@vitejs/plugin-react`, `@vitest/ui`
-- [ ] Install `tailwindcss`, `postcss`, `autoprefixer` and configure Tailwind
-- [ ] Create folder structure: `contracts/`, `src/db/`, `src/services/`, `src/components/`, `tests/integration/`
-- [ ] Create `src/db/client.ts` — singleton better-sqlite3 connection pointing to `zerotask.db`
+- [x] Scaffold Next.js 14 app with TypeScript in `zerotask/` using `create-next-app`
+- [x] Configure `tsconfig.json` for strict mode
+- [x] Install dependencies: `drizzle-orm`, `better-sqlite3`, `@types/better-sqlite3`, `zod`
+- [x] Install dev dependencies: `drizzle-kit`, `vitest`, `@vitejs/plugin-react`, `@vitest/ui`
+- [x] Install `tailwindcss`, `postcss`, `autoprefixer` and configure Tailwind
+- [x] Create folder structure: `contracts/`, `src/db/`, `src/services/`, `src/components/`, `tests/integration/`
+- [x] Create `src/db/client.ts` — singleton better-sqlite3 connection pointing to `zerotask.db`
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M0.2 - Database schema and migrations
