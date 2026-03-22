@@ -20,11 +20,11 @@
 ## Completed: M2 - App Shell & Task List
 
 - [x] M2.1: completed - three-panel layout, dark sidebar, useTasks hook, inbox/done counts
-  - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (52/52 pass, UI not unit-tested)
+  - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (52/52 pass)
 - [x] M2.2: completed - TaskList + TaskListItem with badges, snippets, due dates, overdue, empty state
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (52/52 pass)
 
-## Current: M3 - Task Detail & Actions
+## Completed: M3 - Task Detail & Actions
 
 - [x] M3.1: completed - TaskDetail with editable fields, auto-save, due date, snooze info, parent link
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (52/52 pass)
@@ -38,17 +38,17 @@
 - [x] M4.2: completed - tree API route, ClientTaskTree type, TaskLineage component, 5 tree integration tests
   - Gates: ✅ static | ✅ contract | ✅ integration (57/57 pass)
 
-## Completed: M5 - Keyboard Shortcuts & Quick Capture ✅
-
-## Current: M6 - Snoozed View
+## Completed: M5 - Keyboard Shortcuts & Quick Capture
 
 - [x] M5.1: completed - QuickCapture modal, blue Compose button in sidebar, Enter to submit, expandable fields
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (57/57 pass)
 - [x] M5.2: completed - useKeyboardShortcuts hook, all 8 shortcuts wired, grouped ShortcutsHelp overlay
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (57/57 pass)
   - Shortcuts: c=capture, d=done, w=waiting, r=reference, s=snooze, f=follow-up, j/k=navigate, ?=help
-- [x] M5.3: completed - dynamic page title, emoji favicon, resurface banner (fixed bug: banner no longer reappears after actions)
+- [x] M5.3: completed - dynamic page title, emoji favicon, resurface banner, bug fix
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (57/57 pass)
+
+## Current: M6 - Snoozed View
 
 ## Notes
 - Boundary strategy: TypeScript strict mode + Zod schemas + Vitest
@@ -63,4 +63,4 @@
 - DB client singleton uses `ReturnType<typeof drizzle<typeof schema>>` to avoid explicit type import
 - `src/lib/api-helpers.ts` — shared response helpers (ok, badRequest, notFound, serverError)
 - Route handlers accept standard `Request` not `NextRequest` — makes them testable without Next.js runtime
-- 52 integration tests passing across 4 test files
+- 57 integration tests passing across 5 test files
