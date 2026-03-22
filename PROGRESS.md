@@ -57,7 +57,10 @@
 
 ## Completed: M7 - Table View ✅
 
-## Current: M8 - Collapsible Lineage Tree
+## Completed: M8 - Collapsible Lineage Tree ✅
+
+- [x] M8.1: completed - ancestors + follow-ups collapsed by default, independent toggle, resets on task change
+  - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (60/60 pass)
 
 - [x] M7.1: completed - TaskTable + TaskTableRow, sticky header, relative dates, replaces TaskList
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (60/60 pass)

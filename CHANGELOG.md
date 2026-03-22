@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- M8.1: `TaskLineage.tsx` — collapsible ancestors (↑ N ancestors) and follow-ups (↓ N follow-ups), independent toggle, resets on task change, countDescendants() for accurate totals
 - M7.2: `src/components/SortableHeader.tsx` — clickable column headers with ▲/▼ sort indicators
 - M7.2: `Layout.tsx` — sortCol/sortDir state, handleSort(), sortedTasks() client-side sort
 - M7.2: date format: time-only for today, "Yesterday HH:MM", "Mar 15" for this year

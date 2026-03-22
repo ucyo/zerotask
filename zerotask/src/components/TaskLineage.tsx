@@ -9,11 +9,16 @@ type Props = {
 }
 
 export function TaskLineage({ task, onNavigate }: Props) {
-  const [tree,    setTree]    = useState<ClientTaskTree | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [tree,             setTree]             = useState<ClientTaskTree | null>(null)
+  const [loading,          setLoading]          = useState(true)
+  const [ancestorsOpen,    setAncestorsOpen]    = useState(false)
+  const [followUpsOpen,    setFollowUpsOpen]    = useState(false)
 
+  // Fetch tree and reset collapse state when task changes
   useEffect(() => {
     setLoading(true)
+    setAncestorsOpen(false)
+    setFollowUpsOpen(false)
     fetch(`/api/tasks/${task.id}/tree`)
       .then(r => r.json())
       .then((data: { data: ClientTaskTree }) => setTree(data.data))
@@ -22,25 +27,31 @@ export function TaskLineage({ task, onNavigate }: Props) {
   }, [task.id])
 
   if (loading) {
-    return <div className="px-4 py-2 text-xs text-gray-300 font-mono animate-pulse">Loading lineage…</div>
+    return (
+      <div className="px-1 py-2 text-xs text-gray-300 font-mono animate-pulse">
+        Loading lineage…
+      </div>
+    )
   }
 
   if (!tree) return null
 
-  const ancestors = flattenAncestors(tree)
-  const hasLineage = ancestors.length > 0 || tree.children.length > 0
+  const ancestors    = flattenAncestors(tree)
+  const childCount   = countDescendants(tree)
+  const hasLineage   = ancestors.length > 0 || childCount > 0
   if (!hasLineage) return null
 
   return (
-    <div className="border-t border-gray-100 pt-3 mt-2 space-y-3">
+    <div className="border-t border-gray-100 pt-3 mt-2 space-y-2">
 
-      {/* ── Ancestor chain ────────────────────────────── */}
+      {/* ── Ancestors ─────────────────────────────────── */}
       {ancestors.length > 0 && (
-        <div>
-          <p className="text-xs text-gray-400 font-mono uppercase tracking-wide mb-1.5">
-            Originated from
-          </p>
-          <div className="space-y-1">
+        <Section
+          summary={`↑ ${ancestors.length} ${ancestors.length === 1 ? 'ancestor' : 'ancestors'}`}
+          open={ancestorsOpen}
+          onToggle={() => setAncestorsOpen(o => !o)}
+        >
+          <div className="mt-2 space-y-1 pl-1">
             {ancestors.map((ancestor, i) => (
               <button
                 key={ancestor.id}
@@ -55,29 +66,55 @@ export function TaskLineage({ task, onNavigate }: Props) {
               </button>
             ))}
           </div>
-        </div>
+        </Section>
       )}
 
-      {/* ── Children (follow-ups) ─────────────────────── */}
-      {tree.children.length > 0 && (
-        <div>
-          <p className="text-xs text-gray-400 font-mono uppercase tracking-wide mb-1.5">
-            Follow-ups
-          </p>
-          <ChildList nodes={tree.children} depth={0} onNavigate={onNavigate} />
-        </div>
+      {/* ── Follow-ups ────────────────────────────────── */}
+      {childCount > 0 && (
+        <Section
+          summary={`↓ ${childCount} ${childCount === 1 ? 'follow-up' : 'follow-ups'}`}
+          open={followUpsOpen}
+          onToggle={() => setFollowUpsOpen(o => !o)}
+        >
+          <div className="mt-2 pl-1">
+            <ChildList nodes={tree.children} depth={0} onNavigate={onNavigate} />
+          </div>
+        </Section>
       )}
 
     </div>
   )
 }
 
-// ─── Sub-components ───────────────────────────────────────────────────────────
+// ─── Section with toggle ──────────────────────────────────────────────────────
+
+function Section({
+  summary, open, onToggle, children,
+}: {
+  summary:  string
+  open:     boolean
+  onToggle: () => void
+  children: React.ReactNode
+}) {
+  return (
+    <div>
+      <button
+        onClick={onToggle}
+        className="flex items-center gap-1.5 text-xs font-mono text-gray-400
+                   hover:text-gray-600 transition-colors select-none w-full text-left"
+      >
+        <span className="text-gray-300 text-[10px]">{open ? '▼' : '▶'}</span>
+        <span className="uppercase tracking-wide">{summary}</span>
+      </button>
+      {open && children}
+    </div>
+  )
+}
+
+// ─── Recursive children ───────────────────────────────────────────────────────
 
 function ChildList({
-  nodes,
-  depth,
-  onNavigate,
+  nodes, depth, onNavigate,
 }: {
   nodes:      ClientTaskTree[]
   depth:      number
@@ -112,7 +149,6 @@ function ChildList({
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-/** Flatten the ancestor chain from root → immediate parent */
 function flattenAncestors(tree: ClientTaskTree): ClientTask[] {
   const chain: ClientTask[] = []
   let node: ClientTaskTree['parent'] = tree.parent
@@ -121,4 +157,11 @@ function flattenAncestors(tree: ClientTaskTree): ClientTask[] {
     node = node.parent
   }
   return chain
+}
+
+function countDescendants(tree: ClientTaskTree): number {
+  return tree.children.reduce(
+    (sum, child) => sum + 1 + countDescendants(child),
+    0
+  )
 }

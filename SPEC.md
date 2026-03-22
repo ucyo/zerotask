@@ -242,8 +242,8 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 > **Architecture Note:** The lineage tree in `TaskDetail` is collapsed by default, showing only a summary line ("↑ 2 ancestors" / "↓ 3 follow-ups"). Clicking the summary expands the full chain. Each section (ancestors, follow-ups) collapses and expands independently, like email thread segments in Gmail.
 
 #### M8.1 - Collapsible ancestors and follow-ups
-- [ ] Refactor `src/components/TaskLineage.tsx` — ancestors section collapsed by default, shows "↑ N ancestors" summary; follow-ups section collapsed by default, shows "↓ N follow-ups" summary
-- [ ] Clicking a summary header expands that section; clicking again collapses it
-- [ ] When expanded, render the full chain/tree exactly as today (clickable items, indentation, ✓ for done)
-- [ ] Reset collapse state when selected task changes
+- [x] Refactor `src/components/TaskLineage.tsx` — ancestors section collapsed by default, shows "↑ N ancestors" summary; follow-ups section collapsed by default, shows "↓ N follow-ups" summary
+- [x] Clicking a summary header expands that section; clicking again collapses it
+- [x] When expanded, render the full chain/tree exactly as today (clickable items, indentation, ✓ for done)
+- [x] Reset collapse state when selected task changes
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
