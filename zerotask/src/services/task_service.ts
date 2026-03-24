@@ -1,23 +1,23 @@
-import { eq, and, or, isNull, lte, gt, asc, desc } from 'drizzle-orm'
+import { eq, and, or, isNull, lte, gt, asc, desc, inArray, sql } from 'drizzle-orm'
 import { randomUUID } from 'crypto'
 import { getDb } from '@/db/client'
-import { tasks } from '@/db/schema'
+import { tasks, tags, taskTags } from '@/db/schema'
 import type { TaskService } from '../../contracts/task_service'
-import type { Task, TaskTree, CreateTaskInput, UpdateTaskInput, TaskTag } from '../../contracts/task'
+import type { Task, Tag, TaskTree, CreateTaskInput, UpdateTaskInput } from '../../contracts/task'
 import { CreateTaskInputSchema } from '../../contracts/task'
 
-type DbInstance = ReturnType<typeof getDb>
-type DbRow = typeof tasks.$inferSelect
+type DbInstance  = ReturnType<typeof getDb>
+type DbRow       = typeof tasks.$inferSelect
 
 // ─── Row converter ────────────────────────────────────────────────────────────
 
-function rowToTask(row: DbRow): Task {
+function rowToTask(row: DbRow, tagNames: string[]): Task {
   return {
     id:          row.id,
     title:       row.title,
     description: row.description ?? null,
     status:      row.status as 'inbox' | 'done',
-    tag:         (row.tag ?? null) as TaskTag,
+    tags:        tagNames,
     dueDate:     row.due_date     !== null ? new Date(row.due_date)     : null,
     snoozeUntil: row.snooze_until !== null ? new Date(row.snooze_until) : null,
     parentId:    row.parent_id    ?? null,
@@ -31,74 +31,119 @@ function rowToTask(row: DbRow): Task {
 export class DrizzleTaskService implements TaskService {
   constructor(private readonly db: DbInstance) {}
 
+  // Fetch tags for a single task
+  private tagsFor(taskId: string): string[] {
+    return this.db
+      .select({ name: tags.name })
+      .from(taskTags)
+      .innerJoin(tags, eq(tags.id, taskTags.tag_id))
+      .where(eq(taskTags.task_id, taskId))
+      .all()
+      .map(r => r.name)
+  }
+
+  // Fetch tags for multiple tasks — returns a map of taskId → string[]
+  private tagsForMany(taskIds: string[]): Map<string, string[]> {
+    if (taskIds.length === 0) return new Map()
+    const rows = this.db
+      .select({ taskId: taskTags.task_id, name: tags.name })
+      .from(taskTags)
+      .innerJoin(tags, eq(tags.id, taskTags.tag_id))
+      .where(inArray(taskTags.task_id, taskIds))
+      .all()
+    const map = new Map<string, string[]>()
+    for (const row of rows) {
+      const arr = map.get(row.taskId) ?? []
+      arr.push(row.name)
+      map.set(row.taskId, arr)
+    }
+    return map
+  }
+
   create(input: CreateTaskInput): Task {
-    CreateTaskInputSchema.parse(input) // runtime validation
+    CreateTaskInputSchema.parse(input)
     const id  = randomUUID()
     const now = Date.now()
 
     this.db.insert(tasks).values({
       id,
-      title:       input.title,
-      description: input.description ?? null,
-      status:      'inbox',
-      tag:         null,
-      due_date:    input.dueDate?.getTime() ?? null,
+      title:        input.title,
+      description:  input.description ?? null,
+      status:       'inbox',
+      due_date:     input.dueDate?.getTime() ?? null,
       snooze_until: null,
-      parent_id:   input.parentId ?? null,
-      created_at:  now,
-      updated_at:  now,
+      parent_id:    input.parentId ?? null,
+      created_at:   now,
+      updated_at:   now,
     }).run()
 
-    const row = this.db.select().from(tasks).where(eq(tasks.id, id)).get()
-    if (!row) throw new Error('Task creation failed')
-    return rowToTask(row)
+    return this.getById(id)!
   }
 
   getById(id: string): Task | null {
     const row = this.db.select().from(tasks).where(eq(tasks.id, id)).get()
-    return row ? rowToTask(row) : null
+    if (!row) return null
+    return rowToTask(row, this.tagsFor(id))
   }
 
   list(view: 'inbox' | 'done' | 'snoozed'): Task[] {
     const now = Date.now()
+    let rows: DbRow[]
 
     if (view === 'inbox') {
-      return this.db
+      rows = this.db
         .select()
         .from(tasks)
-        .where(
-          and(
-            eq(tasks.status, 'inbox'),
-            or(isNull(tasks.snooze_until), lte(tasks.snooze_until, now))
-          )
-        )
+        .where(and(
+          eq(tasks.status, 'inbox'),
+          or(isNull(tasks.snooze_until), lte(tasks.snooze_until, now))
+        ))
         .orderBy(desc(tasks.updated_at))
         .all()
-        .map(rowToTask)
-    }
-
-    if (view === 'snoozed') {
-      return this.db
+    } else if (view === 'snoozed') {
+      rows = this.db
         .select()
         .from(tasks)
-        .where(
-          and(
-            eq(tasks.status, 'inbox'),
-            gt(tasks.snooze_until, now)
-          )
-        )
+        .where(and(
+          eq(tasks.status, 'inbox'),
+          gt(tasks.snooze_until, now)
+        ))
         .orderBy(asc(tasks.snooze_until))
         .all()
-        .map(rowToTask)
+    } else {
+      rows = this.db
+        .select()
+        .from(tasks)
+        .where(eq(tasks.status, 'done'))
+        .orderBy(desc(tasks.updated_at))
+        .all()
     }
 
-    return this.db
+    const tagsMap = this.tagsForMany(rows.map(r => r.id))
+    return rows.map(r => rowToTask(r, tagsMap.get(r.id) ?? []))
+  }
+
+  listByTag(name: string): Task[] {
+    const tagRow = this.db.select().from(tags).where(eq(tags.name, name)).get()
+    if (!tagRow) return []
+
+    const taskIds = this.db
+      .select({ taskId: taskTags.task_id })
+      .from(taskTags)
+      .where(eq(taskTags.tag_id, tagRow.id))
+      .all()
+      .map(r => r.taskId)
+
+    if (taskIds.length === 0) return []
+
+    const rows = this.db
       .select()
       .from(tasks)
-      .where(eq(tasks.status, 'done'))
-      .orderBy(desc(tasks.updated_at))
+      .where(inArray(tasks.id, taskIds))
       .all()
-      .map(rowToTask)
+
+    const tagsMap = this.tagsForMany(taskIds)
+    return rows.map(r => rowToTask(r, tagsMap.get(r.id) ?? []))
   }
 
   update(id: string, input: UpdateTaskInput): Task {
@@ -110,72 +155,78 @@ export class DrizzleTaskService implements TaskService {
     if (input.dueDate     !== undefined) set.due_date    = input.dueDate?.getTime() ?? null
 
     this.db.update(tasks).set(set).where(eq(tasks.id, id)).run()
-
-    const row = this.db.select().from(tasks).where(eq(tasks.id, id)).get()
-    if (!row) throw new Error(`Task not found after update: ${id}`)
-    return rowToTask(row)
+    return this.getById(id)!
   }
 
   markDone(id: string): Task {
-    const task = this.getById(id)
-    if (!task) throw new Error(`Task not found: ${id}`)
-
-    const set: Partial<typeof tasks.$inferInsert> = {
-      status:     'done',
-      updated_at: Date.now(),
-    }
-    // Clear 'waiting' tag on completion; keep 'reference'
-    if (task.tag === 'waiting') set.tag = null
-
-    this.db.update(tasks).set(set).where(eq(tasks.id, id)).run()
-
-    const row = this.db.select().from(tasks).where(eq(tasks.id, id)).get()
-    if (!row) throw new Error(`Task not found after update: ${id}`)
-    return rowToTask(row)
+    if (!this.getById(id)) throw new Error(`Task not found: ${id}`)
+    this.db.update(tasks).set({ status: 'done', updated_at: Date.now() }).where(eq(tasks.id, id)).run()
+    return this.getById(id)!
   }
 
-  tag(id: string, tag: 'waiting' | 'reference' | null): Task {
+  addTag(id: string, name: string): Task {
     if (!this.getById(id)) throw new Error(`Task not found: ${id}`)
 
-    const set: Partial<typeof tasks.$inferInsert> = { tag, updated_at: Date.now() }
-    // Reference tag also moves the task to done
-    if (tag === 'reference') set.status = 'done'
+    // Find or create the tag by name
+    this.db.insert(tags).values({ id: randomUUID(), name }).onConflictDoNothing().run()
+    const tagRow = this.db.select().from(tags).where(eq(tags.name, name)).get()!
 
-    this.db.update(tasks).set(set).where(eq(tasks.id, id)).run()
+    // Link tag to task (ignore duplicate)
+    this.db.insert(taskTags).values({ task_id: id, tag_id: tagRow.id }).onConflictDoNothing().run()
 
-    const row = this.db.select().from(tasks).where(eq(tasks.id, id)).get()
-    if (!row) throw new Error(`Task not found after update: ${id}`)
-    return rowToTask(row)
+    // Bump updated_at on task
+    this.db.update(tasks).set({ updated_at: Date.now() }).where(eq(tasks.id, id)).run()
+
+    return this.getById(id)!
+  }
+
+  removeTag(id: string, name: string): Task {
+    if (!this.getById(id)) throw new Error(`Task not found: ${id}`)
+
+    const tagRow = this.db.select().from(tags).where(eq(tags.name, name)).get()
+    if (tagRow) {
+      this.db.delete(taskTags)
+        .where(and(eq(taskTags.task_id, id), eq(taskTags.tag_id, tagRow.id)))
+        .run()
+    }
+
+    this.db.update(tasks).set({ updated_at: Date.now() }).where(eq(tasks.id, id)).run()
+    return this.getById(id)!
+  }
+
+  listTags(): Tag[] {
+    return this.db
+      .select({
+        name:  tags.name,
+        count: sql<number>`count(${taskTags.task_id})`.as('count'),
+      })
+      .from(tags)
+      .leftJoin(taskTags, eq(tags.id, taskTags.tag_id))
+      .groupBy(tags.id)
+      .orderBy(desc(sql<number>`count(${taskTags.task_id})`), asc(tags.name))
+      .all()
   }
 
   snooze(id: string, until: Date): Task {
     if (!this.getById(id)) throw new Error(`Task not found: ${id}`)
-
-    this.db.update(tasks).set({
-      snooze_until: until.getTime(),
-      updated_at:   Date.now(),
-    }).where(eq(tasks.id, id)).run()
-
-    const row = this.db.select().from(tasks).where(eq(tasks.id, id)).get()
-    if (!row) throw new Error(`Task not found after update: ${id}`)
-    return rowToTask(row)
+    this.db.update(tasks).set({ snooze_until: until.getTime(), updated_at: Date.now() }).where(eq(tasks.id, id)).run()
+    return this.getById(id)!
   }
 
   delete(id: string): void {
+    // SQLite FK constraints are off by default — clean up task_tags manually
+    this.db.delete(taskTags).where(eq(taskTags.task_id, id)).run()
     this.db.delete(tasks).where(eq(tasks.id, id)).run()
   }
 
   getTree(id: string): TaskTree {
     const task = this.getById(id)
     if (!task) throw new Error(`Task not found: ${id}`)
-
     const parent   = task.parentId ? this._ancestors(task.parentId, 0) : null
     const children = this._descendants(task.id, 0)
-
     return { task, parent, children }
   }
 
-  // Walk up the parent chain (max 5 levels)
   private _ancestors(id: string, depth: number): TaskTree | null {
     if (depth >= 5) return null
     const task = this.getById(id)
@@ -184,15 +235,17 @@ export class DrizzleTaskService implements TaskService {
     return { task, parent, children: [] }
   }
 
-  // Walk down to children recursively (max 5 levels)
   private _descendants(parentId: string, depth: number): TaskTree[] {
     if (depth >= 5) return []
-    return this.db
+    const rows = this.db
       .select()
       .from(tasks)
       .where(eq(tasks.parent_id, parentId))
       .all()
-      .map(rowToTask)
+
+    const tagsMap = this.tagsForMany(rows.map(r => r.id))
+    return rows
+      .map(r => rowToTask(r, tagsMap.get(r.id) ?? []))
       .map(child => ({
         task:     child,
         parent:   null,

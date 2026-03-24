@@ -50,7 +50,6 @@ describe('Database — setup and basic operations', () => {
       title: 'Buy oat milk',
       description: null,
       status: 'inbox' as const,
-      tag: null,
       due_date: null,
       snooze_until: null,
       parent_id: null,
@@ -72,7 +71,6 @@ describe('Database — setup and basic operations', () => {
     const parsed = TaskRowSchema.parse(retrieved)
     expect(parsed.title).toBe('Buy oat milk')
     expect(parsed.status).toBe('inbox')
-    expect(parsed.tag).toBeNull()
     expect(parsed.parent_id).toBeNull()
   })
 

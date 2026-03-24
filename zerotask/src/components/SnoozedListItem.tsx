@@ -43,12 +43,19 @@ export function SnoozedListItem({ task, selected, onSelect }: Props) {
         </p>
       )}
 
-      {/* Tag badge */}
-      {task.tag === 'waiting' && (
-        <span className="inline-block mt-1 text-xs font-medium px-1.5 py-0.5 rounded-full
-                         bg-amber-100 text-amber-700 leading-none">
-          waiting
-        </span>
+      {/* Tag chips */}
+      {task.tags.length > 0 && (
+        <div className="flex flex-wrap gap-1 mt-1">
+          {task.tags.map(tag => (
+            <span
+              key={tag}
+              className="text-xs font-medium px-1.5 py-0.5 rounded-full
+                         bg-violet-100 text-violet-700 leading-none"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
       )}
     </div>
   )

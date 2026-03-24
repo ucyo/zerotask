@@ -260,29 +260,29 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 > **Architecture Note:** Replace the hardcoded `waiting | reference` two-value enum with a classical multi-tag system. Tasks can have zero or more user-defined string tags stored in a separate `tags` table with a `task_tags` join table. The `waiting` tag and its UI action are removed entirely. The `reference` tag loses its auto-done behaviour and becomes an ordinary user-defined tag — no special meaning, no automatic status change. Tags appear in the sidebar as clickable nav items with count badges. Clicking a tag shows all tasks bearing that tag, across all statuses.
 
 #### M9.1 - Multi-tag data layer (DB, service, API)
-- [ ] 🔒 Update `contracts/task.ts` — remove `TaskTagSchema` and `TaskTag`; replace `tag` field with `tags: string[]` on both `TaskRow` and `Task`; add `TagSchema` (`{ name: string; count: number }`)
-- [ ] 🔒 Update `contracts/task_service.ts` — remove `tag()` method; update `markDone()` doc (no waiting tag to clear); add `addTag(id: string, name: string): Task`, `removeTag(id: string, name: string): Task`, `listTags(): { name: string; count: number }[]`, `listByTag(name: string): Task[]`
-- [ ] 🔒 Update `contracts/api.ts` — replace `TagTaskBodySchema` with `AddTagBodySchema` (`{ name: z.string().min(1).max(100) }`); add `RemoveTagBodySchema` (`{ name: z.string().min(1) }`); add `TagSchema` (`{ name: string; count: number }`)
-- [ ] Update `src/db/schema.ts` — remove `tag` column from `tasks` table; add `tags` table (`id` uuid PK, `name` text unique); add `task_tags` table (`taskId` uuid, `tagId` uuid, composite PK)
-- [ ] Run `drizzle-kit generate` to produce new migration
-- [ ] Update `src/services/task_service.ts` — implement `addTag`, `removeTag`, `listTags`, `listByTag`; remove `tag()` method; update `markDone()` (remove waiting-tag clearing); update all `getById` / `list` queries to join `task_tags` + `tags` and return `tags: string[]`
-- [ ] Remove `app/api/tasks/[id]/tag/route.ts`
-- [ ] Create `app/api/tasks/[id]/tags/route.ts` — `POST` adds a tag (body: `AddTagBody`), `DELETE` removes a tag (body: `RemoveTagBody`); both return updated `Task`
-- [ ] Create `app/api/tags/route.ts` — `GET /api/tags` returns `{ name: string; count: number }[]`
-- [ ] Update `app/api/tasks/route.ts` — accept `tag=<name>` query param as an alternative to `view`; calls `listByTag` and returns matching tasks
-- [ ] 🧪 Update `tests/integration/task_service.test.ts` — remove `tag()` / waiting / reference tests; add tests for `addTag`, `removeTag`, `listTags`, `listByTag`, and that `markDone` no longer references waiting tag
-- [ ] 🧪 Update `tests/integration/api.test.ts` — remove old tag-endpoint tests; add tests for `POST /api/tasks/:id/tags`, `DELETE /api/tasks/:id/tags`, `GET /api/tags`, and `GET /api/tasks?tag=<name>`
+- [x] 🔒 Update `contracts/task.ts` — remove `TaskTagSchema` and `TaskTag`; replace `tag` field with `tags: string[]` on both `TaskRow` and `Task`; add `TagSchema` (`{ name: string; count: number }`)
+- [x] 🔒 Update `contracts/task_service.ts` — remove `tag()` method; update `markDone()` doc (no waiting tag to clear); add `addTag(id: string, name: string): Task`, `removeTag(id: string, name: string): Task`, `listTags(): { name: string; count: number }[]`, `listByTag(name: string): Task[]`
+- [x] 🔒 Update `contracts/api.ts` — replace `TagTaskBodySchema` with `AddTagBodySchema` (`{ name: z.string().min(1).max(100) }`); add `RemoveTagBodySchema` (`{ name: z.string().min(1) }`); add `TagSchema` (`{ name: string; count: number }`)
+- [x] Update `src/db/schema.ts` — remove `tag` column from `tasks` table; add `tags` table (`id` uuid PK, `name` text unique); add `task_tags` table (`taskId` uuid, `tagId` uuid, composite PK)
+- [x] Run `drizzle-kit generate` to produce new migration
+- [x] Update `src/services/task_service.ts` — implement `addTag`, `removeTag`, `listTags`, `listByTag`; remove `tag()` method; update `markDone()` (remove waiting-tag clearing); update all `getById` / `list` queries to join `task_tags` + `tags` and return `tags: string[]`
+- [x] Remove `app/api/tasks/[id]/tag/route.ts`
+- [x] Create `app/api/tasks/[id]/tags/route.ts` — `POST` adds a tag (body: `AddTagBody`), `DELETE` removes a tag (body: `RemoveTagBody`); both return updated `Task`
+- [x] Create `app/api/tags/route.ts` — `GET /api/tags` returns `{ name: string; count: number }[]`
+- [x] Update `app/api/tasks/route.ts` — accept `tag=<name>` query param as an alternative to `view`; calls `listByTag` and returns matching tasks
+- [x] 🧪 Update `tests/integration/task_service.test.ts` — remove `tag()` / waiting / reference tests; add tests for `addTag`, `removeTag`, `listTags`, `listByTag`, and that `markDone` no longer references waiting tag
+- [x] 🧪 Update `tests/integration/api.test.ts` — remove old tag-endpoint tests; add tests for `POST /api/tasks/:id/tags`, `DELETE /api/tasks/:id/tags`, `GET /api/tags`, and `GET /api/tasks?tag=<name>`
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M9.2 - Remove waiting/reference actions from UI
-- [ ] Remove "Waiting" button from `src/components/TaskActions.tsx`
-- [ ] Remove "Reference" button from `src/components/TaskActions.tsx`
-- [ ] Remove `w` keyboard shortcut from `src/hooks/useKeyboardShortcuts.ts`
-- [ ] Remove `r` keyboard shortcut from `src/hooks/useKeyboardShortcuts.ts`
-- [ ] Update `src/components/ShortcutsHelp.tsx` — remove waiting and reference entries from the shortcut overlay
-- [ ] Update `src/components/TaskTableRow.tsx` — replace single `tag` badge with a row of tag chips rendering `task.tags: string[]`
-- [ ] Update `src/components/SnoozedListItem.tsx` — replace single tag badge with tag chips if tags are displayed
-- [ ] Update sort state in `Layout.tsx` — remove `'tag'` from `sortCol` options (no longer a single sortable column); default sort remains `updatedAt` descending
+- [x] Remove "Waiting" button from `src/components/TaskActions.tsx`
+- [x] Remove "Reference" button from `src/components/TaskActions.tsx`
+- [x] Remove `w` keyboard shortcut from `src/hooks/useKeyboardShortcuts.ts`
+- [x] Remove `r` keyboard shortcut from `src/hooks/useKeyboardShortcuts.ts`
+- [x] Update `src/components/ShortcutsHelp.tsx` — remove waiting and reference entries from the shortcut overlay
+- [x] Update `src/components/TaskTableRow.tsx` — replace single `tag` badge with a row of tag chips rendering `task.tags: string[]`
+- [x] Update `src/components/SnoozedListItem.tsx` — replace single tag badge with tag chips if tags are displayed
+- [x] Update sort state in `Layout.tsx` — remove `'tag'` from `sortCol` options (no longer a single sortable column); default sort remains `updatedAt` descending
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M9.3 - Tag input in task detail pane

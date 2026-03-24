@@ -2,14 +2,19 @@
 
 ## [Unreleased]
 
-### Changed
-- `CONTRACTS.md` — rewritten to match the actual `contracts/` TypeScript files; removed forward-looking M9–M12 schemas (multi-tag, folders, `NextTask`, folder service) that had been speculatively added; replaced with the real current contracts (`tag` enum, `TaskService.tag()`, `TagTaskBodySchema`); added API route table and DELETE idempotency note
-
-### Planned (spec only — not yet implemented)
-- M9: Tag System Overhaul — replace `waiting`/`reference` enum with classical multi-tag system (`tags` table, `task_tags` join table, inline chips + autocomplete in detail pane, sidebar tag nav)
-- M10: Folders — flat folders with required goal string, move tasks from inbox, follow-ups inherit folder, sidebar CRUD with ✏/✕, goal banner above task table
-- M11: Folder Graph View — React Flow graph toggleable with table view; root node = folder goal; follow-up chains as branches; done tasks muted
-- M12: Next View — cross-folder view showing shallowest undone task per branch; "Next" nav item in sidebar
+### Changed (M9.1 + M9.2)
+- Replaced hardcoded `waiting`/`reference` tag enum with classical multi-tag system
+- `contracts/task.ts` — removed `TaskTagSchema`/`TaskTag`; `Task.tag` → `Task.tags: string[]`; added `TagSchema`
+- `contracts/task_service.ts` — removed `tag()`; added `addTag`, `removeTag`, `listTags`, `listByTag`
+- `contracts/api.ts` — replaced `TagTaskBodySchema` with `AddTagBodySchema` + `RemoveTagBodySchema`
+- `src/db/schema.ts` — dropped `tag` column from `tasks`; added `tags` and `task_tags` tables; migration `0001_sad_thundra.sql`
+- `src/services/task_service.ts` — full multi-tag implementation; all queries join tags; `delete()` cleans `task_tags`
+- Removed `app/api/tasks/[id]/tag/route.ts`; added `app/api/tasks/[id]/tags/route.ts` (POST/DELETE) and `app/api/tags/route.ts` (GET)
+- `GET /api/tasks` now accepts `?tag=<name>` to filter across all statuses
+- UI: removed Waiting and Reference action buttons; removed `w` and `r` keyboard shortcuts
+- UI: all tag displays updated to render `tags: string[]` as violet chips (TaskTableRow, SnoozedListItem, TaskDetail, TaskListItem)
+- `SortableHeader`: removed `tag` from `SortCol` type; Tags column is now non-sortable
+- `CONTRACTS.md` — fully synced to reflect M9 implementation
 
 ### Added
 - M8.1: `src/components/TaskTreeModal.tsx` — thread popup showing ancestor chain, current task highlighted, follow-ups tree; all items clickable to navigate

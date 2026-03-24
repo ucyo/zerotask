@@ -1,13 +1,17 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { getDb } from '@/db/client'
-import { tasks } from '@/db/schema'
+import { tasks, tags, taskTags } from '@/db/schema'
 import { createTaskService } from '@/services/task_service'
 import { GET as getTree } from '@/app/api/tasks/[id]/tree/route'
 
 const db      = getDb()
 const service = createTaskService(db)
 
-beforeEach(() => { db.delete(tasks).run() })
+beforeEach(() => {
+  db.delete(taskTags).run()
+  db.delete(tags).run()
+  db.delete(tasks).run()
+})
 
 describe('GET /api/tasks/:id/tree', () => {
 

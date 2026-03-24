@@ -1,6 +1,6 @@
 'use client'
 
-export type SortCol = 'title' | 'tag' | 'createdAt' | 'updatedAt'
+export type SortCol = 'title' | 'createdAt' | 'updatedAt'
 export type SortDir = 'asc' | 'desc'
 
 type Props = {

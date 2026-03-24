@@ -5,20 +5,23 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest'
 import { getDb } from '@/db/client'
-import { tasks } from '@/db/schema'
+import { tasks, tags, taskTags } from '@/db/schema'
 
 // Route handlers
 import { GET as listTasks, POST as createTask }   from '@/app/api/tasks/route'
 import { GET as getTask, PATCH as updateTask, DELETE as deleteTask } from '@/app/api/tasks/[id]/route'
 import { POST as markDone }    from '@/app/api/tasks/[id]/done/route'
-import { POST as tagTask }     from '@/app/api/tasks/[id]/tag/route'
+import { POST as addTag, DELETE as removeTag } from '@/app/api/tasks/[id]/tags/route'
 import { POST as snoozeTask }  from '@/app/api/tasks/[id]/snooze/route'
 import { POST as createFollowup } from '@/app/api/tasks/[id]/followup/route'
+import { GET as listTagsRoute } from '@/app/api/tags/route'
 
 const db = getDb()
 const BASE = 'http://localhost:8000'
 
 beforeEach(() => {
+  db.delete(taskTags).run()
+  db.delete(tags).run()
   db.delete(tasks).run()
 })
 
@@ -54,6 +57,7 @@ describe('POST /api/tasks', () => {
     const data = body['data'] as Record<string, unknown>
     expect(data['title']).toBe('Write tests')
     expect(data['status']).toBe('inbox')
+    expect(data['tags']).toEqual([])
   })
 
   it('returns 400 for missing title', async () => {
@@ -95,7 +99,6 @@ describe('GET /api/tasks', () => {
   })
 
   it('returns done tasks when view=done', async () => {
-    // Create and mark done via service layer
     const createRes = await createTask(jsonReq('/api/tasks', 'POST', { title: 'Done task' }))
     const created = ((await createRes.json()) as { data: { id: string } }).data
     await markDone(req(`/api/tasks/${created.id}/done`, { method: 'POST' }), { params: { id: created.id } })
@@ -103,6 +106,19 @@ describe('GET /api/tasks', () => {
     const res = await listTasks(req('/api/tasks?view=done'))
     const body = await json(res)
     expect((body['data'] as unknown[]).length).toBe(1)
+  })
+
+  it('returns tasks filtered by tag when ?tag= is provided', async () => {
+    const createRes = await createTask(jsonReq('/api/tasks', 'POST', { title: 'Tagged task' }))
+    const { data: created } = (await createRes.json()) as { data: { id: string } }
+    await createTask(jsonReq('/api/tasks', 'POST', { title: 'Untagged task' }))
+
+    await addTag(jsonReq(`/api/tasks/${created.id}/tags`, 'POST', { name: 'work' }), { params: { id: created.id } })
+
+    const res  = await listTasks(req('/api/tasks?tag=work'))
+    const body = await res.json() as { data: { id: string }[] }
+    expect(body.data).toHaveLength(1)
+    expect(body.data[0]?.id).toBe(created.id)
   })
 })
 
@@ -187,47 +203,113 @@ describe('POST /api/tasks/:id/done', () => {
   })
 })
 
-// ─── POST /api/tasks/:id/tag ──────────────────────────────────────────────────
+// ─── POST /api/tasks/:id/tags ─────────────────────────────────────────────────
 
-describe('POST /api/tasks/:id/tag', () => {
-  it('sets waiting tag — task stays inbox', async () => {
+describe('POST /api/tasks/:id/tags', () => {
+  it('adds a tag to a task', async () => {
     const createRes = await createTask(jsonReq('/api/tasks', 'POST', { title: 'Tag me' }))
     const { data: created } = (await createRes.json()) as { data: { id: string } }
 
-    const res = await tagTask(
-      jsonReq(`/api/tasks/${created.id}/tag`, 'POST', { tag: 'waiting' }),
+    const res = await addTag(
+      jsonReq(`/api/tasks/${created.id}/tags`, 'POST', { name: 'work' }),
       { params: { id: created.id } }
     )
     expect(res.status).toBe(200)
     const body = await json(res)
     const data = body['data'] as Record<string, unknown>
-    expect(data['tag']).toBe('waiting')
-    expect(data['status']).toBe('inbox')
+    expect(data['tags']).toContain('work')
   })
 
-  it('sets reference tag — task moves to done', async () => {
-    const createRes = await createTask(jsonReq('/api/tasks', 'POST', { title: 'Ref me' }))
+  it('task can have multiple tags', async () => {
+    const createRes = await createTask(jsonReq('/api/tasks', 'POST', { title: 'Multi-tag' }))
     const { data: created } = (await createRes.json()) as { data: { id: string } }
 
-    const res = await tagTask(
-      jsonReq(`/api/tasks/${created.id}/tag`, 'POST', { tag: 'reference' }),
-      { params: { id: created.id } }
-    )
+    await addTag(jsonReq(`/api/tasks/${created.id}/tags`, 'POST', { name: 'work' }), { params: { id: created.id } })
+    const res = await addTag(jsonReq(`/api/tasks/${created.id}/tags`, 'POST', { name: 'urgent' }), { params: { id: created.id } })
+
     const body = await json(res)
-    const data = body['data'] as Record<string, unknown>
-    expect(data['tag']).toBe('reference')
-    expect(data['status']).toBe('done')
+    const tags = (body['data'] as Record<string, unknown>)['tags'] as string[]
+    expect(tags).toContain('work')
+    expect(tags).toContain('urgent')
   })
 
-  it('returns 400 for invalid tag value', async () => {
+  it('returns 400 for empty tag name', async () => {
     const createRes = await createTask(jsonReq('/api/tasks', 'POST', { title: 'X' }))
     const { data: created } = (await createRes.json()) as { data: { id: string } }
 
-    const res = await tagTask(
-      jsonReq(`/api/tasks/${created.id}/tag`, 'POST', { tag: 'invalid' }),
+    const res = await addTag(
+      jsonReq(`/api/tasks/${created.id}/tags`, 'POST', { name: '' }),
       { params: { id: created.id } }
     )
     expect(res.status).toBe(400)
+  })
+
+  it('returns 404 for unknown task id', async () => {
+    const id  = '00000000-0000-0000-0000-000000000000'
+    const res = await addTag(
+      jsonReq(`/api/tasks/${id}/tags`, 'POST', { name: 'work' }),
+      { params: { id } }
+    )
+    expect(res.status).toBe(404)
+  })
+})
+
+// ─── DELETE /api/tasks/:id/tags ───────────────────────────────────────────────
+
+describe('DELETE /api/tasks/:id/tags', () => {
+  it('removes a tag from a task', async () => {
+    const createRes = await createTask(jsonReq('/api/tasks', 'POST', { title: 'Tag me' }))
+    const { data: created } = (await createRes.json()) as { data: { id: string } }
+
+    await addTag(jsonReq(`/api/tasks/${created.id}/tags`, 'POST', { name: 'work' }), { params: { id: created.id } })
+
+    const res = await removeTag(
+      jsonReq(`/api/tasks/${created.id}/tags`, 'DELETE', { name: 'work' }),
+      { params: { id: created.id } }
+    )
+    expect(res.status).toBe(200)
+    const body = await json(res)
+    const tags = (body['data'] as Record<string, unknown>)['tags'] as string[]
+    expect(tags).not.toContain('work')
+  })
+
+  it('returns 404 for unknown task id', async () => {
+    const id  = '00000000-0000-0000-0000-000000000000'
+    const res = await removeTag(
+      jsonReq(`/api/tasks/${id}/tags`, 'DELETE', { name: 'work' }),
+      { params: { id } }
+    )
+    expect(res.status).toBe(404)
+  })
+})
+
+// ─── GET /api/tags ────────────────────────────────────────────────────────────
+
+describe('GET /api/tags', () => {
+  it('returns all tags with counts', async () => {
+    const r1 = await createTask(jsonReq('/api/tasks', 'POST', { title: 'T1' }))
+    const r2 = await createTask(jsonReq('/api/tasks', 'POST', { title: 'T2' }))
+    const { data: t1 } = (await r1.json()) as { data: { id: string } }
+    const { data: t2 } = (await r2.json()) as { data: { id: string } }
+
+    await addTag(jsonReq(`/api/tasks/${t1.id}/tags`, 'POST', { name: 'work' }), { params: { id: t1.id } })
+    await addTag(jsonReq(`/api/tasks/${t2.id}/tags`, 'POST', { name: 'work' }), { params: { id: t2.id } })
+    await addTag(jsonReq(`/api/tasks/${t1.id}/tags`, 'POST', { name: 'urgent' }), { params: { id: t1.id } })
+
+    const res  = await listTagsRoute(req('/api/tags'))
+    const body = await res.json() as { data: { name: string; count: number }[] }
+    expect(res.status).toBe(200)
+
+    const work   = body.data.find(t => t.name === 'work')
+    const urgent = body.data.find(t => t.name === 'urgent')
+    expect(work?.count).toBe(2)
+    expect(urgent?.count).toBe(1)
+  })
+
+  it('returns empty array when no tags exist', async () => {
+    const res  = await listTagsRoute(req('/api/tags'))
+    const body = await res.json() as { data: unknown[] }
+    expect(body.data).toEqual([])
   })
 })
 
@@ -245,7 +327,7 @@ describe('POST /api/tasks/:id/snooze', () => {
     )
     expect(res.status).toBe(200)
 
-    const listRes = await listTasks(req('/api/tasks?view=inbox'))
+    const listRes  = await listTasks(req('/api/tasks?view=inbox'))
     const listBody = await listRes.json() as { data: unknown[] }
     expect(listBody.data).toHaveLength(0)
   })

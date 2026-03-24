@@ -95,9 +95,6 @@ export function Layout() {
       if (sortCol === 'title') {
         av = a.title.toLowerCase()
         bv = b.title.toLowerCase()
-      } else if (sortCol === 'tag') {
-        av = a.tag ?? ''
-        bv = b.tag ?? ''
       } else if (sortCol === 'createdAt') {
         av = a.createdAt
         bv = b.createdAt
@@ -117,30 +114,9 @@ export function Layout() {
     refreshAll()
   }
 
-  async function kbdToggleWaiting() {
-    if (!selectedTask) return
-    const tag = selectedTask.tag === 'waiting' ? null : 'waiting'
-    await fetch(`/api/tasks/${selectedTask.id}/tag`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ tag }),
-    })
-    refreshAll()
-  }
-
-  async function kbdReference() {
-    if (!selectedTask) return
-    await fetch(`/api/tasks/${selectedTask.id}/tag`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ tag: 'reference' }),
-    })
-    refreshAll()
-  }
-
   useKeyboardShortcuts({
     c: () => setShowCapture(true),
     d: () => void kbdMarkDone(),
-    w: () => void kbdToggleWaiting(),
-    r: () => void kbdReference(),
     s: () => { if (selectedTask) setShowSnooze(true) },
     f: () => { if (selectedTask) setShowFollowUp(true) },
     j: () => navigate('down'),
@@ -216,7 +192,7 @@ export function Layout() {
                 renderHeader={() => (
                   <tr className="border-b border-gray-200 bg-white">
                     <SortableHeader col="title"     label="Title"    activeCol={sortCol} activeDir={sortDir} onClick={handleSort} />
-                    <SortableHeader col="tag"       label="Tag"      activeCol={sortCol} activeDir={sortDir} onClick={handleSort} width="w-24" />
+                    <th className="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 w-32">Tags</th>
                     <SortableHeader col="createdAt" label="Created"  activeCol={sortCol} activeDir={sortDir} onClick={handleSort} width="w-28" />
                     <SortableHeader col="updatedAt" label="Modified" activeCol={sortCol} activeDir={sortDir} onClick={handleSort} width="w-28" />
                   </tr>

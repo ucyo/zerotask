@@ -50,21 +50,21 @@ export function TaskTableRow({ task, selected, onSelect, onOpenTree }: Props) {
         )}
       </td>
 
-      {/* Tag */}
-      <td className="px-3 py-2.5 w-24 whitespace-nowrap">
-        {task.tag === 'waiting' && (
-          <span className="text-xs font-medium px-1.5 py-0.5 rounded-full
-                           bg-amber-100 text-amber-700 leading-none">
-            waiting
-          </span>
-        )}
-        {task.tag === 'reference' && (
-          <span className="text-xs font-medium px-1.5 py-0.5 rounded-full
-                           bg-blue-100 text-blue-700 leading-none">
-            ref
-          </span>
-        )}
-        {!task.tag && (
+      {/* Tags */}
+      <td className="px-3 py-2.5 w-32">
+        {task.tags.length > 0 ? (
+          <div className="flex flex-wrap gap-1">
+            {task.tags.map(tag => (
+              <span
+                key={tag}
+                className="text-xs font-medium px-1.5 py-0.5 rounded-full
+                           bg-violet-100 text-violet-700 leading-none whitespace-nowrap"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        ) : (
           <span className="text-xs text-gray-200">—</span>
         )}
       </td>

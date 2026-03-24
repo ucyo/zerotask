@@ -31,16 +31,21 @@ import { z } from 'zod'
 export const TaskStatusSchema = z.enum(['inbox', 'done'])
 export type TaskStatus = z.infer<typeof TaskStatusSchema>
 
-export const TaskTagSchema = z.enum(['waiting', 'reference']).nullable()
-export type TaskTag = z.infer<typeof TaskTagSchema>
+// Tag as returned by GET /api/tags
+export const TagSchema = z.object({
+  name:  z.string().min(1).max(100),
+  count: z.number().int().nonnegative(),
+})
+export type Tag = z.infer<typeof TagSchema>
 
 // Raw DB row shape (snake_case, timestamps as unix ms integers)
+// Note: tags are NOT included in TaskRow — they are joined separately and
+// added as string[] when constructing the app-level Task.
 export const TaskRowSchema = z.object({
   id:           z.string().uuid(),
   title:        z.string().min(1).max(500),
   description:  z.string().nullable(),
   status:       TaskStatusSchema,
-  tag:          z.enum(['waiting', 'reference']).nullable(),
   due_date:     z.number().int().nullable(),      // unix ms
   snooze_until: z.number().int().nullable(),      // unix ms
   parent_id:    z.string().uuid().nullable(),
@@ -55,7 +60,7 @@ export const TaskSchema = z.object({
   title:        z.string().min(1).max(500),
   description:  z.string().nullable(),
   status:       TaskStatusSchema,
-  tag:          z.enum(['waiting', 'reference']).nullable(),
+  tags:         z.array(z.string()),              // user-defined tags, may be empty
   dueDate:      z.date().nullable(),
   snoozeUntil:  z.date().nullable(),
   parentId:     z.string().uuid().nullable(),
@@ -95,7 +100,7 @@ export type TaskTree = {
 **File:** `contracts/task_service.ts`
 
 ```typescript
-import type { Task, TaskTree, CreateTaskInput, UpdateTaskInput } from './task'
+import type { Task, Tag, TaskTree, CreateTaskInput, UpdateTaskInput } from './task'
 
 export interface TaskService {
   /** Create a new task in the inbox */
@@ -113,22 +118,32 @@ export interface TaskService {
    */
   list(view: 'inbox' | 'done' | 'snoozed'): Task[]
 
+  /** List all tasks (any status) that have the given tag. */
+  listByTag(name: string): Task[]
+
   /** Update title, description, or due date. */
   update(id: string, input: UpdateTaskInput): Task
 
-  /**
-   * Mark a task as done.
-   * Clears the 'waiting' tag if set (reference tag is kept for searchability).
-   */
+  /** Mark a task as done. */
   markDone(id: string): Task
 
   /**
-   * Set or clear a tag.
-   * - 'waiting':   task stays in inbox (status unchanged)
-   * - 'reference': task moves to done
-   * - null:        clears tag (status unchanged)
+   * Add a tag to a task by name. Creates the tag if it does not exist.
+   * Returns the updated task with the full tags list.
    */
-  tag(id: string, tag: 'waiting' | 'reference' | null): Task
+  addTag(id: string, name: string): Task
+
+  /**
+   * Remove a tag from a task. No-op if the task does not have that tag.
+   * Returns the updated task with the full tags list.
+   */
+  removeTag(id: string, name: string): Task
+
+  /**
+   * List all tags with their task counts.
+   * Ordered by count descending, then name ascending.
+   */
+  listTags(): Tag[]
 
   /**
    * Snooze a task until the given date.
@@ -157,8 +172,6 @@ export interface TaskService {
 ```typescript
 import { z } from 'zod'
 
-// Generic success wrapper — T is the payload shape
-// Used as: ApiResponse<Task>, ApiResponse<Task[]>, etc.
 export type ApiResponse<T> = { data: T }
 
 export const ApiErrorSchema = z.object({
@@ -166,8 +179,6 @@ export const ApiErrorSchema = z.object({
   details: z.unknown().optional(),
 })
 export type ApiError = z.infer<typeof ApiErrorSchema>
-
-// Request body schemas (used in API route handlers)
 
 export const CreateTaskBodySchema = z.object({
   title:       z.string().min(1).max(500),
@@ -184,10 +195,15 @@ export const UpdateTaskBodySchema = z.object({
 })
 export type UpdateTaskBody = z.infer<typeof UpdateTaskBodySchema>
 
-export const TagTaskBodySchema = z.object({
-  tag: z.enum(['waiting', 'reference']).nullable(),
+export const AddTagBodySchema = z.object({
+  name: z.string().min(1).max(100),
 })
-export type TagTaskBody = z.infer<typeof TagTaskBodySchema>
+export type AddTagBody = z.infer<typeof AddTagBodySchema>
+
+export const RemoveTagBodySchema = z.object({
+  name: z.string().min(1).max(100),
+})
+export type RemoveTagBody = z.infer<typeof RemoveTagBodySchema>
 
 export const SnoozeTaskBodySchema = z.object({
   until: z.string().datetime(), // ISO 8601
@@ -201,9 +217,6 @@ export type SnoozeTaskBody = z.infer<typeof SnoozeTaskBodySchema>
 
 **File:** `src/lib/api-helpers.ts`
 
-Shared utilities used by all route handlers. Not a Zod schema boundary, but a
-consistent response-shaping contract used by every handler:
-
 ```typescript
 ok(data, status?)      // { data: T }  — status defaults to 200
 badRequest(details)    // 400 { error: 'Validation failed', details }
@@ -213,13 +226,7 @@ serverError(message?)  // 500 { error: message }
 
 #### DELETE idempotency note
 
-`DELETE /api/tasks/:id` returns `ok(null)` whether or not the task existed.
-This is intentional:
-
-- **Idempotent by design** — calling DELETE twice should have the same outcome.
-  Returning 404 on the second call would break retry-on-failure logic.
-- **No information disclosure** — a 404 response would let callers probe
-  whether a task ID ever existed.
+`DELETE /api/tasks/:id` returns `ok(null)` whether or not the task existed. This is intentional — idempotent by design, no information disclosure.
 
 ---
 
@@ -228,15 +235,18 @@ This is intentional:
 | Method | Path | Body schema | Success | Error |
 |---|---|---|---|---|
 | `GET` | `/api/tasks?view=inbox\|done\|snoozed` | — | 200 `Task[]` | 500 |
+| `GET` | `/api/tasks?tag=<name>` | — | 200 `Task[]` | 500 |
 | `POST` | `/api/tasks` | `CreateTaskBodySchema` | 201 `Task` | 400, 500 |
 | `GET` | `/api/tasks/:id` | — | 200 `Task` | 404, 500 |
 | `PATCH` | `/api/tasks/:id` | `UpdateTaskBodySchema` | 200 `Task` | 400, 404, 500 |
 | `DELETE` | `/api/tasks/:id` | — | 200 `null` | 500 |
 | `POST` | `/api/tasks/:id/done` | — | 200 `Task` | 404, 500 |
-| `POST` | `/api/tasks/:id/tag` | `TagTaskBodySchema` | 200 `Task` | 400, 404, 500 |
+| `POST` | `/api/tasks/:id/tags` | `AddTagBodySchema` | 200 `Task` | 400, 404, 500 |
+| `DELETE` | `/api/tasks/:id/tags` | `RemoveTagBodySchema` | 200 `Task` | 400, 404, 500 |
 | `POST` | `/api/tasks/:id/snooze` | `SnoozeTaskBodySchema` | 200 `Task` | 400, 404, 500 |
 | `POST` | `/api/tasks/:id/followup` | `CreateTaskBodySchema` | 201 `Task` | 400, 404, 500 |
 | `GET` | `/api/tasks/:id/tree` | — | 200 `TaskTree` | 404, 500 |
+| `GET` | `/api/tags` | — | 200 `Tag[]` | 500 |
 
 ---
 

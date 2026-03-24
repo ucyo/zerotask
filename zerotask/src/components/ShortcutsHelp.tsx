@@ -23,8 +23,6 @@ const GROUPS = [
     label: 'Status',
     shortcuts: [
       { key: 'd',   description: 'Mark selected task done' },
-      { key: 'w',   description: 'Tag as Waiting (toggle)' },
-      { key: 'r',   description: 'Tag as Reference → moves to Done' },
     ],
   },
   {

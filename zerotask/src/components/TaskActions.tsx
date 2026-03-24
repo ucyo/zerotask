@@ -20,19 +20,7 @@ export function TaskActions({ task, onDone, onUpdate }: Props) {
     if (busy) return
     setBusy(true)
     await fetch(`/api/tasks/${task.id}/done`, { method: 'POST' })
-    onDone()   // clears selection + refreshes
-    setBusy(false)
-  }
-
-  async function setTag(tag: 'waiting' | 'reference' | null) {
-    if (busy) return
-    setBusy(true)
-    await fetch(`/api/tasks/${task.id}/tag`, {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ tag }),
-    })
-    onUpdate()
+    onDone()
     setBusy(false)
   }
 
@@ -48,8 +36,7 @@ export function TaskActions({ task, onDone, onUpdate }: Props) {
     setBusy(false)
   }
 
-  const isDone    = task.status === 'done'
-  const isWaiting = task.tag === 'waiting'
+  const isDone = task.status === 'done'
 
   return (
     <div className="flex items-center gap-1 px-4 py-2 border-b border-gray-100 bg-white relative">
@@ -64,35 +51,6 @@ export function TaskActions({ task, onDone, onUpdate }: Props) {
           className="text-green-700 hover:bg-green-50"
         >
           ✓ Done
-        </ActionButton>
-      )}
-
-      {/* Waiting — toggles */}
-      {!isDone && (
-        <ActionButton
-          onClick={() => setTag(isWaiting ? null : 'waiting')}
-          disabled={busy}
-          active={isWaiting}
-          title="Tag as waiting (w)"
-          className={isWaiting
-            ? 'bg-amber-100 text-amber-700 hover:bg-amber-200'
-            : 'text-gray-600 hover:bg-amber-50 hover:text-amber-700'
-          }
-        >
-          ⏳ Waiting
-        </ActionButton>
-      )}
-
-      {/* Reference */}
-      {!isDone && (
-        <ActionButton
-          onClick={() => setTag('reference')}
-          disabled={busy}
-          active={false}
-          title="Tag as reference — moves to done (r)"
-          className="text-gray-600 hover:bg-blue-50 hover:text-blue-700"
-        >
-          📌 Reference
         </ActionButton>
       )}
 

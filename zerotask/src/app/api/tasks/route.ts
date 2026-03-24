@@ -3,10 +3,18 @@ import { getTaskService } from '@/services/task_service'
 import { CreateTaskBodySchema } from '../../../../contracts/api'
 import { ok, badRequest, serverError } from '@/lib/api-helpers'
 
-// GET /api/tasks?view=inbox|done
+// GET /api/tasks?view=inbox|done|snoozed  or  ?tag=<name>
 export async function GET(request: Request): Promise<NextResponse> {
   try {
-    const viewParam = new URL(request.url).searchParams.get('view')
+    const url      = new URL(request.url)
+    const tagParam = url.searchParams.get('tag')
+
+    if (tagParam) {
+      const tasks = getTaskService().listByTag(tagParam)
+      return ok(tasks)
+    }
+
+    const viewParam = url.searchParams.get('view')
     const view: 'inbox' | 'done' | 'snoozed' =
       viewParam === 'done'    ? 'done'    :
       viewParam === 'snoozed' ? 'snoozed' : 'inbox'

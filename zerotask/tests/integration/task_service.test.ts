@@ -1,12 +1,14 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { getDb } from '@/db/client'
-import { tasks } from '@/db/schema'
+import { tasks, tags, taskTags } from '@/db/schema'
 import { createTaskService } from '@/services/task_service'
 
 const db      = getDb()
 const service = createTaskService(db)
 
 beforeEach(() => {
+  db.delete(taskTags).run()
+  db.delete(tags).run()
   db.delete(tasks).run()
 })
 
@@ -25,7 +27,7 @@ describe('TaskService', () => {
       const task = makeTask({ title: 'Buy milk' })
       expect(task.title).toBe('Buy milk')
       expect(task.status).toBe('inbox')
-      expect(task.tag).toBeNull()
+      expect(task.tags).toEqual([])
       expect(task.description).toBeNull()
       expect(task.dueDate).toBeNull()
       expect(task.parentId).toBeNull()
@@ -97,19 +99,19 @@ describe('TaskService', () => {
 
     it('includes tasks whose snooze has expired in inbox view', () => {
       const task = makeTask({ title: 'Was snoozed' })
-      service.snooze(task.id, new Date(Date.now() - 1_000)) // snooze in the past
+      service.snooze(task.id, new Date(Date.now() - 1_000))
 
       const inbox = service.list('inbox')
       expect(inbox.some(t => t.id === task.id)).toBe(true)
     })
 
     it('returns only actively snoozed tasks in snoozed view', () => {
-      const active   = makeTask({ title: 'Active' })
-      const snoozed  = makeTask({ title: 'Snoozed future' })
-      const expired  = makeTask({ title: 'Snooze expired' })
+      const active  = makeTask({ title: 'Active' })
+      const snoozed = makeTask({ title: 'Snoozed future' })
+      const expired = makeTask({ title: 'Snooze expired' })
 
-      service.snooze(snoozed.id, new Date(Date.now() + 60_000)) // future
-      service.snooze(expired.id, new Date(Date.now() - 1_000))  // past
+      service.snooze(snoozed.id, new Date(Date.now() + 60_000))
+      service.snooze(expired.id, new Date(Date.now() - 1_000))
 
       const result = service.list('snoozed')
       expect(result.some(t => t.id === snoozed.id)).toBe(true)
@@ -145,7 +147,7 @@ describe('TaskService', () => {
     })
 
     it('updates updatedAt timestamp', () => {
-      const task = makeTask()
+      const task   = makeTask()
       const before = Date.now()
       const updated = service.update(task.id, { title: 'New title' })
       expect(updated.updatedAt.getTime()).toBeGreaterThanOrEqual(before)
@@ -166,49 +168,144 @@ describe('TaskService', () => {
       expect(done.status).toBe('done')
     })
 
-    it('clears the waiting tag when marking done', () => {
-      const task   = makeTask()
-      service.tag(task.id, 'waiting')
+    it('preserves tags when marking done', () => {
+      const task = makeTask()
+      service.addTag(task.id, 'important')
       const done = service.markDone(task.id)
-      expect(done.tag).toBeNull()
+      expect(done.tags).toContain('important')
     })
 
-    it('keeps the reference tag when marking done', () => {
-      const task = makeTask()
-      // tag 'reference' already moves to done, so test from that state
-      const tagged = service.tag(task.id, 'reference')
-      expect(tagged.tag).toBe('reference')
-      expect(tagged.status).toBe('done')
+    it('throws for a non-existent ID', () => {
+      expect(() =>
+        service.markDone('00000000-0000-0000-0000-000000000000')
+      ).toThrow()
     })
   })
 
-  describe('tag', () => {
-    it('sets waiting tag — task stays in inbox', () => {
+  describe('addTag', () => {
+    it('adds a tag to a task', () => {
       const task   = makeTask()
-      const tagged = service.tag(task.id, 'waiting')
-      expect(tagged.tag).toBe('waiting')
-      expect(tagged.status).toBe('inbox')
+      const tagged = service.addTag(task.id, 'work')
+      expect(tagged.tags).toContain('work')
     })
 
-    it('sets reference tag — task moves to done', () => {
-      const task   = makeTask()
-      const tagged = service.tag(task.id, 'reference')
-      expect(tagged.tag).toBe('reference')
-      expect(tagged.status).toBe('done')
+    it('a task can have multiple tags', () => {
+      const task = makeTask()
+      service.addTag(task.id, 'work')
+      const result = service.addTag(task.id, 'urgent')
+      expect(result.tags).toContain('work')
+      expect(result.tags).toContain('urgent')
     })
 
-    it('clears tag when null is passed', () => {
+    it('adding the same tag twice is idempotent', () => {
+      const task = makeTask()
+      service.addTag(task.id, 'work')
+      const result = service.addTag(task.id, 'work')
+      expect(result.tags.filter(t => t === 'work')).toHaveLength(1)
+    })
+
+    it('creates the tag if it does not exist', () => {
       const task   = makeTask()
-      service.tag(task.id, 'waiting')
-      const cleared = service.tag(task.id, null)
-      expect(cleared.tag).toBeNull()
+      service.addTag(task.id, 'brand-new-tag')
+      const allTags = service.listTags()
+      expect(allTags.some(t => t.name === 'brand-new-tag')).toBe(true)
+    })
+
+    it('throws for a non-existent task ID', () => {
+      expect(() =>
+        service.addTag('00000000-0000-0000-0000-000000000000', 'work')
+      ).toThrow()
+    })
+  })
+
+  describe('removeTag', () => {
+    it('removes a tag from a task', () => {
+      const task = makeTask()
+      service.addTag(task.id, 'work')
+      const result = service.removeTag(task.id, 'work')
+      expect(result.tags).not.toContain('work')
+    })
+
+    it('removing a tag the task does not have is a no-op', () => {
+      const task   = makeTask()
+      service.addTag(task.id, 'work')
+      const result = service.removeTag(task.id, 'nonexistent')
+      expect(result.tags).toContain('work')
+    })
+
+    it('throws for a non-existent task ID', () => {
+      expect(() =>
+        service.removeTag('00000000-0000-0000-0000-000000000000', 'work')
+      ).toThrow()
+    })
+  })
+
+  describe('listTags', () => {
+    it('returns all tags with counts', () => {
+      const t1 = makeTask()
+      const t2 = makeTask()
+      service.addTag(t1.id, 'work')
+      service.addTag(t2.id, 'work')
+      service.addTag(t1.id, 'urgent')
+
+      const tags = service.listTags()
+      const work   = tags.find(t => t.name === 'work')
+      const urgent = tags.find(t => t.name === 'urgent')
+      expect(work?.count).toBe(2)
+      expect(urgent?.count).toBe(1)
+    })
+
+    it('returns tags ordered by count descending, then name ascending', () => {
+      const t1 = makeTask()
+      const t2 = makeTask()
+      service.addTag(t1.id, 'zzz')
+      service.addTag(t1.id, 'aaa')
+      service.addTag(t2.id, 'aaa')
+
+      const tags = service.listTags()
+      expect(tags[0]?.name).toBe('aaa')  // count 2
+      expect(tags[1]?.name).toBe('zzz')  // count 1
+    })
+
+    it('returns empty array when no tags exist', () => {
+      expect(service.listTags()).toEqual([])
+    })
+  })
+
+  describe('listByTag', () => {
+    it('returns all tasks with the given tag', () => {
+      const t1 = makeTask({ title: 'Task A' })
+      const t2 = makeTask({ title: 'Task B' })
+      makeTask({ title: 'Task C' }) // no tag
+      service.addTag(t1.id, 'work')
+      service.addTag(t2.id, 'work')
+
+      const result = service.listByTag('work')
+      expect(result).toHaveLength(2)
+      expect(result.map(t => t.id)).toContain(t1.id)
+      expect(result.map(t => t.id)).toContain(t2.id)
+    })
+
+    it('returns tasks of any status', () => {
+      const inbox = makeTask({ title: 'Inbox' })
+      const done  = makeTask({ title: 'Done' })
+      service.addTag(inbox.id, 'work')
+      service.addTag(done.id, 'work')
+      service.markDone(done.id)
+
+      const result = service.listByTag('work')
+      expect(result).toHaveLength(2)
+    })
+
+    it('returns empty array for a tag that does not exist', () => {
+      expect(service.listByTag('nonexistent')).toEqual([])
     })
   })
 
   describe('snooze', () => {
     it('sets snooze_until — task disappears from inbox', () => {
-      const task   = makeTask()
-      const until  = new Date(Date.now() + 60_000)
+      const task  = makeTask()
+      const until = new Date(Date.now() + 60_000)
       service.snooze(task.id, until)
 
       const inbox = service.list('inbox')
@@ -216,8 +313,8 @@ describe('TaskService', () => {
     })
 
     it('task reappears in inbox after snooze date passes', () => {
-      const task  = makeTask()
-      service.snooze(task.id, new Date(Date.now() - 1_000)) // already expired
+      const task = makeTask()
+      service.snooze(task.id, new Date(Date.now() - 1_000))
 
       const inbox = service.list('inbox')
       expect(inbox.find(t => t.id === task.id)).toBeDefined()
@@ -228,14 +325,23 @@ describe('TaskService', () => {
     it('removes the task permanently', () => {
       const task = makeTask()
       service.delete(task.id)
-      const all = service.list('inbox')
-      expect(all.find(t => t.id === task.id)).toBeUndefined()
+      expect(service.list('inbox').find(t => t.id === task.id)).toBeUndefined()
     })
 
     it('deleted task is not returned by getById', () => {
       const task = makeTask()
       service.delete(task.id)
       expect(service.getById(task.id)).toBeNull()
+    })
+
+    it('removes associated task_tags when deleted', () => {
+      const task = makeTask()
+      service.addTag(task.id, 'work')
+      service.delete(task.id)
+      // tag still exists but has count 0
+      const tags = service.listTags()
+      const workTag = tags.find(t => t.name === 'work')
+      expect(workTag?.count ?? 0).toBe(0)
     })
   })
 
@@ -270,14 +376,14 @@ describe('TaskService', () => {
     })
 
     it('builds a multi-level tree correctly', () => {
-      const a  = makeTask({ title: 'A' })
-      const b  = makeTask({ title: 'B', parentId: a.id })
-      const c  = makeTask({ title: 'C', parentId: b.id })
+      const a = makeTask({ title: 'A' })
+      const b = makeTask({ title: 'B', parentId: a.id })
+      const c = makeTask({ title: 'C', parentId: b.id })
 
-      const tree = service.getTree(b.id) // b is the root
+      const tree = service.getTree(b.id)
       expect(tree.task.id).toBe(b.id)
-      expect(tree.parent?.task.id).toBe(a.id)      // ancestor
-      expect(tree.children[0]?.task.id).toBe(c.id) // descendant
+      expect(tree.parent?.task.id).toBe(a.id)
+      expect(tree.children[0]?.task.id).toBe(c.id)
     })
   })
 

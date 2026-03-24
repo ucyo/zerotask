@@ -68,23 +68,21 @@ export function TaskDetail({ task, onUpdate, onDone }: Props) {
 
       <div className="flex-1 overflow-y-auto p-6">
 
-      {/* ── Top bar: tag + save indicator ─────────────── */}
-      <div className="flex items-center gap-2 mb-5 min-h-[20px]">
-        {task.tag === 'waiting' && (
-          <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">
-            waiting
-          </span>
-        )}
-        {task.tag === 'reference' && (
-          <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
-            reference
-          </span>
-        )}
-        {task.status === 'done' && !task.tag && (
+      {/* ── Top bar: status + tags + save indicator ───── */}
+      <div className="flex items-center gap-2 mb-5 min-h-[20px] flex-wrap">
+        {task.status === 'done' && (
           <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-green-100 text-green-700">
             done
           </span>
         )}
+        {task.tags.map(tag => (
+          <span
+            key={tag}
+            className="text-xs font-medium px-2 py-0.5 rounded-full bg-violet-100 text-violet-700"
+          >
+            {tag}
+          </span>
+        ))}
         <span className="ml-auto text-xs font-mono text-gray-300">
           {saveState === 'saving' && 'Saving…'}
           {saveState === 'saved'  && '✓ Saved'}

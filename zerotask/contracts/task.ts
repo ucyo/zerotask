@@ -5,17 +5,23 @@ import { z } from 'zod'
 export const TaskStatusSchema = z.enum(['inbox', 'done'])
 export type TaskStatus = z.infer<typeof TaskStatusSchema>
 
-export const TaskTagSchema = z.enum(['waiting', 'reference']).nullable()
-export type TaskTag = z.infer<typeof TaskTagSchema>
+// ─── Tag (as returned by GET /api/tags) ──────────────────────────────────────
+
+export const TagSchema = z.object({
+  name:  z.string().min(1).max(100),
+  count: z.number().int().nonnegative(),
+})
+export type Tag = z.infer<typeof TagSchema>
 
 // ─── Raw DB row (snake_case, timestamps as unix ms integers) ─────────────────
+// Note: tags are NOT included in TaskRow — they are joined separately and
+// added as string[] when constructing the app-level Task.
 
 export const TaskRowSchema = z.object({
   id:           z.string().uuid(),
   title:        z.string().min(1).max(500),
   description:  z.string().nullable(),
   status:       TaskStatusSchema,
-  tag:          z.enum(['waiting', 'reference']).nullable(),
   due_date:     z.number().int().nullable(),      // unix ms
   snooze_until: z.number().int().nullable(),      // unix ms
   parent_id:    z.string().uuid().nullable(),
@@ -31,7 +37,7 @@ export const TaskSchema = z.object({
   title:        z.string().min(1).max(500),
   description:  z.string().nullable(),
   status:       TaskStatusSchema,
-  tag:          z.enum(['waiting', 'reference']).nullable(),
+  tags:         z.array(z.string()),              // user-defined tags, may be empty
   dueDate:      z.date().nullable(),
   snoozeUntil:  z.date().nullable(),
   parentId:     z.string().uuid().nullable(),

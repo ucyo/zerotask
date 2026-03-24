@@ -32,19 +32,16 @@ export function TaskListItem({ task, selected, onSelect }: Props) {
           {task.title}
         </p>
 
-        {/* Tag badge */}
-        {task.tag === 'waiting' && (
-          <span className="flex-shrink-0 text-xs font-medium px-1.5 py-0.5 rounded-full
-            bg-amber-100 text-amber-700 leading-none">
-            waiting
+        {/* Tag chips */}
+        {task.tags.map(tag => (
+          <span
+            key={tag}
+            className="flex-shrink-0 text-xs font-medium px-1.5 py-0.5 rounded-full
+              bg-violet-100 text-violet-700 leading-none"
+          >
+            {tag}
           </span>
-        )}
-        {task.tag === 'reference' && (
-          <span className="flex-shrink-0 text-xs font-medium px-1.5 py-0.5 rounded-full
-            bg-blue-100 text-blue-700 leading-none">
-            ref
-          </span>
-        )}
+        ))}
       </div>
 
       {/* Description snippet */}

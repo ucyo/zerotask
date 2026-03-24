@@ -27,10 +27,15 @@ export const UpdateTaskBodySchema = z.object({
 })
 export type UpdateTaskBody = z.infer<typeof UpdateTaskBodySchema>
 
-export const TagTaskBodySchema = z.object({
-  tag: z.enum(['waiting', 'reference']).nullable(),
+export const AddTagBodySchema = z.object({
+  name: z.string().min(1).max(100),
 })
-export type TagTaskBody = z.infer<typeof TagTaskBodySchema>
+export type AddTagBody = z.infer<typeof AddTagBodySchema>
+
+export const RemoveTagBodySchema = z.object({
+  name: z.string().min(1).max(100),
+})
+export type RemoveTagBody = z.infer<typeof RemoveTagBodySchema>
 
 export const SnoozeTaskBodySchema = z.object({
   until: z.string().datetime(), // ISO 8601

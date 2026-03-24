@@ -7,7 +7,7 @@ export type ClientTask = {
   title:       string
   description: string | null
   status:      'inbox' | 'done'
-  tag:         'waiting' | 'reference' | null
+  tags:        string[]         // user-defined tags, may be empty
   dueDate:     string | null   // ISO 8601 or null
   snoozeUntil: string | null   // ISO 8601 or null
   parentId:    string | null
