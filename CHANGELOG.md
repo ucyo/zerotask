@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed
+- `CONTRACTS.md` — rewritten to match the actual `contracts/` TypeScript files; removed forward-looking M9–M12 schemas (multi-tag, folders, `NextTask`, folder service) that had been speculatively added; replaced with the real current contracts (`tag` enum, `TaskService.tag()`, `TagTaskBodySchema`); added API route table and DELETE idempotency note
+
 ### Planned (spec only — not yet implemented)
 - M9: Tag System Overhaul — replace `waiting`/`reference` enum with classical multi-tag system (`tags` table, `task_tags` join table, inline chips + autocomplete in detail pane, sidebar tag nav)
 - M10: Folders — flat folders with required goal string, move tasks from inbox, follow-ups inherit folder, sidebar CRUD with ✏/✕, goal banner above task table
