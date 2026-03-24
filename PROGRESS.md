@@ -69,6 +69,12 @@
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (60/60 pass)
   - Date format: time only for today, "Yesterday HH:MM", "Mar 15" for this year, "15 Mar 25" older
 
+## Current: M9 - Tag System Overhaul
+
+Next sub-milestone: **M9.1** — Multi-tag data layer (DB, service, API)
+
+---
+
 ## Notes
 - Boundary strategy: TypeScript strict mode + Zod schemas + Vitest
 - Stack: Next.js 14 App Router, SQLite via Drizzle ORM + better-sqlite3, Tailwind CSS
@@ -79,6 +85,10 @@
 - Follow-up tasks linked via parent_id forming a lineage tree
 - Tests use `DATABASE_PATH=zerotask-test.db` (set in vitest.config.ts) — never touches zerotask.db
 - `drizzle-kit generate` produced `src/db/migrations/0000_conscious_payback.sql`
+- M9 spec added: remove waiting tag + w shortcut, remove reference auto-done + r shortcut, replace with classical multi-tag system (tags table, task_tags join table, sidebar nav, inline chips + autocomplete)
+- M10 spec added: flat folders with goal string, move tasks from inbox, follow-ups inherit folder, sidebar CRUD
+- M11 spec added: React Flow graph view for folder tasks, toggleable with table view, root node = folder goal
+- M12 spec added: Next view — shallowest undone task per branch across all folders, server-side algorithm
 - DB client singleton uses `ReturnType<typeof drizzle<typeof schema>>` to avoid explicit type import
 - `src/lib/api-helpers.ts` — shared response helpers (ok, badRequest, notFound, serverError)
 - Route handlers accept standard `Request` not `NextRequest` — makes them testable without Next.js runtime

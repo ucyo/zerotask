@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Planned (spec only — not yet implemented)
+- M9: Tag System Overhaul — replace `waiting`/`reference` enum with classical multi-tag system (`tags` table, `task_tags` join table, inline chips + autocomplete in detail pane, sidebar tag nav)
+- M10: Folders — flat folders with required goal string, move tasks from inbox, follow-ups inherit folder, sidebar CRUD with ✏/✕, goal banner above task table
+- M11: Folder Graph View — React Flow graph toggleable with table view; root node = folder goal; follow-up chains as branches; done tasks muted
+- M12: Next View — cross-folder view showing shallowest undone task per branch; "Next" nav item in sidebar
+
 ### Added
 - M8.1: `src/components/TaskTreeModal.tsx` — thread popup showing ancestor chain, current task highlighted, follow-ups tree; all items clickable to navigate
 - M8.1: `TaskTableRow.tsx` — ↕ pill button next to task title opens thread modal

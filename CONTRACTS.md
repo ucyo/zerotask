@@ -29,16 +29,22 @@ import { z } from 'zod'
 export const TaskStatusSchema = z.enum(['inbox', 'done'])
 export type TaskStatus = z.infer<typeof TaskStatusSchema>
 
-export const TaskTagSchema = z.enum(['waiting', 'reference']).nullable()
-export type TaskTag = z.infer<typeof TaskTagSchema>
+// Tag as returned by GET /api/tags
+export const TagSchema = z.object({
+  name: z.string().min(1).max(100),
+  count: z.number().int().nonnegative(),
+})
+export type Tag = z.infer<typeof TagSchema>
 
 // Raw DB row shape (snake_case, timestamps as unix ms integers)
+// Note: tags are NOT included in TaskRow — they are joined separately and
+// added as string[] when constructing the app-level Task.
 export const TaskRowSchema = z.object({
   id: z.string().uuid(),
   title: z.string().min(1).max(500),
   description: z.string().nullable(),
   status: TaskStatusSchema,
-  tag: TaskTagSchema,
+  folder_id: z.string().uuid().nullable(),     // null = inbox
   due_date: z.number().int().nullable(),       // unix ms
   snooze_until: z.number().int().nullable(),   // unix ms
   parent_id: z.string().uuid().nullable(),
@@ -53,7 +59,8 @@ export const TaskSchema = z.object({
   title: z.string().min(1).max(500),
   description: z.string().nullable(),
   status: TaskStatusSchema,
-  tag: TaskTagSchema,
+  tags: z.array(z.string()),                   // user-defined tags, may be empty
+  folderId: z.string().uuid().nullable(),      // null = inbox
   dueDate: z.date().nullable(),
   snoozeUntil: z.date().nullable(),
   parentId: z.string().uuid().nullable(),
@@ -61,6 +68,13 @@ export const TaskSchema = z.object({
   updatedAt: z.date(),
 })
 export type Task = z.infer<typeof TaskSchema>
+
+// Next view item — one per branch across all folders
+export type NextTask = {
+  task: Task
+  folder: Folder        // defined below in folder schemas
+  depth: number         // distance from branch root (0 = root task itself)
+}
 
 // Input schemas
 export const CreateTaskInputSchema = z.object({
@@ -93,7 +107,7 @@ export type TaskTree = {
 **File:** `contracts/task_service.ts`
 
 ```typescript
-import type { Task, TaskTree, CreateTaskInput, UpdateTaskInput } from './task'
+import type { Task, Tag, TaskTree, CreateTaskInput, UpdateTaskInput } from './task'
 
 export interface TaskService {
   /** Create a new task in the inbox */
@@ -106,22 +120,56 @@ export interface TaskService {
    * List tasks by view.
    * - inbox: status='inbox' AND (snooze_until IS NULL OR snooze_until <= now)
    * - done: status='done'
+   * - snoozed: snooze_until > now, ordered by snooze_until ASC
    */
   list(view: 'inbox' | 'done' | 'snoozed'): Task[]
+
+  /** List all tasks (any status) that have the given tag. */
+  listByTag(name: string): Task[]
 
   /** Update title, description, or due date */
   update(id: string, input: UpdateTaskInput): Task
 
-  /** Mark a task as done. Clears 'waiting' tag if set. */
+  /** Mark a task as done. */
   markDone(id: string): Task
 
   /**
-   * Set or clear a tag.
-   * - 'waiting': stays in inbox
-   * - 'reference': moves task to done
-   * - null: clears tag
+   * Add a tag to a task by name. Creates the tag if it does not exist.
+   * Returns the updated task with full tags list.
    */
-  tag(id: string, tag: 'waiting' | 'reference' | null): Task
+  addTag(id: string, name: string): Task
+
+  /**
+   * Remove a tag from a task. No-op if the task does not have the tag.
+   * Returns the updated task with full tags list.
+   */
+  removeTag(id: string, name: string): Task
+
+  /**
+   * List all tags with their task counts (number of tasks bearing that tag).
+   * Ordered by count descending, then name ascending.
+   */
+  listTags(): Tag[]
+
+  /**
+   * List all tasks belonging to the given folder.
+   * Returns tasks of any status within that folder.
+   */
+  listByFolder(folderId: string): Task[]
+
+  /**
+   * Move a task to a folder (folderId) or back to inbox (null).
+   * Returns the updated task.
+   */
+  move(id: string, folderId: string | null): Task
+
+  /**
+   * Return the next undone task per branch across all folders.
+   * A branch's next task is the shallowest undone task (closest to the root).
+   * Excludes inbox tasks (tasks with no folder_id).
+   * Ordered by folder name then depth.
+   */
+  listNext(): NextTask[]
 
   /** Snooze a task until the given date. Task disappears from inbox until then. */
   snooze(id: string, until: Date): Task
@@ -135,6 +183,76 @@ export interface TaskService {
    * Max depth: 5 levels.
    */
   getTree(id: string): TaskTree
+}
+```
+
+---
+
+### Folder Data Schemas
+
+**File:** `contracts/folder.ts`
+
+```typescript
+import { z } from 'zod'
+
+export const FolderRowSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string().min(1).max(200),
+  goal: z.string().min(1).max(2000),
+  created_at: z.number().int(),   // unix ms
+  updated_at: z.number().int(),   // unix ms
+})
+export type FolderRow = z.infer<typeof FolderRowSchema>
+
+export const FolderSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string().min(1).max(200),
+  goal: z.string().min(1).max(2000),
+  createdAt: z.date(),
+  updatedAt: z.date(),
+})
+export type Folder = z.infer<typeof FolderSchema>
+
+export const CreateFolderInputSchema = z.object({
+  name: z.string().min(1).max(200),
+  goal: z.string().min(1).max(2000),
+})
+export type CreateFolderInput = z.infer<typeof CreateFolderInputSchema>
+
+export const UpdateFolderInputSchema = z.object({
+  name: z.string().min(1).max(200).optional(),
+  goal: z.string().min(1).max(2000).optional(),
+})
+export type UpdateFolderInput = z.infer<typeof UpdateFolderInputSchema>
+```
+
+---
+
+### Folder Service Interface
+
+**File:** `contracts/folder_service.ts`
+
+```typescript
+import type { Folder, CreateFolderInput, UpdateFolderInput } from './folder'
+
+export interface FolderService {
+  /** Create a new folder */
+  create(input: CreateFolderInput): Folder
+
+  /** Get a folder by ID. Returns null if not found. */
+  getById(id: string): Folder | null
+
+  /** List all folders ordered by name ascending */
+  list(): Folder[]
+
+  /** Update folder name and/or goal */
+  update(id: string, input: UpdateFolderInput): Folder
+
+  /**
+   * Delete a folder. All tasks in the folder are moved back to inbox
+   * (folder_id set to null) before deletion.
+   */
+  delete(id: string): void
 }
 ```
 
@@ -176,10 +294,32 @@ export const UpdateTaskBodySchema = z.object({
 })
 export type UpdateTaskBody = z.infer<typeof UpdateTaskBodySchema>
 
-export const TagTaskBodySchema = z.object({
-  tag: z.enum(['waiting', 'reference']).nullable(),
+export const AddTagBodySchema = z.object({
+  name: z.string().min(1).max(100),
 })
-export type TagTaskBody = z.infer<typeof TagTaskBodySchema>
+export type AddTagBody = z.infer<typeof AddTagBodySchema>
+
+export const RemoveTagBodySchema = z.object({
+  name: z.string().min(1).max(100),
+})
+export type RemoveTagBody = z.infer<typeof RemoveTagBodySchema>
+
+export const CreateFolderBodySchema = z.object({
+  name: z.string().min(1).max(200),
+  goal: z.string().min(1).max(2000),
+})
+export type CreateFolderBody = z.infer<typeof CreateFolderBodySchema>
+
+export const UpdateFolderBodySchema = z.object({
+  name: z.string().min(1).max(200).optional(),
+  goal: z.string().min(1).max(2000).optional(),
+})
+export type UpdateFolderBody = z.infer<typeof UpdateFolderBodySchema>
+
+export const MoveTaskBodySchema = z.object({
+  folderId: z.string().uuid().nullable(),   // null = move back to inbox
+})
+export type MoveTaskBody = z.infer<typeof MoveTaskBodySchema>
 
 export const SnoozeTaskBodySchema = z.object({
   until: z.string().datetime(),  // ISO 8601

@@ -28,6 +28,10 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 | M6 | Snoozed View | Dedicated sidebar view for snoozed tasks, sorted by resurface date |
 | M7 | Table View | Sortable table layout with Title, Tag, Created, Modified columns |
 | M8 | Collapsible Lineage Tree | Collapse/expand ancestors and follow-ups like email threads |
+| M9 | Tag System Overhaul | Replace hardcoded waiting/reference tags with a classical multi-tag system |
+| M10 | Folders | Flat folders with a goal string; tasks move from inbox into folders |
+| M11 | Folder Graph View | Git-branch-style graph view of tasks within a folder, toggleable with table view |
+| M12 | Next View | Cross-folder view showing the next undone task per branch across all folders |
 
 ---
 
@@ -247,4 +251,134 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 - [x] When expanded, render the full chain/tree exactly as today (clickable items, indentation, ✓ for done)
 - [x] Reset collapse state when selected task changes
 - [x] Moved to `TaskTreeModal` — popup triggered by ↕ button next to task title in list
+<!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
+
+---
+
+### M9 - Tag System Overhaul
+
+> **Architecture Note:** Replace the hardcoded `waiting | reference` two-value enum with a classical multi-tag system. Tasks can have zero or more user-defined string tags stored in a separate `tags` table with a `task_tags` join table. The `waiting` tag and its UI action are removed entirely. The `reference` tag loses its auto-done behaviour and becomes an ordinary user-defined tag — no special meaning, no automatic status change. Tags appear in the sidebar as clickable nav items with count badges. Clicking a tag shows all tasks bearing that tag, across all statuses.
+
+#### M9.1 - Multi-tag data layer (DB, service, API)
+- [ ] 🔒 Update `contracts/task.ts` — remove `TaskTagSchema` and `TaskTag`; replace `tag` field with `tags: string[]` on both `TaskRow` and `Task`; add `TagSchema` (`{ name: string; count: number }`)
+- [ ] 🔒 Update `contracts/task_service.ts` — remove `tag()` method; update `markDone()` doc (no waiting tag to clear); add `addTag(id: string, name: string): Task`, `removeTag(id: string, name: string): Task`, `listTags(): { name: string; count: number }[]`, `listByTag(name: string): Task[]`
+- [ ] 🔒 Update `contracts/api.ts` — replace `TagTaskBodySchema` with `AddTagBodySchema` (`{ name: z.string().min(1).max(100) }`); add `RemoveTagBodySchema` (`{ name: z.string().min(1) }`); add `TagSchema` (`{ name: string; count: number }`)
+- [ ] Update `src/db/schema.ts` — remove `tag` column from `tasks` table; add `tags` table (`id` uuid PK, `name` text unique); add `task_tags` table (`taskId` uuid, `tagId` uuid, composite PK)
+- [ ] Run `drizzle-kit generate` to produce new migration
+- [ ] Update `src/services/task_service.ts` — implement `addTag`, `removeTag`, `listTags`, `listByTag`; remove `tag()` method; update `markDone()` (remove waiting-tag clearing); update all `getById` / `list` queries to join `task_tags` + `tags` and return `tags: string[]`
+- [ ] Remove `app/api/tasks/[id]/tag/route.ts`
+- [ ] Create `app/api/tasks/[id]/tags/route.ts` — `POST` adds a tag (body: `AddTagBody`), `DELETE` removes a tag (body: `RemoveTagBody`); both return updated `Task`
+- [ ] Create `app/api/tags/route.ts` — `GET /api/tags` returns `{ name: string; count: number }[]`
+- [ ] Update `app/api/tasks/route.ts` — accept `tag=<name>` query param as an alternative to `view`; calls `listByTag` and returns matching tasks
+- [ ] 🧪 Update `tests/integration/task_service.test.ts` — remove `tag()` / waiting / reference tests; add tests for `addTag`, `removeTag`, `listTags`, `listByTag`, and that `markDone` no longer references waiting tag
+- [ ] 🧪 Update `tests/integration/api.test.ts` — remove old tag-endpoint tests; add tests for `POST /api/tasks/:id/tags`, `DELETE /api/tasks/:id/tags`, `GET /api/tags`, and `GET /api/tasks?tag=<name>`
+<!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
+
+#### M9.2 - Remove waiting/reference actions from UI
+- [ ] Remove "Waiting" button from `src/components/TaskActions.tsx`
+- [ ] Remove "Reference" button from `src/components/TaskActions.tsx`
+- [ ] Remove `w` keyboard shortcut from `src/hooks/useKeyboardShortcuts.ts`
+- [ ] Remove `r` keyboard shortcut from `src/hooks/useKeyboardShortcuts.ts`
+- [ ] Update `src/components/ShortcutsHelp.tsx` — remove waiting and reference entries from the shortcut overlay
+- [ ] Update `src/components/TaskTableRow.tsx` — replace single `tag` badge with a row of tag chips rendering `task.tags: string[]`
+- [ ] Update `src/components/SnoozedListItem.tsx` — replace single tag badge with tag chips if tags are displayed
+- [ ] Update sort state in `Layout.tsx` — remove `'tag'` from `sortCol` options (no longer a single sortable column); default sort remains `updatedAt` descending
+<!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
+
+#### M9.3 - Tag input in task detail pane
+- [ ] Create `src/hooks/useTags.ts` — fetches `GET /api/tags`, exposes `tags: { name: string; count: number }[]` and `refresh()`
+- [ ] Update `src/components/TaskDetail.tsx` — replace tag badge with inline tag editor: existing tags shown as chips with × remove button; text input below chips; typing filters autocomplete dropdown from `useTags`; pressing Enter or clicking a suggestion adds the tag via `POST /api/tasks/:id/tags`; clicking × removes via `DELETE /api/tasks/:id/tags`
+<!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
+
+#### M9.4 - Sidebar tag navigation
+- [ ] Update `src/components/Sidebar.tsx` — add "Tags" section below Snoozed listing each tag name with count badge; clicking a tag navigates to tag view
+- [ ] Add `'tag'` view type and `selectedTag: string | null` state to `Layout.tsx`
+- [ ] Update `src/hooks/useTasks.ts` — support tag view by calling `GET /api/tasks?tag=<name>` when view is `'tag'`
+- [ ] Wire tag view into `Layout.tsx` — selecting a tag from the sidebar shows all tasks with that tag in the table; task detail pane works as normal
+- [ ] Update page title for tag view: `"ZeroTask — #tagname (N)"`
+- [ ] Refresh tag list in sidebar after any tag add/remove action so counts stay current
+<!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
+
+---
+
+### M10 - Folders
+
+> **Architecture Note:** Folders are flat (no nesting). A task belongs to exactly one folder, or to no folder (inbox). Moving a task to a folder removes it from the inbox — `list('inbox')` must exclude tasks with a `folder_id`. Each folder has a required `goal` string (a plain-text description of the project/purpose) displayed above the task table when the folder is active. Follow-up tasks inherit the `folder_id` of their parent automatically. Folders are managed (create, rename, delete) directly from the sidebar.
+
+#### M10.1 - Folder data layer (DB, service, API)
+- [ ] 🔒 Define `FolderSchema`, `FolderRowSchema`, `CreateFolderInputSchema`, `UpdateFolderInputSchema` in `contracts/folder.ts`
+- [ ] 🔒 Define `FolderService` interface in `contracts/folder_service.ts` — methods: `create`, `getById`, `list`, `update`, `delete`
+- [ ] 🔒 Update `contracts/task.ts` — add `folderId: string | null` to `Task` and `folder_id` to `TaskRow`
+- [ ] 🔒 Update `contracts/task_service.ts` — add `move(id: string, folderId: string | null): Task`; update `list('inbox')` doc to note it excludes tasks with a `folder_id`; add `listByFolder(folderId: string): Task[]`
+- [ ] Update `src/db/schema.ts` — add `folders` table (`id` uuid PK, `name` text, `goal` text, `created_at`, `updated_at`); add `folder_id` nullable uuid FK column to `tasks` table
+- [ ] Run `drizzle-kit generate` to produce new migration
+- [ ] Create `src/services/folder_service.ts` implementing `FolderService`
+- [ ] Update `src/services/task_service.ts` — implement `move` and `listByFolder`; update `list('inbox')` to exclude tasks where `folder_id IS NOT NULL`; inherit `folder_id` from parent in follow-up creation (`POST /api/tasks/:id/followup`)
+- [ ] Create `app/api/folders/route.ts` — `GET /api/folders` returns all folders; `POST /api/folders` creates a folder
+- [ ] Create `app/api/folders/[id]/route.ts` — `GET`, `PATCH`, `DELETE` by folder ID
+- [ ] Create `app/api/tasks/[id]/move/route.ts` — `POST` with `{ folderId: string | null }` moves task to folder or back to inbox
+- [ ] 🔒 Update `contracts/api.ts` — add `CreateFolderBodySchema`, `UpdateFolderBodySchema`, `MoveTaskBodySchema`
+- [ ] 🧪 Add integration tests in `tests/integration/folder_service.test.ts` — test `create`, `list`, `update`, `delete`, `move`, `listByFolder`, inbox exclusion, follow-up inherits folder
+- [ ] 🧪 Add integration tests in `tests/integration/api.test.ts` — test folder CRUD endpoints and `POST /api/tasks/:id/move`
+<!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
+
+#### M10.2 - Folder sidebar and navigation
+- [ ] Update `src/components/Sidebar.tsx` — add "Folders" section listing each folder by name with task count badge; edit (✏) and delete (✕) icon buttons next to each folder name; "New Folder" button below the Compose button
+- [ ] Create `src/components/FolderModal.tsx` — modal with `name` (required) and `goal` (required) fields; used for both create and edit
+- [ ] Wire "New Folder" to open `FolderModal` in create mode; on confirm calls `POST /api/folders` and refreshes sidebar
+- [ ] Wire ✏ button to open `FolderModal` in edit mode pre-filled; on confirm calls `PATCH /api/folders/:id`
+- [ ] Wire ✕ button to a confirmation prompt then `DELETE /api/folders/:id`; tasks in the deleted folder move back to inbox (handled server-side in `FolderService.delete`)
+- [ ] Create `src/hooks/useFolders.ts` — fetches `GET /api/folders`, exposes `folders`, `loading`, `refresh`
+- [ ] Add `'folder'` view type and `selectedFolderId: string | null` state to `Layout.tsx`
+- [ ] Wire folder click in sidebar to set `selectedFolderId` and switch to folder view — fetches tasks via `GET /api/tasks?folderId=<id>`
+- [ ] Update `app/api/tasks/route.ts` — accept `folderId=<id>` query param; calls `listByFolder`
+- [ ] Show folder `goal` as a styled description banner above the task table when a folder is active
+- [ ] Update page title for folder view: `"ZeroTask — FolderName (N)"`
+<!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
+
+#### M10.3 - Move task action
+- [ ] Add "Move to Folder" action button to `src/components/TaskActions.tsx`
+- [ ] Create `src/components/MoveFolderPopover.tsx` — dropdown listing all folders plus "Inbox" option; selecting one calls `POST /api/tasks/:id/move` then refreshes list and clears selection
+- [ ] Show current folder name (or "Inbox") in task detail pane as a small label
+<!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
+
+---
+
+### M11 - Folder Graph View
+
+> **Architecture Note:** The graph view is available only when a folder is active. A toggle button in the folder view header switches between Table (existing) and Graph. The graph renders as an SVG using `@xyflow/react` (React Flow). The root node represents the folder goal — larger, styled distinctly. Every task in the folder is a node. Tasks with no parent (or whose parent is outside the folder) connect directly to the root. Follow-up chains form branches. Done tasks are visually muted (greyed, ✓). Clicking any task node selects it and opens the detail pane, identical to clicking a table row.
+
+#### M11.1 - Graph data model and layout
+- [ ] Install `@xyflow/react` dependency
+- [ ] Create `src/hooks/useFolderGraph.ts` — takes `tasks: Task[]` and `folder: Folder`; computes React Flow `nodes` and `edges`; root node = folder goal; tasks with no parent or parent outside folder connect to root; follow-up chains form branches; returns `{ nodes, edges }`
+- [ ] Create `src/components/FolderGraph.tsx` — renders `<ReactFlow>` with computed nodes/edges; done tasks visually muted; root node styled larger; clicking a task node calls `onSelect(task)`
+<!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
+
+#### M11.2 - Graph view toggle and integration
+- [ ] Add view toggle state `folderView: 'table' | 'graph'` to `Layout.tsx`
+- [ ] Render a toggle button (Table / Graph) in the folder view header — visible only when a folder is active
+- [ ] Wire `FolderGraph` into `Layout.tsx` — when `folderView === 'graph'` render `FolderGraph` instead of `TaskTable`; selected task and detail pane behaviour unchanged
+- [ ] Reset `folderView` to `'table'` when switching to a different folder or leaving folder view
+<!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
+
+---
+
+### M12 - Next View
+
+> **Architecture Note:** The Next view shows exactly one task per branch across all folders — the shallowest undone task in each connected chain. Algorithm: for each folder, build the task forest from `parent_id` relationships; treat tasks with no parent (or parent outside the folder) as branch roots; walk each branch depth-first to find the first undone task. Standalone undone tasks (no parent, no children) are their own branch and always appear. The view excludes inbox tasks (no `folder_id`). Implemented server-side for correctness and efficiency.
+
+#### M12.1 - Next view service and API
+- [ ] 🔒 Define `NextTask` type in `contracts/task.ts` — `{ task: Task; folder: Folder; depth: number }` where `depth` is distance from branch root
+- [ ] 🔒 Add `listNext(): NextTask[]` to `TaskService` interface in `contracts/task_service.ts`
+- [ ] Implement `listNext()` in `src/services/task_service.ts` — fetches all folder tasks, builds per-folder forests, walks branches to find shallowest undone task per branch; returns list ordered by folder name then depth
+- [ ] Create `app/api/tasks/next/route.ts` — `GET /api/tasks/next` returns `NextTask[]`
+- [ ] 🧪 Add integration tests in `tests/integration/task_service.test.ts` — verify `listNext` returns correct tasks for multi-branch folder, standalone tasks, ignores inbox tasks, ignores fully-done branches
+<!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
+
+#### M12.2 - Next view UI
+- [ ] Add "Next" nav item to `src/components/Sidebar.tsx` — above the Folders section; no count badge needed
+- [ ] Add `'next'` view type to `Layout.tsx`; fetch from `GET /api/tasks/next`
+- [ ] Create `src/components/NextTable.tsx` — table with columns: Title+snippet, Folder, Tags, Modified; folder name shown as a badge in the Folder column
+- [ ] Wire task selection in `NextTable` to open task detail pane as normal
+- [ ] Update page title for next view: `"ZeroTask — Next"`
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
