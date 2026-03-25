@@ -73,7 +73,7 @@
 
 ## Current: M10 - Folders
 
-Next sub-milestone: **M11.1** — Graph data model and layout
+Next sub-milestone: **M12.1** — Next view service and API
 
 - [x] M9.1: completed — multi-tag DB schema (tags + task_tags tables), service methods (addTag/removeTag/listTags/listByTag), new API routes, 78/78 tests pass
   - Gates: ✅ static | ✅ contract | ✅ integration (78/78 pass)
@@ -92,6 +92,13 @@ Next sub-milestone: **M11.1** — Graph data model and layout
 - [x] M10.3: completed — MoveFolderPopover (📥 Inbox + 📁 folders), "📁 Move" button in TaskActions, Folder metadata row in TaskDetail, listByFolder excludes snoozed tasks, folder badge in SnoozedListItem
   - Gates: ✅ static | ✅ contract | ✅ integration (107/107 pass)
   - Deviation: folder badge shown in Snoozed view only (not in table views); SnoozedListItem shows 📁 FolderName chip alongside tags
+
+## Completed: M11 - Folder Graph View ✅
+
+- [x] M11.1: completed — useFolderGraph hook (Reingold-Tilford layout), FolderGraph component with rootNode + taskNode custom types, done tasks muted, click to select
+  - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (107/107 pass)
+- [x] M11.2: completed — folderView state, ☰ Table / ⬡ Graph toggle in folder header, FolderGraph wired into Layout, resets on folder/view change
+  - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (107/107 pass)
 
 ---
 

@@ -349,16 +349,16 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 > **Architecture Note:** The graph view is available only when a folder is active. A toggle button in the folder view header switches between Table (existing) and Graph. The graph renders as an SVG using `@xyflow/react` (React Flow). The root node represents the folder goal — larger, styled distinctly. Every task in the folder is a node. Tasks with no parent (or whose parent is outside the folder) connect directly to the root. Follow-up chains form branches. Done tasks are visually muted (greyed, ✓). Clicking any task node selects it and opens the detail pane, identical to clicking a table row.
 
 #### M11.1 - Graph data model and layout
-- [ ] Install `@xyflow/react` dependency
-- [ ] Create `src/hooks/useFolderGraph.ts` — takes `tasks: Task[]` and `folder: Folder`; computes React Flow `nodes` and `edges`; root node = folder goal; tasks with no parent or parent outside folder connect to root; follow-up chains form branches; returns `{ nodes, edges }`
-- [ ] Create `src/components/FolderGraph.tsx` — renders `<ReactFlow>` with computed nodes/edges; done tasks visually muted; root node styled larger; clicking a task node calls `onSelect(task)`
+- [x] Install `@xyflow/react` dependency
+- [x] Create `src/hooks/useFolderGraph.ts` — takes `tasks: Task[]` and `folder: Folder`; computes React Flow `nodes` and `edges`; root node = folder goal; tasks with no parent or parent outside folder connect to root; follow-up chains form branches; returns `{ nodes, edges }`
+- [x] Create `src/components/FolderGraph.tsx` — renders `<ReactFlow>` with computed nodes/edges; done tasks visually muted; root node styled larger; clicking a task node calls `onSelect(task)`
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M11.2 - Graph view toggle and integration
-- [ ] Add view toggle state `folderView: 'table' | 'graph'` to `Layout.tsx`
-- [ ] Render a toggle button (Table / Graph) in the folder view header — visible only when a folder is active
-- [ ] Wire `FolderGraph` into `Layout.tsx` — when `folderView === 'graph'` render `FolderGraph` instead of `TaskTable`; selected task and detail pane behaviour unchanged
-- [ ] Reset `folderView` to `'table'` when switching to a different folder or leaving folder view
+- [x] Add view toggle state `folderView: 'table' | 'graph'` to `Layout.tsx`
+- [x] Render a toggle button (Table / Graph) in the folder view header — visible only when a folder is active
+- [x] Wire `FolderGraph` into `Layout.tsx` — when `folderView === 'graph'` render `FolderGraph` instead of `TaskTable`; selected task and detail pane behaviour unchanged
+- [x] Reset `folderView` to `'table'` when switching to a different folder or leaving folder view
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 ---

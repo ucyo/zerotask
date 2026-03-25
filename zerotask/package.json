@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@xyflow/react": "^12.10.1",
     "better-sqlite3": "^12.8.0",
     "drizzle-orm": "^0.45.1",
     "next": "14.2.35",

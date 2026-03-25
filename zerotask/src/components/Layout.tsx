@@ -11,6 +11,7 @@ import { FollowUpModal } from './FollowUpModal'
 import { SnoozePopover } from './SnoozePopover'
 import { ShortcutsHelp } from './ShortcutsHelp'
 import { FolderModal } from './FolderModal'
+import { FolderGraph } from './FolderGraph'
 import { useTasks } from '@/hooks/useTasks'
 import { useTags } from '@/hooks/useTags'
 import { useFolders } from '@/hooks/useFolders'
@@ -31,6 +32,7 @@ export function Layout() {
   const [bannerDismissed,   setBannerDismissed]   = useState(false)
   const [sortCol,           setSortCol]           = useState<SortCol>('updatedAt')
   const [sortDir,           setSortDir]           = useState<SortDir>('desc')
+  const [folderView,        setFolderView]        = useState<'table' | 'graph'>('table')
 
   // Folder modal state
   const [folderModalOpen,   setFolderModalOpen]   = useState(false)
@@ -84,6 +86,7 @@ export function Layout() {
     setSelectedTag(null)
     setSelectedFolderId(null)
     setSelectedTask(null)
+    setFolderView('table')
   }
 
   function handleTagSelect(name: string) {
@@ -91,9 +94,11 @@ export function Layout() {
     setSelectedTag(name)
     setSelectedFolderId(null)
     setSelectedTask(null)
+    setFolderView('table')
   }
 
   function handleFolderSelect(folder: ClientFolder) {
+    if (selectedFolderId !== folder.id) setFolderView('table')
     setView('folder')
     setSelectedFolderId(folder.id)
     setSelectedTag(null)
@@ -276,6 +281,31 @@ export function Layout() {
                              ${current.loading ? 'opacity-100' : 'opacity-0'}`}>
               ↻
             </span>
+            {/* Table / Graph toggle — folder view only */}
+            {view === 'folder' && (
+              <div className="ml-auto flex items-center rounded-md border border-gray-200 overflow-hidden text-xs">
+                <button
+                  onClick={() => setFolderView('table')}
+                  className={`px-3 py-1.5 font-medium transition-colors ${
+                    folderView === 'table'
+                      ? 'bg-gray-800 text-white'
+                      : 'text-gray-500 hover:bg-gray-50'
+                  }`}
+                >
+                  ☰ Table
+                </button>
+                <button
+                  onClick={() => setFolderView('graph')}
+                  className={`px-3 py-1.5 font-medium transition-colors border-l border-gray-200 ${
+                    folderView === 'graph'
+                      ? 'bg-gray-800 text-white'
+                      : 'text-gray-500 hover:bg-gray-50'
+                  }`}
+                >
+                  ⬡ Graph
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Folder goal banner */}
@@ -306,33 +336,43 @@ export function Layout() {
           )}
 
           {/* Task list */}
-          <div className="flex-1 overflow-y-auto">
+          <div className="flex-1 overflow-hidden">
             {view === 'snoozed' ? (
-              <SnoozedList
+              <div className="h-full overflow-y-auto">
+                <SnoozedList
+                  tasks={current.tasks}
+                  selectedId={selectedTask?.id ?? null}
+                  onSelect={setSelectedTask}
+                  loading={current.loading}
+                  folderMap={Object.fromEntries(folders.map(f => [f.id, f.name]))}
+                />
+              </div>
+            ) : view === 'folder' && folderView === 'graph' && selectedFolder ? (
+              <FolderGraph
                 tasks={current.tasks}
-                selectedId={selectedTask?.id ?? null}
+                folder={selectedFolder}
                 onSelect={setSelectedTask}
-                loading={current.loading}
-                folderMap={Object.fromEntries(folders.map(f => [f.id, f.name]))}
               />
             ) : (
-              <TaskTable
-                tasks={sortedTasks(current.tasks)}
-                selectedId={selectedTask?.id ?? null}
-                onSelect={setSelectedTask}
-                onNavigate={setSelectedTask}
-                loading={current.loading}
-                error={current.error}
-                view={view === 'folder' ? 'inbox' : view as 'inbox' | 'done' | 'tag'}
-                renderHeader={() => (
-                  <tr className="border-b border-gray-200 bg-white">
-                    <SortableHeader col="title"     label="Title"    activeCol={sortCol} activeDir={sortDir} onClick={handleSort} />
-                    <th className="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 w-32">Tags</th>
-                    <SortableHeader col="createdAt" label="Created"  activeCol={sortCol} activeDir={sortDir} onClick={handleSort} width="w-28" />
-                    <SortableHeader col="updatedAt" label="Modified" activeCol={sortCol} activeDir={sortDir} onClick={handleSort} width="w-28" />
-                  </tr>
-                )}
-              />
+              <div className="h-full overflow-y-auto">
+                <TaskTable
+                  tasks={sortedTasks(current.tasks)}
+                  selectedId={selectedTask?.id ?? null}
+                  onSelect={setSelectedTask}
+                  onNavigate={setSelectedTask}
+                  loading={current.loading}
+                  error={current.error}
+                  view={view === 'folder' ? 'inbox' : view as 'inbox' | 'done' | 'tag'}
+                  renderHeader={() => (
+                    <tr className="border-b border-gray-200 bg-white">
+                      <SortableHeader col="title"     label="Title"    activeCol={sortCol} activeDir={sortDir} onClick={handleSort} />
+                      <th className="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 w-32">Tags</th>
+                      <SortableHeader col="createdAt" label="Created"  activeCol={sortCol} activeDir={sortDir} onClick={handleSort} width="w-28" />
+                      <SortableHeader col="updatedAt" label="Modified" activeCol={sortCol} activeDir={sortDir} onClick={handleSort} width="w-28" />
+                    </tr>
+                  )}
+                />
+              </div>
             )}
           </div>
         </div>

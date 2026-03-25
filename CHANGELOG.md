@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added (M11.1 + M11.2)
+- `@xyflow/react` v12 dependency installed
+- `src/hooks/useFolderGraph.ts` — `useMemo`-based hook; builds child map, identifies root tasks, computes Reingold-Tilford subtree widths, assigns top-down positions; returns typed `nodes` + `edges` for React Flow
+- `src/components/FolderGraph.tsx` — two custom node types: `rootNode` (blue, 280px, folder name + goal) and `taskNode` (white card, 220px, done tasks greyed + strikethrough + ✓, tag chips); `fitView`, non-draggable, click task node to select; empty state when no tasks
+- `src/components/Layout.tsx` — `folderView: 'table' | 'graph'` state; ☰ Table / ⬡ Graph toggle pill in folder header; renders `FolderGraph` or `TaskTable` based on mode; resets to `'table'` when switching folders or leaving folder view
+
 ### Added (M10.3)
 - `src/components/MoveFolderPopover.tsx` — dropdown with 📥 Inbox + all 📁 folders; calls `POST /api/tasks/:id/move`; closes on outside click or Escape
 - `src/components/TaskActions.tsx` — "📁 Move" button opening `MoveFolderPopover`
