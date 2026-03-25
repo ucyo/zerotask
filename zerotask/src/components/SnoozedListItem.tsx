@@ -3,12 +3,13 @@
 import type { ClientTask } from '@/types/client'
 
 type Props = {
-  task:     ClientTask
-  selected: boolean
-  onSelect: () => void
+  task:        ClientTask
+  selected:    boolean
+  onSelect:    () => void
+  folderName?: string | null
 }
 
-export function SnoozedListItem({ task, selected, onSelect }: Props) {
+export function SnoozedListItem({ task, selected, onSelect, folderName }: Props) {
   const snoozeUntil = task.snoozeUntil ?? ''
   const label       = formatResurface(snoozeUntil)
   const urgency     = urgencyClass(snoozeUntil)
@@ -43,8 +44,8 @@ export function SnoozedListItem({ task, selected, onSelect }: Props) {
         </p>
       )}
 
-      {/* Tag chips */}
-      {task.tags.length > 0 && (
+      {/* Tag chips + folder badge */}
+      {(task.tags.length > 0 || folderName) && (
         <div className="flex flex-wrap gap-1 mt-1">
           {task.tags.map(tag => (
             <span
@@ -55,6 +56,13 @@ export function SnoozedListItem({ task, selected, onSelect }: Props) {
               {tag}
             </span>
           ))}
+          {folderName && (
+            <span className="text-xs font-medium px-1.5 py-0.5 rounded-full
+                             bg-blue-100 text-blue-700 leading-none
+                             flex items-center gap-0.5">
+              <span className="text-[10px]">📁</span>{folderName}
+            </span>
+          )}
         </div>
       )}
     </div>

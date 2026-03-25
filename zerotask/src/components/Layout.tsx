@@ -49,6 +49,8 @@ export function Layout() {
   const { tags,    refresh: refreshTags }    = useTags()
   const { folders, refresh: refreshFolders } = useFolders()
 
+
+
   const current = view === 'inbox'   ? inbox
                 : view === 'done'    ? done
                 : view === 'snoozed' ? snoozed
@@ -311,6 +313,7 @@ export function Layout() {
                 selectedId={selectedTask?.id ?? null}
                 onSelect={setSelectedTask}
                 loading={current.loading}
+                folderMap={Object.fromEntries(folders.map(f => [f.id, f.name]))}
               />
             ) : (
               <TaskTable
@@ -396,12 +399,13 @@ export function Layout() {
 // ─── Snoozed list ─────────────────────────────────────────────────────────────
 
 function SnoozedList({
-  tasks, selectedId, onSelect, loading,
+  tasks, selectedId, onSelect, loading, folderMap,
 }: {
   tasks:      ClientTask[]
   selectedId: string | null
   onSelect:   (t: ClientTask) => void
   loading:    boolean
+  folderMap:  Record<string, string>
 }) {
   if (loading) {
     return (
@@ -434,6 +438,7 @@ function SnoozedList({
           task={task}
           selected={task.id === selectedId}
           onSelect={() => onSelect(task)}
+          folderName={task.folderId ? (folderMap[task.folderId] ?? null) : null}
         />
       ))}
     </div>

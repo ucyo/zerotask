@@ -49,6 +49,7 @@ export const TaskRowSchema = z.object({
   due_date:     z.number().int().nullable(),      // unix ms
   snooze_until: z.number().int().nullable(),      // unix ms
   parent_id:    z.string().uuid().nullable(),
+  folder_id:    z.string().uuid().nullable(),
   created_at:   z.number().int(),                 // unix ms
   updated_at:   z.number().int(),                 // unix ms
 })
@@ -64,6 +65,7 @@ export const TaskSchema = z.object({
   dueDate:      z.date().nullable(),
   snoozeUntil:  z.date().nullable(),
   parentId:     z.string().uuid().nullable(),
+  folderId:     z.string().uuid().nullable(),
   createdAt:    z.date(),
   updatedAt:    z.date(),
 })
@@ -75,6 +77,7 @@ export const CreateTaskInputSchema = z.object({
   description: z.string().max(5000).optional(),
   dueDate:     z.date().optional(),
   parentId:    z.string().uuid().optional(),
+  folderId:    z.string().uuid().optional(),
 })
 export type CreateTaskInput = z.infer<typeof CreateTaskInputSchema>
 
@@ -95,6 +98,76 @@ export type TaskTree = {
 
 ---
 
+### Folder Data Schemas
+
+**File:** `contracts/folder.ts`
+
+```typescript
+import { z } from 'zod'
+
+export const FolderRowSchema = z.object({
+  id:         z.string().uuid(),
+  name:       z.string().min(1).max(200),
+  goal:       z.string().min(1).max(1000),
+  created_at: z.number().int(),  // unix ms
+  updated_at: z.number().int(),  // unix ms
+})
+export type FolderRow = z.infer<typeof FolderRowSchema>
+
+export const FolderSchema = z.object({
+  id:        z.string().uuid(),
+  name:      z.string().min(1).max(200),
+  goal:      z.string().min(1).max(1000),
+  createdAt: z.date(),
+  updatedAt: z.date(),
+})
+export type Folder = z.infer<typeof FolderSchema>
+
+export const CreateFolderInputSchema = z.object({
+  name: z.string().min(1).max(200),
+  goal: z.string().min(1).max(1000),
+})
+export type CreateFolderInput = z.infer<typeof CreateFolderInputSchema>
+
+export const UpdateFolderInputSchema = z.object({
+  name: z.string().min(1).max(200).optional(),
+  goal: z.string().min(1).max(1000).optional(),
+})
+export type UpdateFolderInput = z.infer<typeof UpdateFolderInputSchema>
+```
+
+---
+
+### Folder Service Interface
+
+**File:** `contracts/folder_service.ts`
+
+```typescript
+import type { Folder, CreateFolderInput, UpdateFolderInput } from './folder'
+
+export interface FolderService {
+  /** Create a new folder. */
+  create(input: CreateFolderInput): Folder
+
+  /** Get a single folder by ID. Returns null if not found. */
+  getById(id: string): Folder | null
+
+  /** List all folders ordered by name ascending. */
+  list(): Folder[]
+
+  /** Update folder name and/or goal. */
+  update(id: string, input: UpdateFolderInput): Folder
+
+  /**
+   * Delete a folder by ID.
+   * All tasks in the folder have their folder_id set to null (moved back to inbox).
+   */
+  delete(id: string): void
+}
+```
+
+---
+
 ### Task Service Interface
 
 **File:** `contracts/task_service.ts`
@@ -103,7 +176,8 @@ export type TaskTree = {
 import type { Task, Tag, TaskTree, CreateTaskInput, UpdateTaskInput } from './task'
 
 export interface TaskService {
-  /** Create a new task in the inbox */
+  /** Create a new task in the inbox (or in a folder if folderId provided).
+   *  If parentId is set and folderId is not, inherits folderId from parent. */
   create(input: CreateTaskInput): Task
 
   /** Get a single task by ID. Returns null if not found. */
@@ -111,7 +185,8 @@ export interface TaskService {
 
   /**
    * List tasks by view.
-   * - inbox:   status='inbox' AND (snooze_until IS NULL OR snooze_until <= now)
+   * - inbox:   status='inbox' AND folder_id IS NULL
+   *            AND (snooze_until IS NULL OR snooze_until <= now)
    *            ordered by updated_at DESC
    * - done:    status='done', ordered by updated_at DESC
    * - snoozed: status='inbox' AND snooze_until > now, ordered by snooze_until ASC
@@ -120,6 +195,15 @@ export interface TaskService {
 
   /** List all tasks (any status) that have the given tag. */
   listByTag(name: string): Task[]
+
+  /**
+   * List tasks in a folder that are not snoozed (snooze_until IS NULL OR <= now).
+   * Ordered by updated_at DESC.
+   */
+  listByFolder(folderId: string): Task[]
+
+  /** Move a task to a folder (or back to inbox if folderId is null). */
+  move(id: string, folderId: string | null): Task
 
   /** Update title, description, or due date. */
   update(id: string, input: UpdateTaskInput): Task
@@ -209,6 +293,23 @@ export const SnoozeTaskBodySchema = z.object({
   until: z.string().datetime(), // ISO 8601
 })
 export type SnoozeTaskBody = z.infer<typeof SnoozeTaskBodySchema>
+
+export const CreateFolderBodySchema = z.object({
+  name: z.string().min(1).max(200),
+  goal: z.string().min(1).max(1000),
+})
+export type CreateFolderBody = z.infer<typeof CreateFolderBodySchema>
+
+export const UpdateFolderBodySchema = z.object({
+  name: z.string().min(1).max(200).optional(),
+  goal: z.string().min(1).max(1000).optional(),
+})
+export type UpdateFolderBody = z.infer<typeof UpdateFolderBodySchema>
+
+export const MoveTaskBodySchema = z.object({
+  folderId: z.string().uuid().nullable(),
+})
+export type MoveTaskBody = z.infer<typeof MoveTaskBodySchema>
 ```
 
 ---
@@ -236,6 +337,7 @@ serverError(message?)  // 500 { error: message }
 |---|---|---|---|---|
 | `GET` | `/api/tasks?view=inbox\|done\|snoozed` | — | 200 `Task[]` | 500 |
 | `GET` | `/api/tasks?tag=<name>` | — | 200 `Task[]` | 500 |
+| `GET` | `/api/tasks?folderId=<id>` | — | 200 `Task[]` | 500 |
 | `POST` | `/api/tasks` | `CreateTaskBodySchema` | 201 `Task` | 400, 500 |
 | `GET` | `/api/tasks/:id` | — | 200 `Task` | 404, 500 |
 | `PATCH` | `/api/tasks/:id` | `UpdateTaskBodySchema` | 200 `Task` | 400, 404, 500 |
@@ -245,8 +347,14 @@ serverError(message?)  // 500 { error: message }
 | `DELETE` | `/api/tasks/:id/tags` | `RemoveTagBodySchema` | 200 `Task` | 400, 404, 500 |
 | `POST` | `/api/tasks/:id/snooze` | `SnoozeTaskBodySchema` | 200 `Task` | 400, 404, 500 |
 | `POST` | `/api/tasks/:id/followup` | `CreateTaskBodySchema` | 201 `Task` | 400, 404, 500 |
+| `POST` | `/api/tasks/:id/move` | `MoveTaskBodySchema` | 200 `Task` | 400, 404, 500 |
 | `GET` | `/api/tasks/:id/tree` | — | 200 `TaskTree` | 404, 500 |
 | `GET` | `/api/tags` | — | 200 `Tag[]` | 500 |
+| `GET` | `/api/folders` | — | 200 `Folder[]` | 500 |
+| `POST` | `/api/folders` | `CreateFolderBodySchema` | 201 `Folder` | 400, 500 |
+| `GET` | `/api/folders/:id` | — | 200 `Folder` | 404, 500 |
+| `PATCH` | `/api/folders/:id` | `UpdateFolderBodySchema` | 200 `Folder` | 400, 404, 500 |
+| `DELETE` | `/api/folders/:id` | — | 200 `null` | 500 |
 
 ---
 

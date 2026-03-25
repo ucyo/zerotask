@@ -133,6 +133,17 @@ describe('TaskService.listByFolder', () => {
     expect(result[0]!.title).toBe('In f1')
   })
 
+  it('excludes snoozed tasks', () => {
+    const folder = folderService.create({ name: 'Work', goal: 'G' })
+    taskService.create({ title: 'Active', folderId: folder.id })
+    const snoozed = taskService.create({ title: 'Snoozed', folderId: folder.id })
+    taskService.snooze(snoozed.id, new Date(Date.now() + 60_000))
+
+    const result = taskService.listByFolder(folder.id)
+    expect(result).toHaveLength(1)
+    expect(result[0]!.title).toBe('Active')
+  })
+
   it('returns empty array for folder with no tasks', () => {
     const folder = folderService.create({ name: 'Empty', goal: 'Nothing' })
     expect(taskService.listByFolder(folder.id)).toEqual([])

@@ -225,14 +225,6 @@ function FolderNavItem({
     >
       <span className="text-xs leading-none flex-shrink-0">📁</span>
       <span className="flex-1 font-medium truncate">{folder.name}</span>
-      {!confirmingDelete && count > 0 && (
-        <span className={`
-          text-xs font-semibold rounded-full px-1.5 py-0.5 leading-none flex-shrink-0
-          ${active ? 'bg-blue-500 text-white' : 'bg-gray-700 text-gray-300'}
-        `}>
-          {count}
-        </span>
-      )}
       {/* Confirm state: prominent red pill */}
       {confirmingDelete && (
         <button
@@ -261,6 +253,15 @@ function FolderNavItem({
           >
             🗑
           </button>
+        </span>
+      )}
+      {/* Count — always rightmost */}
+      {!confirmingDelete && count > 0 && (
+        <span className={`
+          text-xs font-semibold rounded-full px-1.5 py-0.5 leading-none flex-shrink-0
+          ${active ? 'bg-blue-500 text-white' : 'bg-gray-700 text-gray-300'}
+        `}>
+          {count}
         </span>
       )}
     </div>

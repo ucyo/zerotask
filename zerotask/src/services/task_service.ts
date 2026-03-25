@@ -135,10 +135,14 @@ export class DrizzleTaskService implements TaskService {
   }
 
   listByFolder(folderId: string): Task[] {
+    const now = Date.now()
     const rows = this.db
       .select()
       .from(tasks)
-      .where(eq(tasks.folder_id, folderId))
+      .where(and(
+        eq(tasks.folder_id, folderId),
+        or(isNull(tasks.snooze_until), lte(tasks.snooze_until, now))
+      ))
       .orderBy(desc(tasks.updated_at))
       .all()
     const tagsMap = this.tagsForMany(rows.map(r => r.id))

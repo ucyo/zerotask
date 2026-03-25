@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { SnoozePopover } from './SnoozePopover'
 import { FollowUpModal } from './FollowUpModal'
+import { MoveFolderPopover } from './MoveFolderPopover'
 import type { ClientTask } from '@/types/client'
 
 type Props = {
@@ -14,6 +15,7 @@ type Props = {
 export function TaskActions({ task, onDone, onUpdate }: Props) {
   const [snoozeOpen,   setSnoozeOpen]   = useState(false)
   const [followUpOpen, setFollowUpOpen] = useState(false)
+  const [moveOpen,     setMoveOpen]     = useState(false)
   const [busy,         setBusy]         = useState(false)
 
   async function markDone() {
@@ -85,6 +87,26 @@ export function TaskActions({ task, onDone, onUpdate }: Props) {
       >
         ↩ Follow-up
       </ActionButton>
+
+      {/* Move to folder */}
+      <div className="relative">
+        <ActionButton
+          onClick={() => setMoveOpen(o => !o)}
+          disabled={busy}
+          active={moveOpen}
+          title="Move to folder"
+          className="text-gray-600 hover:bg-gray-100"
+        >
+          📁 Move
+        </ActionButton>
+        {moveOpen && (
+          <MoveFolderPopover
+            taskId={task.id}
+            onMoved={onUpdate}
+            onClose={() => setMoveOpen(false)}
+          />
+        )}
+      </div>
 
       {/* Done badge (when in done view) */}
       {isDone && (

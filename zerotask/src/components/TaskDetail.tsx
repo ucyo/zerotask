@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import type { ClientTask } from '@/types/client'
 import { TaskActions } from './TaskActions'
 import { useTags } from '@/hooks/useTags'
+import { useFolders } from '@/hooks/useFolders'
 
 type Props = {
   task:     ClientTask
@@ -24,6 +25,10 @@ export function TaskDetail({ task, onUpdate, onDone }: Props) {
   const [showSuggest, setShowSuggest] = useState(false)
   const tagInputRef = useRef<HTMLInputElement>(null)
   const { tags: allTags, refresh: refreshTags } = useTags()
+  const { folders } = useFolders()
+  const currentFolder = task.folderId
+    ? (folders.find(f => f.id === task.folderId) ?? null)
+    : null
 
   // Reset fields when selected task changes
   useEffect(() => {
@@ -271,6 +276,19 @@ export function TaskDetail({ task, onUpdate, onDone }: Props) {
             </span>
           </div>
         )}
+
+        {/* Folder */}
+        <div className="flex items-center gap-3">
+          <span className="text-xs text-gray-400 font-mono uppercase tracking-wide w-20">
+            Folder
+          </span>
+          <span className="text-xs text-gray-500 flex items-center gap-1">
+            {currentFolder
+              ? <><span>📁</span>{currentFolder.name}</>
+              : <span className="text-gray-300">Inbox</span>
+            }
+          </span>
+        </div>
 
         {/* Created */}
         <div className="flex items-center gap-3 pt-1">

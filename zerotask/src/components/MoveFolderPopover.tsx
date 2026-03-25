@@ -1,0 +1,84 @@
+'use client'
+
+import { useEffect, useRef } from 'react'
+import { useFolders } from '@/hooks/useFolders'
+
+type Props = {
+  taskId:   string
+  onMoved:  () => void
+  onClose:  () => void
+}
+
+export function MoveFolderPopover({ taskId, onMoved, onClose }: Props) {
+  const { folders, loading } = useFolders()
+  const ref = useRef<HTMLDivElement>(null)
+
+  // Close on outside click
+  useEffect(() => {
+    function handler(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) onClose()
+    }
+    document.addEventListener('mousedown', handler)
+    return () => document.removeEventListener('mousedown', handler)
+  }, [onClose])
+
+  // Close on Escape
+  useEffect(() => {
+    function handler(e: KeyboardEvent) { if (e.key === 'Escape') onClose() }
+    document.addEventListener('keydown', handler)
+    return () => document.removeEventListener('keydown', handler)
+  }, [onClose])
+
+  async function move(folderId: string | null) {
+    await fetch(`/api/tasks/${taskId}/move`, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ folderId }),
+    })
+    onMoved()
+    onClose()
+  }
+
+  return (
+    <div
+      ref={ref}
+      className="absolute top-full left-0 mt-1 z-20 w-52 bg-white border border-gray-200
+                 rounded-lg shadow-lg overflow-hidden text-xs"
+    >
+      {loading ? (
+        <div className="px-3 py-2 text-gray-400">Loading…</div>
+      ) : (
+        <ul>
+          {/* Inbox option */}
+          <li>
+            <button
+              onMouseDown={e => { e.preventDefault(); void move(null) }}
+              className="w-full text-left px-3 py-2 hover:bg-blue-50 text-gray-700
+                         hover:text-blue-700 transition-colors flex items-center gap-2"
+            >
+              <span>📥</span> Inbox
+            </button>
+          </li>
+          {folders.length > 0 && (
+            <li className="border-t border-gray-100" />
+          )}
+          {folders.map(f => (
+            <li key={f.id}>
+              <button
+                onMouseDown={e => { e.preventDefault(); void move(f.id) }}
+                className="w-full text-left px-3 py-2 hover:bg-blue-50 text-gray-700
+                           hover:text-blue-700 transition-colors flex items-center gap-2"
+              >
+                <span>📁</span>
+                <span className="truncate">{f.name}</span>
+              </button>
+            </li>
+          ))}
+          {folders.length === 0 && (
+            <li className="px-3 py-2 text-gray-400 italic">No folders yet</li>
+          )}
+        </ul>
+      )}
+    </div>
+  )
+}

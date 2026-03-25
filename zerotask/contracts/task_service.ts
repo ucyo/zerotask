@@ -21,7 +21,10 @@ export interface TaskService {
   /** List all tasks (any status) that have the given tag. */
   listByTag(name: string): Task[]
 
-  /** List all tasks in a specific folder, ordered by updated_at DESC. */
+  /**
+   * List tasks in a folder that are not snoozed (snooze_until IS NULL OR <= now).
+   * Ordered by updated_at DESC.
+   */
   listByFolder(folderId: string): Task[]
 
   /** Move a task to a folder (or back to inbox if folderId is null). */

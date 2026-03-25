@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added (M10.3)
+- `src/components/MoveFolderPopover.tsx` — dropdown with 📥 Inbox + all 📁 folders; calls `POST /api/tasks/:id/move`; closes on outside click or Escape
+- `src/components/TaskActions.tsx` — "📁 Move" button opening `MoveFolderPopover`
+- `src/components/TaskDetail.tsx` — "Folder" metadata row showing current folder name (or grey "Inbox")
+- `src/services/task_service.ts` — `listByFolder` now excludes snoozed tasks (snooze_until > now)
+- `src/components/SnoozedListItem.tsx` — shows `📁 FolderName` chip alongside tags in Snoozed view
+- `tests/integration/folder_service.test.ts` — test: listByFolder excludes snoozed tasks
+
 ### Added (M10.2)
 - `src/hooks/useFolders.ts` — fetches `GET /api/folders`, exposes `folders`, `loading`, `refresh`
 - `src/components/FolderModal.tsx` — create/edit modal with name + goal fields; autofocus; Escape to close

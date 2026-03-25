@@ -73,7 +73,7 @@
 
 ## Current: M10 - Folders
 
-Next sub-milestone: **M10.3** — Move task action
+Next sub-milestone: **M11.1** — Graph data model and layout
 
 - [x] M9.1: completed — multi-tag DB schema (tags + task_tags tables), service methods (addTag/removeTag/listTags/listByTag), new API routes, 78/78 tests pass
   - Gates: ✅ static | ✅ contract | ✅ integration (78/78 pass)
@@ -89,6 +89,9 @@ Next sub-milestone: **M10.3** — Move task action
 - [x] M10.2: completed — useFolders hook, FolderModal (create/edit), Sidebar Folders section with count badges + two-step delete (pulsing red pill), folder view in Layout, goal banner, page title
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (106/106 pass)
   - Deviation: delete uses 🗑 icon (not ✕) + pulsing red "🗑 Delete?" pill on first click for clarity
+- [x] M10.3: completed — MoveFolderPopover (📥 Inbox + 📁 folders), "📁 Move" button in TaskActions, Folder metadata row in TaskDetail, listByFolder excludes snoozed tasks, folder badge in SnoozedListItem
+  - Gates: ✅ static | ✅ contract | ✅ integration (107/107 pass)
+  - Deviation: folder badge shown in Snoozed view only (not in table views); SnoozedListItem shows 📁 FolderName chip alongside tags
 
 ---
 

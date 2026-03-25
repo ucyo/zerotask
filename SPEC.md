@@ -337,9 +337,9 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M10.3 - Move task action
-- [ ] Add "Move to Folder" action button to `src/components/TaskActions.tsx`
-- [ ] Create `src/components/MoveFolderPopover.tsx` — dropdown listing all folders plus "Inbox" option; selecting one calls `POST /api/tasks/:id/move` then refreshes list and clears selection
-- [ ] Show current folder name (or "Inbox") in task detail pane as a small label
+- [x] Add "Move to Folder" action button to `src/components/TaskActions.tsx`
+- [x] Create `src/components/MoveFolderPopover.tsx` — dropdown listing all folders plus "Inbox" option; selecting one calls `POST /api/tasks/:id/move` then refreshes list and clears selection
+- [x] Show current folder name (or "Inbox") in task detail pane as a small label
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 ---
