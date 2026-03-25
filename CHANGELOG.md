@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added (M10.2)
+- `src/hooks/useFolders.ts` — fetches `GET /api/folders`, exposes `folders`, `loading`, `refresh`
+- `src/components/FolderModal.tsx` — create/edit modal with name + goal fields; autofocus; Escape to close
+- `src/hooks/useTasks.ts` — extended to support `view='folder'` calling `GET /api/tasks?folderId=<id>`
+- `src/components/Sidebar.tsx` — Folders section with 📁 per folder, count badge, hover-reveal ✏/🗑 buttons; "New folder" button; two-step delete: first click turns row red + shows pulsing "🗑 Delete?" pill, second click confirms; 3 s auto-disarm
+- `src/components/Layout.tsx` — folder view state, `useFolders`, parallel `refreshFolderCounts`, `handleFolderSelect/Create/Edit/Delete/Saved`, goal banner above task table, page title `ZeroTask — FolderName (N)`, `deleteConfirmId` passed to Sidebar
+
 ### Added (M10.1)
 - `contracts/folder.ts` — `FolderRowSchema`, `FolderSchema`, `CreateFolderInputSchema`, `UpdateFolderInputSchema`
 - `contracts/folder_service.ts` — `FolderService` interface: `create`, `getById`, `list`, `update`, `delete`

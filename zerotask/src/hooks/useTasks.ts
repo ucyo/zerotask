@@ -10,14 +10,17 @@ export type UseTasksResult = {
   refresh: () => void
 }
 
-export function useTasks(view: 'inbox' | 'done' | 'snoozed' | 'tag', tag?: string): UseTasksResult {
+export function useTasks(
+  view: 'inbox' | 'done' | 'snoozed' | 'tag' | 'folder',
+  param?: string,   // tag name when view='tag', folderId when view='folder'
+): UseTasksResult {
   const [tasks,   setTasks]   = useState<ClientTask[]>([])
   const [loading, setLoading] = useState(true)
   const [error,   setError]   = useState<string | null>(null)
 
   const load = useCallback(async () => {
-    // Don't fetch until we have a tag name when in tag view
-    if (view === 'tag' && !tag) {
+    // Don't fetch until we have the required param
+    if ((view === 'tag' || view === 'folder') && !param) {
       setTasks([])
       setLoading(false)
       return
@@ -26,8 +29,10 @@ export function useTasks(view: 'inbox' | 'done' | 'snoozed' | 'tag', tag?: strin
     setError(null)
     try {
       const url = view === 'tag'
-        ? `/api/tasks?tag=${encodeURIComponent(tag!)}`
-        : `/api/tasks?view=${view}`
+        ? `/api/tasks?tag=${encodeURIComponent(param!)}`
+        : view === 'folder'
+          ? `/api/tasks?folderId=${encodeURIComponent(param!)}`
+          : `/api/tasks?view=${view}`
       const res = await fetch(url)
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const json = await res.json() as { data: ClientTask[] }
@@ -37,7 +42,7 @@ export function useTasks(view: 'inbox' | 'done' | 'snoozed' | 'tag', tag?: strin
     } finally {
       setLoading(false)
     }
-  }, [view, tag])
+  }, [view, param])
 
   useEffect(() => { void load() }, [load])
 

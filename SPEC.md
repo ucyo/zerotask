@@ -323,17 +323,17 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M10.2 - Folder sidebar and navigation
-- [ ] Update `src/components/Sidebar.tsx` — add "Folders" section listing each folder by name with task count badge; edit (✏) and delete (✕) icon buttons next to each folder name; "New Folder" button below the Compose button
-- [ ] Create `src/components/FolderModal.tsx` — modal with `name` (required) and `goal` (required) fields; used for both create and edit
-- [ ] Wire "New Folder" to open `FolderModal` in create mode; on confirm calls `POST /api/folders` and refreshes sidebar
-- [ ] Wire ✏ button to open `FolderModal` in edit mode pre-filled; on confirm calls `PATCH /api/folders/:id`
-- [ ] Wire ✕ button to a confirmation prompt then `DELETE /api/folders/:id`; tasks in the deleted folder move back to inbox (handled server-side in `FolderService.delete`)
-- [ ] Create `src/hooks/useFolders.ts` — fetches `GET /api/folders`, exposes `folders`, `loading`, `refresh`
-- [ ] Add `'folder'` view type and `selectedFolderId: string | null` state to `Layout.tsx`
-- [ ] Wire folder click in sidebar to set `selectedFolderId` and switch to folder view — fetches tasks via `GET /api/tasks?folderId=<id>`
-- [ ] Update `app/api/tasks/route.ts` — accept `folderId=<id>` query param; calls `listByFolder`
-- [ ] Show folder `goal` as a styled description banner above the task table when a folder is active
-- [ ] Update page title for folder view: `"ZeroTask — FolderName (N)"`
+- [x] Update `src/components/Sidebar.tsx` — add "Folders" section listing each folder by name with task count badge; edit (✏) and delete (🗑) icon buttons next to each folder name; "New Folder" button below the Compose button
+- [x] Create `src/components/FolderModal.tsx` — modal with `name` (required) and `goal` (required) fields; used for both create and edit
+- [x] Wire "New Folder" to open `FolderModal` in create mode; on confirm calls `POST /api/folders` and refreshes sidebar
+- [x] Wire ✏ button to open `FolderModal` in edit mode pre-filled; on confirm calls `PATCH /api/folders/:id`
+- [x] Wire 🗑 button to two-step confirmation: first click arms (row turns red, pulsing "🗑 Delete?" pill); second click confirms `DELETE /api/folders/:id`; 3 s auto-disarm
+- [x] Create `src/hooks/useFolders.ts` — fetches `GET /api/folders`, exposes `folders`, `loading`, `refresh`
+- [x] Add `'folder'` view type and `selectedFolderId: string | null` state to `Layout.tsx`
+- [x] Wire folder click in sidebar to set `selectedFolderId` and switch to folder view — fetches tasks via `GET /api/tasks?folderId=<id>`
+- [x] Update `app/api/tasks/route.ts` — accept `folderId=<id>` query param; calls `listByFolder`
+- [x] Show folder `goal` as a styled description banner above the task table when a folder is active
+- [x] Update page title for folder view: `"ZeroTask — FolderName (N)"`
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M10.3 - Move task action

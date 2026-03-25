@@ -73,7 +73,7 @@
 
 ## Current: M10 - Folders
 
-Next sub-milestone: **M10.2** — Folder sidebar and navigation
+Next sub-milestone: **M10.3** — Move task action
 
 - [x] M9.1: completed — multi-tag DB schema (tags + task_tags tables), service methods (addTag/removeTag/listTags/listByTag), new API routes, 78/78 tests pass
   - Gates: ✅ static | ✅ contract | ✅ integration (78/78 pass)
@@ -86,6 +86,9 @@ Next sub-milestone: **M10.2** — Folder sidebar and navigation
 
 - [x] M10.1: completed — folders table + folder_id on tasks (migration), FolderService, folder CRUD API, move API, listByFolder, inbox excludes folder tasks, follow-up inherits folderId
   - Gates: ✅ static | ✅ contract | ✅ integration (106/106 pass)
+- [x] M10.2: completed — useFolders hook, FolderModal (create/edit), Sidebar Folders section with count badges + two-step delete (pulsing red pill), folder view in Layout, goal banner, page title
+  - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (106/106 pass)
+  - Deviation: delete uses 🗑 icon (not ✕) + pulsing red "🗑 Delete?" pill on first click for clarity
 
 ---
 

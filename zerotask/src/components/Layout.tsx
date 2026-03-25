@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Sidebar } from './Sidebar'
 import { TaskTable } from './TaskTable'
 import { SortableHeader, type SortCol, type SortDir } from './SortableHeader'
@@ -10,54 +10,130 @@ import { QuickCapture } from './QuickCapture'
 import { FollowUpModal } from './FollowUpModal'
 import { SnoozePopover } from './SnoozePopover'
 import { ShortcutsHelp } from './ShortcutsHelp'
+import { FolderModal } from './FolderModal'
 import { useTasks } from '@/hooks/useTasks'
 import { useTags } from '@/hooks/useTags'
+import { useFolders } from '@/hooks/useFolders'
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
-import type { ClientTask } from '@/types/client'
+import type { ClientTask, ClientFolder } from '@/types/client'
 
-export type LayoutState = {
-  view:           'inbox' | 'done'
-  selectedTask:   ClientTask | null
-  setView:        (v: 'inbox' | 'done') => void
-  setSelectedTask:(t: ClientTask | null) => void
-  refresh:        () => void
-  tasks:          ClientTask[]
-  loading:        boolean
-}
+type View = 'inbox' | 'done' | 'snoozed' | 'tag' | 'folder'
 
 export function Layout() {
-  const [view,          setView]          = useState<'inbox' | 'done' | 'snoozed' | 'tag'>('inbox')
-  const [selectedTag,   setSelectedTag]   = useState<string | null>(null)
-  const [selectedTask,  setSelectedTask]  = useState<ClientTask | null>(null)
-  const [showCapture,   setShowCapture]   = useState(false)
-  const [showSnooze,      setShowSnooze]      = useState(false)
-  const [showFollowUp,    setShowFollowUp]    = useState(false)
-  const [showHelp,        setShowHelp]        = useState(false)
-  const [bannerDismissed, setBannerDismissed] = useState(false)
-  const [sortCol,         setSortCol]         = useState<SortCol>('updatedAt')
-  const [sortDir,         setSortDir]         = useState<SortDir>('desc')
+  const [view,              setView]              = useState<View>('inbox')
+  const [selectedTag,       setSelectedTag]       = useState<string | null>(null)
+  const [selectedFolderId,  setSelectedFolderId]  = useState<string | null>(null)
+  const [selectedTask,      setSelectedTask]      = useState<ClientTask | null>(null)
+  const [showCapture,       setShowCapture]       = useState(false)
+  const [showSnooze,        setShowSnooze]        = useState(false)
+  const [showFollowUp,      setShowFollowUp]      = useState(false)
+  const [showHelp,          setShowHelp]          = useState(false)
+  const [bannerDismissed,   setBannerDismissed]   = useState(false)
+  const [sortCol,           setSortCol]           = useState<SortCol>('updatedAt')
+  const [sortDir,           setSortDir]           = useState<SortDir>('desc')
 
-  const inbox   = useTasks('inbox')
-  const done    = useTasks('done')
-  const snoozed = useTasks('snoozed')
-  const tagTasks = useTasks('tag', selectedTag ?? undefined)
-  const { tags, refresh: refreshTags } = useTags()
+  // Folder modal state
+  const [folderModalOpen,   setFolderModalOpen]   = useState(false)
+  const [editingFolder,     setEditingFolder]     = useState<ClientFolder | undefined>()
+  const [deleteConfirmId,   setDeleteConfirmId]   = useState<string | null>(null)
 
-  const current = view === 'inbox' ? inbox
-                : view === 'done'  ? done
+  // Folder task counts (folderId → count)
+  const [folderTaskCounts, setFolderTaskCounts] = useState<Record<string, number>>({})
+
+  const inbox      = useTasks('inbox')
+  const done       = useTasks('done')
+  const snoozed    = useTasks('snoozed')
+  const tagTasks   = useTasks('tag',    selectedTag      ?? undefined)
+  const folderTasks = useTasks('folder', selectedFolderId ?? undefined)
+
+  const { tags,    refresh: refreshTags }    = useTags()
+  const { folders, refresh: refreshFolders } = useFolders()
+
+  const current = view === 'inbox'   ? inbox
+                : view === 'done'    ? done
                 : view === 'snoozed' ? snoozed
-                : tagTasks
+                : view === 'tag'     ? tagTasks
+                : folderTasks
+
+  // Derived: currently selected folder object
+  const selectedFolder = folders.find(f => f.id === selectedFolderId) ?? null
+
+  // ── Folder task counts ───────────────────────────────────────────────────────
+
+  const refreshFolderCounts = useCallback(async (folderList: ClientFolder[]) => {
+    if (folderList.length === 0) { setFolderTaskCounts({}); return }
+    const results = await Promise.all(
+      folderList.map(f =>
+        fetch(`/api/tasks?folderId=${f.id}`)
+          .then(r => r.json() as Promise<{ data: unknown[] }>)
+          .then(j => [f.id, j.data?.length ?? 0] as [string, number])
+          .catch(() => [f.id, 0] as [string, number])
+      )
+    )
+    setFolderTaskCounts(Object.fromEntries(results))
+  }, [])
+
+  useEffect(() => { void refreshFolderCounts(folders) }, [folders, refreshFolderCounts])
+
+  // ── View navigation ──────────────────────────────────────────────────────────
 
   function handleViewChange(next: 'inbox' | 'done' | 'snoozed') {
     setView(next)
     setSelectedTag(null)
+    setSelectedFolderId(null)
     setSelectedTask(null)
   }
 
   function handleTagSelect(name: string) {
     setView('tag')
     setSelectedTag(name)
+    setSelectedFolderId(null)
     setSelectedTask(null)
+  }
+
+  function handleFolderSelect(folder: ClientFolder) {
+    setView('folder')
+    setSelectedFolderId(folder.id)
+    setSelectedTag(null)
+    setSelectedTask(null)
+  }
+
+  // ── Folder CRUD ──────────────────────────────────────────────────────────────
+
+  function handleFolderCreate() {
+    setEditingFolder(undefined)
+    setFolderModalOpen(true)
+  }
+
+  function handleFolderEdit(folder: ClientFolder) {
+    setEditingFolder(folder)
+    setFolderModalOpen(true)
+  }
+
+  async function handleFolderDelete(folder: ClientFolder) {
+    if (deleteConfirmId === folder.id) {
+      // Second click — confirmed
+      await fetch(`/api/folders/${folder.id}`, { method: 'DELETE' })
+      setDeleteConfirmId(null)
+      if (selectedFolderId === folder.id) {
+        setView('inbox')
+        setSelectedFolderId(null)
+        setSelectedTask(null)
+      }
+      await refreshFolders()
+      inbox.refresh()   // tasks moved back to inbox
+    } else {
+      // First click — arm the confirm
+      setDeleteConfirmId(folder.id)
+      setTimeout(() => setDeleteConfirmId(null), 3000)
+    }
+  }
+
+  function handleFolderSaved(saved: ClientFolder) {
+    setFolderModalOpen(false)
+    setEditingFolder(undefined)
+    void refreshFolders()
+    // If we just edited the currently selected folder, stay in folder view
   }
 
   // ── Dynamic page title ───────────────────────────────────────────────────────
@@ -71,10 +147,16 @@ export function Layout() {
     } else if (view === 'tag' && selectedTag) {
       const n = tagTasks.tasks.length
       document.title = n > 0 ? `ZeroTask — #${selectedTag} (${n})` : `ZeroTask — #${selectedTag}`
+    } else if (view === 'folder' && selectedFolder) {
+      const n = folderTasks.tasks.length
+      document.title = n > 0
+        ? `ZeroTask — ${selectedFolder.name} (${n})`
+        : `ZeroTask — ${selectedFolder.name}`
     } else {
       document.title = 'ZeroTask — Done'
     }
-  }, [view, selectedTag, inbox.tasks.length, snoozed.tasks.length, tagTasks.tasks.length])
+  }, [view, selectedTag, selectedFolder, inbox.tasks.length, snoozed.tasks.length,
+      tagTasks.tasks.length, folderTasks.tasks.length])
 
   // Tasks that have returned from snooze (snoozeUntil is in the past but set)
   const resurfaced = view === 'inbox'
@@ -82,7 +164,7 @@ export function Layout() {
     : []
   const showBanner = resurfaced.length > 0 && !bannerDismissed
 
-  // ── Keyboard shortcut actions ────────────────────────────────────────────────
+  // ── Keyboard shortcuts ───────────────────────────────────────────────────────
 
   function navigate(dir: 'up' | 'down') {
     const list = current.tasks
@@ -99,7 +181,9 @@ export function Layout() {
     done.refresh()
     snoozed.refresh()
     tagTasks.refresh()
+    folderTasks.refresh()
     void refreshTags()
+    void refreshFolders()
   }
 
   function handleSort(col: SortCol) {
@@ -113,17 +197,13 @@ export function Layout() {
 
   function sortedTasks(tasks: ClientTask[]): ClientTask[] {
     return [...tasks].sort((a, b) => {
-      let av: string
-      let bv: string
+      let av: string, bv: string
       if (sortCol === 'title') {
-        av = a.title.toLowerCase()
-        bv = b.title.toLowerCase()
+        av = a.title.toLowerCase(); bv = b.title.toLowerCase()
       } else if (sortCol === 'createdAt') {
-        av = a.createdAt
-        bv = b.createdAt
+        av = a.createdAt; bv = b.createdAt
       } else {
-        av = a.updatedAt
-        bv = b.updatedAt
+        av = a.updatedAt; bv = b.updatedAt
       }
       const cmp = av < bv ? -1 : av > bv ? 1 : 0
       return sortDir === 'asc' ? cmp : -cmp
@@ -147,6 +227,14 @@ export function Layout() {
     '?': () => setShowHelp(true),
   })
 
+  // ── View heading ─────────────────────────────────────────────────────────────
+  const viewHeading =
+    view === 'inbox'    ? 'Inbox'
+    : view === 'snoozed'  ? 'Snoozed'
+    : view === 'tag'      ? `#${selectedTag}`
+    : view === 'folder'   ? (selectedFolder?.name ?? 'Folder')
+    : 'Done'
+
   return (
     <div className="flex h-screen overflow-hidden bg-white">
 
@@ -157,24 +245,30 @@ export function Layout() {
         selectedTag={selectedTag}
         onTagSelect={handleTagSelect}
         tags={tags}
+        selectedFolderId={selectedFolderId}
+        onFolderSelect={handleFolderSelect}
+        onFolderEdit={handleFolderEdit}
+        onFolderDelete={handleFolderDelete}
+        onFolderCreate={handleFolderCreate}
+        folders={folders}
+        folderTaskCounts={folderTaskCounts}
+        deleteConfirmId={deleteConfirmId}
         inboxCount={inbox.tasks.length}
         doneCount={done.tasks.length}
         snoozedCount={snoozed.tasks.length}
         onCompose={() => setShowCapture(true)}
       />
 
-      {/* ── Right side: list on top, detail below ────── */}
+      {/* ── Right side ───────────────────────────────── */}
       <div className="flex-1 flex flex-col overflow-hidden">
 
         {/* Task list panel */}
         <div className="flex flex-col border-b border-gray-200 overflow-hidden" style={{ flex: '0 0 40%' }}>
+
           {/* Header */}
           <div className="px-4 py-3 border-b border-gray-200 flex items-center gap-2 flex-shrink-0">
             <h2 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">
-              {view === 'inbox'   ? 'Inbox'
-               : view === 'snoozed' ? 'Snoozed'
-               : view === 'tag' && selectedTag ? `#${selectedTag}`
-               : 'Done'}
+              {viewHeading}
             </h2>
             <span className={`ml-1 text-xs text-gray-400 font-mono transition-opacity duration-200
                              ${current.loading ? 'opacity-100' : 'opacity-0'}`}>
@@ -182,9 +276,18 @@ export function Layout() {
             </span>
           </div>
 
+          {/* Folder goal banner */}
+          {view === 'folder' && selectedFolder && (
+            <div className="px-4 py-2.5 bg-blue-50 border-b border-blue-100 flex-shrink-0">
+              <p className="text-xs text-blue-700 leading-relaxed">
+                <span className="font-semibold">Goal: </span>{selectedFolder.goal}
+              </p>
+            </div>
+          )}
+
           {/* Resurface banner */}
           {showBanner && (
-            <div className="flex items-center gap-2 px-4 py-2 bg-amber-50 border-b border-amber-100 text-xs text-amber-700">
+            <div className="flex items-center gap-2 px-4 py-2 bg-amber-50 border-b border-amber-100 text-xs text-amber-700 flex-shrink-0">
               <span>🔔</span>
               <span className="flex-1">
                 {resurfaced.length === 1
@@ -217,7 +320,7 @@ export function Layout() {
                 onNavigate={setSelectedTask}
                 loading={current.loading}
                 error={current.error}
-                view={view}
+                view={view === 'folder' ? 'inbox' : view as 'inbox' | 'done' | 'tag'}
                 renderHeader={() => (
                   <tr className="border-b border-gray-200 bg-white">
                     <SortableHeader col="title"     label="Title"    activeCol={sortCol} activeDir={sortDir} onClick={handleSort} />
@@ -243,9 +346,10 @@ export function Layout() {
             <TaskDetailEmpty />
           )}
         </div>
-
       </div>
-      {/* Quick capture */}
+
+      {/* ── Modals ───────────────────────────────────── */}
+
       {showCapture && (
         <QuickCapture
           onCreated={() => { inbox.refresh(); done.refresh() }}
@@ -253,7 +357,6 @@ export function Layout() {
         />
       )}
 
-      {/* Snooze modal (keyboard shortcut) */}
       {showSnooze && selectedTask && (
         <SnoozePopover
           modal
@@ -268,7 +371,6 @@ export function Layout() {
         />
       )}
 
-      {/* Follow-up modal (keyboard shortcut) */}
       {showFollowUp && selectedTask && (
         <FollowUpModal
           parentTask={selectedTask}
@@ -277,8 +379,15 @@ export function Layout() {
         />
       )}
 
-      {/* Shortcuts help */}
       {showHelp && <ShortcutsHelp onClose={() => setShowHelp(false)} />}
+
+      {folderModalOpen && (
+        <FolderModal
+          folder={editingFolder}
+          onSaved={handleFolderSaved}
+          onClose={() => { setFolderModalOpen(false); setEditingFolder(undefined) }}
+        />
+      )}
 
     </div>
   )
