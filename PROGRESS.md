@@ -71,13 +71,15 @@
 
 ## Current: M9 - Tag System Overhaul
 
-Next sub-milestone: **M9.4** — Sidebar tag navigation
+Next sub-milestone: **M10.1** — Folder data layer
 
 - [x] M9.1: completed — multi-tag DB schema (tags + task_tags tables), service methods (addTag/removeTag/listTags/listByTag), new API routes, 78/78 tests pass
   - Gates: ✅ static | ✅ contract | ✅ integration (78/78 pass)
   - Deviation: M9.2 UI cleanup rolled into M9.1 since ClientTask type change forced component updates
 - [x] M9.2: completed — removed Waiting/Reference buttons, w/r shortcuts, updated all components to use `tags: string[]` chips
 - [x] M9.3: completed — `useTags` hook, inline tag editor in TaskDetail with chips, × remove, autocomplete dropdown, Enter to add, Backspace to remove last
+  - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (78/78 pass)
+- [x] M9.4: completed — sidebar Tags section with count badges, tag view in Layout, useTasks extended for tag, page title + header updated, refreshTags in refreshAll
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (78/78 pass)
 
 ---

@@ -291,12 +291,12 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M9.4 - Sidebar tag navigation
-- [ ] Update `src/components/Sidebar.tsx` — add "Tags" section below Snoozed listing each tag name with count badge; clicking a tag navigates to tag view
-- [ ] Add `'tag'` view type and `selectedTag: string | null` state to `Layout.tsx`
-- [ ] Update `src/hooks/useTasks.ts` — support tag view by calling `GET /api/tasks?tag=<name>` when view is `'tag'`
-- [ ] Wire tag view into `Layout.tsx` — selecting a tag from the sidebar shows all tasks with that tag in the table; task detail pane works as normal
-- [ ] Update page title for tag view: `"ZeroTask — #tagname (N)"`
-- [ ] Refresh tag list in sidebar after any tag add/remove action so counts stay current
+- [x] Update `src/components/Sidebar.tsx` — add "Tags" section below Snoozed listing each tag name with count badge; clicking a tag navigates to tag view
+- [x] Add `'tag'` view type and `selectedTag: string | null` state to `Layout.tsx`
+- [x] Update `src/hooks/useTasks.ts` — support tag view by calling `GET /api/tasks?tag=<name>` when view is `'tag'`
+- [x] Wire tag view into `Layout.tsx` — selecting a tag from the sidebar shows all tasks with that tag in the table; task detail pane works as normal
+- [x] Update page title for tag view: `"ZeroTask — #tagname (N)"`
+- [x] Refresh tag list in sidebar after any tag add/remove action so counts stay current
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 ---

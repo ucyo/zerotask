@@ -10,16 +10,25 @@ export type UseTasksResult = {
   refresh: () => void
 }
 
-export function useTasks(view: 'inbox' | 'done' | 'snoozed'): UseTasksResult {
+export function useTasks(view: 'inbox' | 'done' | 'snoozed' | 'tag', tag?: string): UseTasksResult {
   const [tasks,   setTasks]   = useState<ClientTask[]>([])
   const [loading, setLoading] = useState(true)
   const [error,   setError]   = useState<string | null>(null)
 
   const load = useCallback(async () => {
+    // Don't fetch until we have a tag name when in tag view
+    if (view === 'tag' && !tag) {
+      setTasks([])
+      setLoading(false)
+      return
+    }
     setLoading(true)
     setError(null)
     try {
-      const res = await fetch(`/api/tasks?view=${view}`)
+      const url = view === 'tag'
+        ? `/api/tasks?tag=${encodeURIComponent(tag!)}`
+        : `/api/tasks?view=${view}`
+      const res = await fetch(url)
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const json = await res.json() as { data: ClientTask[] }
       setTasks(json.data)
@@ -28,7 +37,7 @@ export function useTasks(view: 'inbox' | 'done' | 'snoozed'): UseTasksResult {
     } finally {
       setLoading(false)
     }
-  }, [view])
+  }, [view, tag])
 
   useEffect(() => { void load() }, [load])
 

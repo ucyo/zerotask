@@ -11,6 +11,7 @@ import { FollowUpModal } from './FollowUpModal'
 import { SnoozePopover } from './SnoozePopover'
 import { ShortcutsHelp } from './ShortcutsHelp'
 import { useTasks } from '@/hooks/useTasks'
+import { useTags } from '@/hooks/useTags'
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
 import type { ClientTask } from '@/types/client'
 
@@ -25,7 +26,8 @@ export type LayoutState = {
 }
 
 export function Layout() {
-  const [view,          setView]          = useState<'inbox' | 'done' | 'snoozed'>('inbox')
+  const [view,          setView]          = useState<'inbox' | 'done' | 'snoozed' | 'tag'>('inbox')
+  const [selectedTag,   setSelectedTag]   = useState<string | null>(null)
   const [selectedTask,  setSelectedTask]  = useState<ClientTask | null>(null)
   const [showCapture,   setShowCapture]   = useState(false)
   const [showSnooze,      setShowSnooze]      = useState(false)
@@ -38,11 +40,23 @@ export function Layout() {
   const inbox   = useTasks('inbox')
   const done    = useTasks('done')
   const snoozed = useTasks('snoozed')
+  const tagTasks = useTasks('tag', selectedTag ?? undefined)
+  const { tags, refresh: refreshTags } = useTags()
 
-  const current = view === 'inbox' ? inbox : view === 'done' ? done : snoozed
+  const current = view === 'inbox' ? inbox
+                : view === 'done'  ? done
+                : view === 'snoozed' ? snoozed
+                : tagTasks
 
   function handleViewChange(next: 'inbox' | 'done' | 'snoozed') {
     setView(next)
+    setSelectedTag(null)
+    setSelectedTask(null)
+  }
+
+  function handleTagSelect(name: string) {
+    setView('tag')
+    setSelectedTag(name)
     setSelectedTask(null)
   }
 
@@ -54,10 +68,13 @@ export function Layout() {
     } else if (view === 'snoozed') {
       const n = snoozed.tasks.length
       document.title = n > 0 ? `ZeroTask — Snoozed (${n})` : 'ZeroTask — Snoozed'
+    } else if (view === 'tag' && selectedTag) {
+      const n = tagTasks.tasks.length
+      document.title = n > 0 ? `ZeroTask — #${selectedTag} (${n})` : `ZeroTask — #${selectedTag}`
     } else {
       document.title = 'ZeroTask — Done'
     }
-  }, [view, inbox.tasks.length, snoozed.tasks.length])
+  }, [view, selectedTag, inbox.tasks.length, snoozed.tasks.length, tagTasks.tasks.length])
 
   // Tasks that have returned from snooze (snoozeUntil is in the past but set)
   const resurfaced = view === 'inbox'
@@ -77,7 +94,13 @@ export function Layout() {
     setSelectedTask(list[next] ?? null)
   }
 
-  function refreshAll() { inbox.refresh(); done.refresh(); snoozed.refresh() }
+  function refreshAll() {
+    inbox.refresh()
+    done.refresh()
+    snoozed.refresh()
+    tagTasks.refresh()
+    void refreshTags()
+  }
 
   function handleSort(col: SortCol) {
     if (col === sortCol) {
@@ -131,6 +154,9 @@ export function Layout() {
       <Sidebar
         view={view}
         onViewChange={handleViewChange}
+        selectedTag={selectedTag}
+        onTagSelect={handleTagSelect}
+        tags={tags}
         inboxCount={inbox.tasks.length}
         doneCount={done.tasks.length}
         snoozedCount={snoozed.tasks.length}
@@ -145,7 +171,10 @@ export function Layout() {
           {/* Header */}
           <div className="px-4 py-3 border-b border-gray-200 flex items-center gap-2 flex-shrink-0">
             <h2 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">
-              {view === 'inbox' ? 'Inbox' : view === 'snoozed' ? 'Snoozed' : 'Done'}
+              {view === 'inbox'   ? 'Inbox'
+               : view === 'snoozed' ? 'Snoozed'
+               : view === 'tag' && selectedTag ? `#${selectedTag}`
+               : 'Done'}
             </h2>
             <span className={`ml-1 text-xs text-gray-400 font-mono transition-opacity duration-200
                              ${current.loading ? 'opacity-100' : 'opacity-0'}`}>

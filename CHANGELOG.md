@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added (M9.4)
+- `Sidebar.tsx` — "Tags" section lists each tag as `#name` with count badge; clicking navigates to tag view; nav area scrollable
+- `Layout.tsx` — `selectedTag` state + `handleTagSelect()`; `tagTasks = useTasks('tag', selectedTag)` hook; `useTags()` hoisted to Layout so sidebar counts refresh after every tag edit; page title `ZeroTask — #tagname (N)` in tag view; list header shows `#tagname`
+- `useTasks.ts` — extended view type to include `'tag'`; calls `GET /api/tasks?tag=<name>` when in tag view
+- `TaskTable.tsx` — widened `view` prop to accept `'tag'`
+
 ### Added (M9.3)
 - `src/hooks/useTags.ts` — fetches `GET /api/tags`, exposes `tags`, `loading`, and `refresh()`
 - `TaskDetail.tsx` — inline tag editor: existing tags as violet chips with × remove button; text input with autocomplete dropdown filtered from `useTags`; Enter or clicking a suggestion adds tag via `POST /api/tasks/:id/tags`; Backspace on empty input removes last tag; tag list and counts refresh after every add/remove

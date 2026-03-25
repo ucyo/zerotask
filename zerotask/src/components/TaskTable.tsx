@@ -12,7 +12,7 @@ type Props = {
   onNavigate:    (task: ClientTask) => void
   loading:       boolean
   error:         string | null
-  view:          'inbox' | 'done'
+  view:          'inbox' | 'done' | 'tag'
   renderHeader?: () => React.ReactNode
 }
 
