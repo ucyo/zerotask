@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added (resizable panels)
+- `src/hooks/useDragResize.ts` — generic drag-resize hook returning `[size, onMouseDown]`; clamps to min/max, prevents text selection during drag
+- `src/components/Layout.tsx` — sidebar drag handle (col-resize, 160–480 px) and list/detail drag handle (row-resize, 150–700 px); sidebar wraps in flex div driven by `sidebarWidth`
+- `src/components/Sidebar.tsx` — switched from fixed `w-52` to `w-full` so it fills the parent resize container
+
 ### Added (M12.1 + M12.2)
 - `contracts/task.ts` — `NextTask = { task: Task; folder: Folder; depth: number }`
 - `contracts/task_service.ts` — `listNext(): NextTask[]`

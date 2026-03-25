@@ -17,6 +17,7 @@ import { useTasks } from '@/hooks/useTasks'
 import { useTags } from '@/hooks/useTags'
 import { useFolders } from '@/hooks/useFolders'
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
+import { useDragResize } from '@/hooks/useDragResize'
 import type { ClientTask, ClientFolder, ClientNextTask } from '@/types/client'
 
 type View = 'inbox' | 'done' | 'snoozed' | 'tag' | 'folder' | 'next'
@@ -34,6 +35,10 @@ export function Layout() {
   const [sortCol,           setSortCol]           = useState<SortCol>('updatedAt')
   const [sortDir,           setSortDir]           = useState<SortDir>('desc')
   const [folderView,        setFolderView]        = useState<'table' | 'graph'>('table')
+
+  // Resizable panels
+  const [sidebarWidth,  onSidebarMouseDown] = useDragResize(208, 160, 480)
+  const [listHeight,    onListMouseDown]    = useDragResize(320, 150, 700)
 
   // Folder modal state
   const [folderModalOpen,   setFolderModalOpen]   = useState(false)
@@ -271,32 +276,45 @@ export function Layout() {
   return (
     <div className="flex h-screen overflow-hidden bg-white">
 
-      {/* ── Sidebar ─────────────────────────────────── */}
-      <Sidebar
-        view={view}
-        onViewChange={handleViewChange}
-        selectedTag={selectedTag}
-        onTagSelect={handleTagSelect}
-        tags={tags}
-        selectedFolderId={selectedFolderId}
-        onFolderSelect={handleFolderSelect}
-        onFolderEdit={handleFolderEdit}
-        onFolderDelete={handleFolderDelete}
-        onFolderCreate={handleFolderCreate}
-        folders={folders}
-        folderTaskCounts={folderTaskCounts}
-        deleteConfirmId={deleteConfirmId}
-        inboxCount={inbox.tasks.length}
-        doneCount={done.tasks.length}
-        snoozedCount={snoozed.tasks.length}
-        onCompose={() => setShowCapture(true)}
+      {/* ── Sidebar + resize handle ──────────────────── */}
+      <div className="flex flex-shrink-0 h-full" style={{ width: sidebarWidth }}>
+        <Sidebar
+          view={view}
+          onViewChange={handleViewChange}
+          selectedTag={selectedTag}
+          onTagSelect={handleTagSelect}
+          tags={tags}
+          selectedFolderId={selectedFolderId}
+          onFolderSelect={handleFolderSelect}
+          onFolderEdit={handleFolderEdit}
+          onFolderDelete={handleFolderDelete}
+          onFolderCreate={handleFolderCreate}
+          folders={folders}
+          folderTaskCounts={folderTaskCounts}
+          deleteConfirmId={deleteConfirmId}
+          inboxCount={inbox.tasks.length}
+          doneCount={done.tasks.length}
+          snoozedCount={snoozed.tasks.length}
+          onCompose={() => setShowCapture(true)}
+        />
+      </div>
+
+      {/* Sidebar drag handle */}
+      <div
+        onMouseDown={e => onSidebarMouseDown(e, 'x')}
+        className="w-1 flex-shrink-0 h-full bg-gray-200 hover:bg-blue-400
+                   cursor-col-resize transition-colors duration-150 group"
+        title="Drag to resize sidebar"
       />
 
       {/* ── Right side ───────────────────────────────── */}
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 flex flex-col overflow-hidden min-w-0">
 
         {/* Task list panel */}
-        <div className="flex flex-col border-b border-gray-200 overflow-hidden" style={{ flex: '0 0 40%' }}>
+        <div
+          className="flex flex-col overflow-hidden flex-shrink-0"
+          style={{ height: listHeight }}
+        >
 
           {/* Header */}
           <div className="px-4 py-3 border-b border-gray-200 flex items-center gap-2 flex-shrink-0">
@@ -412,8 +430,16 @@ export function Layout() {
           </div>
         </div>
 
+        {/* Vertical drag handle */}
+        <div
+          onMouseDown={e => onListMouseDown(e, 'y')}
+          className="h-1 flex-shrink-0 w-full bg-gray-200 hover:bg-blue-400
+                     cursor-row-resize transition-colors duration-150"
+          title="Drag to resize panels"
+        />
+
         {/* ── Detail panel ─────────────────────────────── */}
-        <div className="flex-1 overflow-hidden bg-white">
+        <div className="flex-1 overflow-hidden bg-white min-h-0">
           {selectedTask ? (
             <TaskDetail
               task={selectedTask}

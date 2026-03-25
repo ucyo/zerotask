@@ -43,7 +43,7 @@ export function Sidebar({
   onCompose,
 }: Props) {
   return (
-    <aside className="flex flex-col w-52 h-full bg-gray-900 text-gray-300 flex-shrink-0 select-none">
+    <aside className="flex flex-col w-full h-full bg-gray-900 text-gray-300 flex-shrink-0 select-none">
 
       {/* App name */}
       <div className="px-4 py-4 border-b border-gray-700">
