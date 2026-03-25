@@ -286,8 +286,8 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M9.3 - Tag input in task detail pane
-- [ ] Create `src/hooks/useTags.ts` — fetches `GET /api/tags`, exposes `tags: { name: string; count: number }[]` and `refresh()`
-- [ ] Update `src/components/TaskDetail.tsx` — replace tag badge with inline tag editor: existing tags shown as chips with × remove button; text input below chips; typing filters autocomplete dropdown from `useTags`; pressing Enter or clicking a suggestion adds the tag via `POST /api/tasks/:id/tags`; clicking × removes via `DELETE /api/tasks/:id/tags`
+- [x] Create `src/hooks/useTags.ts` — fetches `GET /api/tags`, exposes `tags: { name: string; count: number }[]` and `refresh()`
+- [x] Update `src/components/TaskDetail.tsx` — replace tag badge with inline tag editor: existing tags shown as chips with × remove button; text input below chips; typing filters autocomplete dropdown from `useTags`; pressing Enter or clicking a suggestion adds the tag via `POST /api/tasks/:id/tags`; clicking × removes via `DELETE /api/tasks/:id/tags`
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M9.4 - Sidebar tag navigation

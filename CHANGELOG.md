@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added (M9.3)
+- `src/hooks/useTags.ts` — fetches `GET /api/tags`, exposes `tags`, `loading`, and `refresh()`
+- `TaskDetail.tsx` — inline tag editor: existing tags as violet chips with × remove button; text input with autocomplete dropdown filtered from `useTags`; Enter or clicking a suggestion adds tag via `POST /api/tasks/:id/tags`; Backspace on empty input removes last tag; tag list and counts refresh after every add/remove
+
 ### Changed (M9.1 + M9.2)
 - Replaced hardcoded `waiting`/`reference` tag enum with classical multi-tag system
 - `contracts/task.ts` — removed `TaskTagSchema`/`TaskTag`; `Task.tag` → `Task.tags: string[]`; added `TagSchema`

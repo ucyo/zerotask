@@ -1,8 +1,9 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import type { ClientTask } from '@/types/client'
 import { TaskActions } from './TaskActions'
+import { useTags } from '@/hooks/useTags'
 
 type Props = {
   task:     ClientTask
@@ -18,6 +19,11 @@ export function TaskDetail({ task, onUpdate, onDone }: Props) {
   const [dueDate,     setDueDate]     = useState(toDateInput(task.dueDate))
   const [saveState,   setSaveState]   = useState<SaveState>('idle')
 
+  // Tag editor state
+  const [tagInput,   setTagInput]   = useState('')
+  const [showSuggest, setShowSuggest] = useState(false)
+  const tagInputRef = useRef<HTMLInputElement>(null)
+  const { tags: allTags, refresh: refreshTags } = useTags()
 
   // Reset fields when selected task changes
   useEffect(() => {
@@ -25,6 +31,8 @@ export function TaskDetail({ task, onUpdate, onDone }: Props) {
     setDescription(task.description ?? '')
     setDueDate(toDateInput(task.dueDate))
     setSaveState('idle')
+    setTagInput('')
+    setShowSuggest(false)
   }, [task.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
 
@@ -60,6 +68,60 @@ export function TaskDetail({ task, onUpdate, onDone }: Props) {
     void patch({ dueDate: val ? new Date(val).toISOString() : null })
   }
 
+  // ── Tag helpers ─────────────────────────────────────────────────────────────
+
+  const addTag = useCallback(async (name: string) => {
+    const trimmed = name.trim().toLowerCase()
+    if (!trimmed) return
+    if (task.tags.includes(trimmed)) {
+      setTagInput('')
+      setShowSuggest(false)
+      return
+    }
+    try {
+      await fetch(`/api/tasks/${task.id}/tags`, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ name: trimmed }),
+      })
+      setTagInput('')
+      setShowSuggest(false)
+      onUpdate()
+      void refreshTags()
+    } catch { /* swallow */ }
+  }, [task.id, task.tags, onUpdate, refreshTags])
+
+  const removeTag = useCallback(async (name: string) => {
+    try {
+      await fetch(`/api/tasks/${task.id}/tags`, {
+        method:  'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ name }),
+      })
+      onUpdate()
+      void refreshTags()
+    } catch { /* swallow */ }
+  }, [task.id, onUpdate, refreshTags])
+
+  function handleTagKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      const val = tagInput.trim()
+      if (val) void addTag(val)
+    } else if (e.key === 'Escape') {
+      setTagInput('')
+      setShowSuggest(false)
+    } else if (e.key === 'Backspace' && tagInput === '' && task.tags.length > 0) {
+      void removeTag(task.tags[task.tags.length - 1]!)
+    }
+  }
+
+  // Filtered suggestions — exclude already-applied tags
+  const suggestions = allTags
+    .map(t => t.name)
+    .filter(n => !task.tags.includes(n) && n.includes(tagInput.trim().toLowerCase()))
+    .slice(0, 6)
+
   return (
     <div className="h-full flex flex-col overflow-hidden">
 
@@ -68,21 +130,13 @@ export function TaskDetail({ task, onUpdate, onDone }: Props) {
 
       <div className="flex-1 overflow-y-auto p-6">
 
-      {/* ── Top bar: status + tags + save indicator ───── */}
-      <div className="flex items-center gap-2 mb-5 min-h-[20px] flex-wrap">
+      {/* ── Top bar: status + save indicator ─────────── */}
+      <div className="flex items-center gap-2 mb-4 min-h-[20px]">
         {task.status === 'done' && (
           <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-green-100 text-green-700">
             done
           </span>
         )}
-        {task.tags.map(tag => (
-          <span
-            key={tag}
-            className="text-xs font-medium px-2 py-0.5 rounded-full bg-violet-100 text-violet-700"
-          >
-            {tag}
-          </span>
-        ))}
         <span className="ml-auto text-xs font-mono text-gray-300">
           {saveState === 'saving' && 'Saving…'}
           {saveState === 'saved'  && '✓ Saved'}
@@ -114,6 +168,72 @@ export function TaskDetail({ task, onUpdate, onDone }: Props) {
 
       {/* ── Metadata ──────────────────────────────────── */}
       <div className="space-y-3 border-t border-gray-100 pt-4">
+
+        {/* Tags */}
+        <div className="flex items-start gap-3">
+          <span className="text-xs text-gray-400 font-mono uppercase tracking-wide w-20 pt-1">
+            Tags
+          </span>
+
+          <div className="flex-1 relative">
+            {/* Chip row + input */}
+            <div
+              className="flex flex-wrap gap-1.5 items-center min-h-[28px] cursor-text"
+              onClick={() => tagInputRef.current?.focus()}
+            >
+              {task.tags.map(tag => (
+                <span
+                  key={tag}
+                  className="inline-flex items-center gap-1 text-xs font-medium
+                             px-2 py-0.5 rounded-full bg-violet-100 text-violet-700"
+                >
+                  {tag}
+                  <button
+                    onClick={e => { e.stopPropagation(); void removeTag(tag) }}
+                    className="text-violet-400 hover:text-violet-700 leading-none"
+                    title={`Remove ${tag}`}
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+
+              <input
+                ref={tagInputRef}
+                type="text"
+                value={tagInput}
+                onChange={e => {
+                  setTagInput(e.target.value)
+                  setShowSuggest(e.target.value.trim().length > 0)
+                }}
+                onFocus={() => setShowSuggest(tagInput.trim().length > 0)}
+                onBlur={() => setTimeout(() => setShowSuggest(false), 150)}
+                onKeyDown={handleTagKeyDown}
+                placeholder={task.tags.length === 0 ? 'Add tag…' : ''}
+                className="flex-1 min-w-[80px] text-xs text-gray-600 bg-transparent
+                           border-0 outline-none focus:ring-0 placeholder-gray-300"
+              />
+            </div>
+
+            {/* Autocomplete dropdown */}
+            {showSuggest && suggestions.length > 0 && (
+              <ul className="absolute z-10 left-0 mt-1 w-48 bg-white border border-gray-200
+                             rounded-lg shadow-lg overflow-hidden text-xs">
+                {suggestions.map(s => (
+                  <li key={s}>
+                    <button
+                      onMouseDown={e => { e.preventDefault(); void addTag(s) }}
+                      className="w-full text-left px-3 py-1.5 hover:bg-violet-50
+                                 text-gray-700 hover:text-violet-700 transition-colors"
+                    >
+                      {s}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
 
         {/* Due date */}
         <div className="flex items-center gap-3">
