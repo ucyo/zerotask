@@ -1,7 +1,8 @@
 import type { Task, Tag, TaskTree, CreateTaskInput, UpdateTaskInput } from './task'
 
 export interface TaskService {
-  /** Create a new task in the inbox */
+  /** Create a new task in the inbox (or in a folder if folderId is provided).
+   *  If parentId is set and folderId is not, inherits folderId from parent. */
   create(input: CreateTaskInput): Task
 
   /** Get a single task by ID. Returns null if not found. */
@@ -9,8 +10,9 @@ export interface TaskService {
 
   /**
    * List tasks by view.
-   * - inbox:   status='inbox' AND (snooze_until IS NULL OR snooze_until <= now)
-   *            AND folder_id IS NULL — ordered by updated_at DESC
+   * - inbox:   status='inbox' AND folder_id IS NULL
+   *            AND (snooze_until IS NULL OR snooze_until <= now)
+   *            ordered by updated_at DESC
    * - done:    status='done', ordered by updated_at DESC
    * - snoozed: status='inbox' AND snooze_until > now, ordered by snooze_until ASC
    */
@@ -18,6 +20,12 @@ export interface TaskService {
 
   /** List all tasks (any status) that have the given tag. */
   listByTag(name: string): Task[]
+
+  /** List all tasks in a specific folder, ordered by updated_at DESC. */
+  listByFolder(folderId: string): Task[]
+
+  /** Move a task to a folder (or back to inbox if folderId is null). */
+  move(id: string, folderId: string | null): Task
 
   /** Update title, description, or due date. */
   update(id: string, input: UpdateTaskInput): Task

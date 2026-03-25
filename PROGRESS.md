@@ -69,9 +69,11 @@
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (60/60 pass)
   - Date format: time only for today, "Yesterday HH:MM", "Mar 15" for this year, "15 Mar 25" older
 
-## Current: M9 - Tag System Overhaul
+## Completed: M9 - Tag System Overhaul ✅
 
-Next sub-milestone: **M10.1** — Folder data layer
+## Current: M10 - Folders
+
+Next sub-milestone: **M10.2** — Folder sidebar and navigation
 
 - [x] M9.1: completed — multi-tag DB schema (tags + task_tags tables), service methods (addTag/removeTag/listTags/listByTag), new API routes, 78/78 tests pass
   - Gates: ✅ static | ✅ contract | ✅ integration (78/78 pass)
@@ -81,6 +83,9 @@ Next sub-milestone: **M10.1** — Folder data layer
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (78/78 pass)
 - [x] M9.4: completed — sidebar Tags section with count badges, tag view in Layout, useTasks extended for tag, page title + header updated, refreshTags in refreshAll
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (78/78 pass)
+
+- [x] M10.1: completed — folders table + folder_id on tasks (migration), FolderService, folder CRUD API, move API, listByFolder, inbox excludes folder tasks, follow-up inherits folderId
+  - Gates: ✅ static | ✅ contract | ✅ integration (106/106 pass)
 
 ---
 

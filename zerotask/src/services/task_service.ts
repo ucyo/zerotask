@@ -1,4 +1,4 @@
-import { eq, and, or, isNull, lte, gt, asc, desc, inArray, sql } from 'drizzle-orm'
+import { eq, and, or, isNull, lte, gt, asc, desc, inArray, sql, isNotNull } from 'drizzle-orm'
 import { randomUUID } from 'crypto'
 import { getDb } from '@/db/client'
 import { tasks, tags, taskTags } from '@/db/schema'
@@ -21,6 +21,7 @@ function rowToTask(row: DbRow, tagNames: string[]): Task {
     dueDate:     row.due_date     !== null ? new Date(row.due_date)     : null,
     snoozeUntil: row.snooze_until !== null ? new Date(row.snooze_until) : null,
     parentId:    row.parent_id    ?? null,
+    folderId:    row.folder_id    ?? null,
     createdAt:   new Date(row.created_at),
     updatedAt:   new Date(row.updated_at),
   }
@@ -65,6 +66,14 @@ export class DrizzleTaskService implements TaskService {
     const id  = randomUUID()
     const now = Date.now()
 
+    // Inherit folder_id from parent if not explicitly provided
+    let folderId = input.folderId ?? null
+    if (!folderId && input.parentId) {
+      const parent = this.db.select({ folder_id: tasks.folder_id })
+        .from(tasks).where(eq(tasks.id, input.parentId)).get()
+      folderId = parent?.folder_id ?? null
+    }
+
     this.db.insert(tasks).values({
       id,
       title:        input.title,
@@ -73,6 +82,7 @@ export class DrizzleTaskService implements TaskService {
       due_date:     input.dueDate?.getTime() ?? null,
       snooze_until: null,
       parent_id:    input.parentId ?? null,
+      folder_id:    folderId,
       created_at:   now,
       updated_at:   now,
     }).run()
@@ -96,6 +106,7 @@ export class DrizzleTaskService implements TaskService {
         .from(tasks)
         .where(and(
           eq(tasks.status, 'inbox'),
+          isNull(tasks.folder_id),
           or(isNull(tasks.snooze_until), lte(tasks.snooze_until, now))
         ))
         .orderBy(desc(tasks.updated_at))
@@ -121,6 +132,26 @@ export class DrizzleTaskService implements TaskService {
 
     const tagsMap = this.tagsForMany(rows.map(r => r.id))
     return rows.map(r => rowToTask(r, tagsMap.get(r.id) ?? []))
+  }
+
+  listByFolder(folderId: string): Task[] {
+    const rows = this.db
+      .select()
+      .from(tasks)
+      .where(eq(tasks.folder_id, folderId))
+      .orderBy(desc(tasks.updated_at))
+      .all()
+    const tagsMap = this.tagsForMany(rows.map(r => r.id))
+    return rows.map(r => rowToTask(r, tagsMap.get(r.id) ?? []))
+  }
+
+  move(id: string, folderId: string | null): Task {
+    if (!this.getById(id)) throw new Error(`Task not found: ${id}`)
+    this.db.update(tasks)
+      .set({ folder_id: folderId, updated_at: Date.now() })
+      .where(eq(tasks.id, id))
+      .run()
+    return this.getById(id)!
   }
 
   listByTag(name: string): Task[] {

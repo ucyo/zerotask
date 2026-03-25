@@ -11,8 +11,17 @@ export type ClientTask = {
   dueDate:     string | null   // ISO 8601 or null
   snoozeUntil: string | null   // ISO 8601 or null
   parentId:    string | null
+  folderId:    string | null
   createdAt:   string          // ISO 8601
   updatedAt:   string          // ISO 8601
+}
+
+export type ClientFolder = {
+  id:        string
+  name:      string
+  goal:      string
+  createdAt: string  // ISO 8601
+  updatedAt: string  // ISO 8601
 }
 
 /**

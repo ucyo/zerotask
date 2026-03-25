@@ -41,3 +41,20 @@ export const SnoozeTaskBodySchema = z.object({
   until: z.string().datetime(), // ISO 8601
 })
 export type SnoozeTaskBody = z.infer<typeof SnoozeTaskBodySchema>
+
+export const CreateFolderBodySchema = z.object({
+  name: z.string().min(1).max(200),
+  goal: z.string().min(1).max(1000),
+})
+export type CreateFolderBody = z.infer<typeof CreateFolderBodySchema>
+
+export const UpdateFolderBodySchema = z.object({
+  name: z.string().min(1).max(200).optional(),
+  goal: z.string().min(1).max(1000).optional(),
+})
+export type UpdateFolderBody = z.infer<typeof UpdateFolderBodySchema>
+
+export const MoveTaskBodySchema = z.object({
+  folderId: z.string().uuid().nullable(),
+})
+export type MoveTaskBody = z.infer<typeof MoveTaskBodySchema>

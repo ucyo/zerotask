@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+### Added (M10.1)
+- `contracts/folder.ts` — `FolderRowSchema`, `FolderSchema`, `CreateFolderInputSchema`, `UpdateFolderInputSchema`
+- `contracts/folder_service.ts` — `FolderService` interface: `create`, `getById`, `list`, `update`, `delete`
+- `src/services/folder_service.ts` — `DrizzleFolderService`; `delete()` moves tasks back to inbox first
+- `src/app/api/folders/route.ts` — `GET /api/folders`, `POST /api/folders`
+- `src/app/api/folders/[id]/route.ts` — `GET`, `PATCH`, `DELETE /api/folders/:id`
+- `src/app/api/tasks/[id]/move/route.ts` — `POST /api/tasks/:id/move`
+- `src/db/migrations/0002_slimy_marauders.sql` — adds `folders` table and `folder_id` column to `tasks`
+- `tests/integration/folder_service.test.ts` — 14 tests: create, list, update, delete, move, listByFolder, inbox exclusion, follow-up inherits folder
+- `tests/integration/api.test.ts` — 12 new tests for folder CRUD and move endpoints
+
+### Changed (M10.1)
+- `contracts/task.ts` — added `folder_id`/`folderId` to `TaskRow`/`Task`; added `folderId` to `CreateTaskInput`
+- `contracts/task_service.ts` — added `move()`, `listByFolder()`; updated `list('inbox')` doc to note folder exclusion
+- `contracts/api.ts` — added `CreateFolderBodySchema`, `UpdateFolderBodySchema`, `MoveTaskBodySchema`
+- `src/db/schema.ts` — added `folders` table; added `folder_id` FK column to `tasks`
+- `src/types/client.ts` — added `folderId` to `ClientTask`; added `ClientFolder` type
+- `src/services/task_service.ts` — `list('inbox')` excludes tasks with `folder_id IS NOT NULL`; `create()` auto-inherits `folder_id` from parent; added `move()`, `listByFolder()`
+- `src/app/api/tasks/route.ts` — added `?folderId=<id>` query param calling `listByFolder`
+
 ### Added (M9.4)
 - `Sidebar.tsx` — "Tags" section lists each tag as `#name` with count badge; clicking navigates to tag view; nav area scrollable
 - `Layout.tsx` — `selectedTag` state + `handleTagSelect()`; `tagTasks = useTasks('tag', selectedTag)` hook; `useTags()` hoisted to Layout so sidebar counts refresh after every tag edit; page title `ZeroTask — #tagname (N)` in tag view; list header shows `#tagname`

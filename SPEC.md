@@ -306,20 +306,20 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 > **Architecture Note:** Folders are flat (no nesting). A task belongs to exactly one folder, or to no folder (inbox). Moving a task to a folder removes it from the inbox — `list('inbox')` must exclude tasks with a `folder_id`. Each folder has a required `goal` string (a plain-text description of the project/purpose) displayed above the task table when the folder is active. Follow-up tasks inherit the `folder_id` of their parent automatically. Folders are managed (create, rename, delete) directly from the sidebar.
 
 #### M10.1 - Folder data layer (DB, service, API)
-- [ ] 🔒 Define `FolderSchema`, `FolderRowSchema`, `CreateFolderInputSchema`, `UpdateFolderInputSchema` in `contracts/folder.ts`
-- [ ] 🔒 Define `FolderService` interface in `contracts/folder_service.ts` — methods: `create`, `getById`, `list`, `update`, `delete`
-- [ ] 🔒 Update `contracts/task.ts` — add `folderId: string | null` to `Task` and `folder_id` to `TaskRow`
-- [ ] 🔒 Update `contracts/task_service.ts` — add `move(id: string, folderId: string | null): Task`; update `list('inbox')` doc to note it excludes tasks with a `folder_id`; add `listByFolder(folderId: string): Task[]`
-- [ ] Update `src/db/schema.ts` — add `folders` table (`id` uuid PK, `name` text, `goal` text, `created_at`, `updated_at`); add `folder_id` nullable uuid FK column to `tasks` table
-- [ ] Run `drizzle-kit generate` to produce new migration
-- [ ] Create `src/services/folder_service.ts` implementing `FolderService`
-- [ ] Update `src/services/task_service.ts` — implement `move` and `listByFolder`; update `list('inbox')` to exclude tasks where `folder_id IS NOT NULL`; inherit `folder_id` from parent in follow-up creation (`POST /api/tasks/:id/followup`)
-- [ ] Create `app/api/folders/route.ts` — `GET /api/folders` returns all folders; `POST /api/folders` creates a folder
-- [ ] Create `app/api/folders/[id]/route.ts` — `GET`, `PATCH`, `DELETE` by folder ID
-- [ ] Create `app/api/tasks/[id]/move/route.ts` — `POST` with `{ folderId: string | null }` moves task to folder or back to inbox
-- [ ] 🔒 Update `contracts/api.ts` — add `CreateFolderBodySchema`, `UpdateFolderBodySchema`, `MoveTaskBodySchema`
-- [ ] 🧪 Add integration tests in `tests/integration/folder_service.test.ts` — test `create`, `list`, `update`, `delete`, `move`, `listByFolder`, inbox exclusion, follow-up inherits folder
-- [ ] 🧪 Add integration tests in `tests/integration/api.test.ts` — test folder CRUD endpoints and `POST /api/tasks/:id/move`
+- [x] 🔒 Define `FolderSchema`, `FolderRowSchema`, `CreateFolderInputSchema`, `UpdateFolderInputSchema` in `contracts/folder.ts`
+- [x] 🔒 Define `FolderService` interface in `contracts/folder_service.ts` — methods: `create`, `getById`, `list`, `update`, `delete`
+- [x] 🔒 Update `contracts/task.ts` — add `folderId: string | null` to `Task` and `folder_id` to `TaskRow`
+- [x] 🔒 Update `contracts/task_service.ts` — add `move(id: string, folderId: string | null): Task`; update `list('inbox')` doc to note it excludes tasks with a `folder_id`; add `listByFolder(folderId: string): Task[]`
+- [x] Update `src/db/schema.ts` — add `folders` table (`id` uuid PK, `name` text, `goal` text, `created_at`, `updated_at`); add `folder_id` nullable uuid FK column to `tasks` table
+- [x] Run `drizzle-kit generate` to produce new migration
+- [x] Create `src/services/folder_service.ts` implementing `FolderService`
+- [x] Update `src/services/task_service.ts` — implement `move` and `listByFolder`; update `list('inbox')` to exclude tasks where `folder_id IS NOT NULL`; inherit `folder_id` from parent in follow-up creation (`POST /api/tasks/:id/followup`)
+- [x] Create `app/api/folders/route.ts` — `GET /api/folders` returns all folders; `POST /api/folders` creates a folder
+- [x] Create `app/api/folders/[id]/route.ts` — `GET`, `PATCH`, `DELETE` by folder ID
+- [x] Create `app/api/tasks/[id]/move/route.ts` — `POST` with `{ folderId: string | null }` moves task to folder or back to inbox
+- [x] 🔒 Update `contracts/api.ts` — add `CreateFolderBodySchema`, `UpdateFolderBodySchema`, `MoveTaskBodySchema`
+- [x] 🧪 Add integration tests in `tests/integration/folder_service.test.ts` — test `create`, `list`, `update`, `delete`, `move`, `listByFolder`, inbox exclusion, follow-up inherits folder
+- [x] 🧪 Add integration tests in `tests/integration/api.test.ts` — test folder CRUD endpoints and `POST /api/tasks/:id/move`
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M10.2 - Folder sidebar and navigation

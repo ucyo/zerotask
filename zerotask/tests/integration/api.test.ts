@@ -5,7 +5,7 @@
  */
 import { describe, it, expect, beforeEach } from 'vitest'
 import { getDb } from '@/db/client'
-import { tasks, tags, taskTags } from '@/db/schema'
+import { tasks, tags, taskTags, folders } from '@/db/schema'
 
 // Route handlers
 import { GET as listTasks, POST as createTask }   from '@/app/api/tasks/route'
@@ -14,7 +14,10 @@ import { POST as markDone }    from '@/app/api/tasks/[id]/done/route'
 import { POST as addTag, DELETE as removeTag } from '@/app/api/tasks/[id]/tags/route'
 import { POST as snoozeTask }  from '@/app/api/tasks/[id]/snooze/route'
 import { POST as createFollowup } from '@/app/api/tasks/[id]/followup/route'
+import { POST as moveTask } from '@/app/api/tasks/[id]/move/route'
 import { GET as listTagsRoute } from '@/app/api/tags/route'
+import { GET as listFolders, POST as createFolder } from '@/app/api/folders/route'
+import { GET as getFolder, PATCH as updateFolder, DELETE as deleteFolder } from '@/app/api/folders/[id]/route'
 
 const db = getDb()
 const BASE = 'http://localhost:8000'
@@ -23,6 +26,7 @@ beforeEach(() => {
   db.delete(taskTags).run()
   db.delete(tags).run()
   db.delete(tasks).run()
+  db.delete(folders).run()
 })
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -369,5 +373,173 @@ describe('POST /api/tasks/:id/followup', () => {
       { params: { id } }
     )
     expect(res.status).toBe(404)
+  })
+})
+
+// ─── GET /api/folders ────────────────────────────────────────────────────────
+
+describe('GET /api/folders', () => {
+  it('returns empty array when no folders', async () => {
+    const res  = await listFolders(req('/api/folders'))
+    const body = await json(res)
+    expect(res.status).toBe(200)
+    expect(body['data']).toEqual([])
+  })
+
+  it('returns all folders ordered by name', async () => {
+    await createFolder(jsonReq('/api/folders', 'POST', { name: 'Zeta', goal: 'Z' }))
+    await createFolder(jsonReq('/api/folders', 'POST', { name: 'Alpha', goal: 'A' }))
+    const res  = await listFolders(req('/api/folders'))
+    const body = await json(res)
+    const data = body['data'] as Array<{ name: string }>
+    expect(data.map(f => f.name)).toEqual(['Alpha', 'Zeta'])
+  })
+})
+
+// ─── POST /api/folders ───────────────────────────────────────────────────────
+
+describe('POST /api/folders', () => {
+  it('creates a folder and returns 201', async () => {
+    const res  = await createFolder(jsonReq('/api/folders', 'POST', { name: 'Work', goal: 'Ship it' }))
+    const body = await json(res)
+    expect(res.status).toBe(201)
+    const data = body['data'] as Record<string, unknown>
+    expect(data['name']).toBe('Work')
+    expect(data['goal']).toBe('Ship it')
+    expect(data['id']).toBeTruthy()
+  })
+
+  it('returns 400 for missing goal', async () => {
+    const res = await createFolder(jsonReq('/api/folders', 'POST', { name: 'Work' }))
+    expect(res.status).toBe(400)
+  })
+})
+
+// ─── PATCH /api/folders/:id ──────────────────────────────────────────────────
+
+describe('PATCH /api/folders/:id', () => {
+  it('updates folder name', async () => {
+    const createRes = await createFolder(jsonReq('/api/folders', 'POST', { name: 'Old', goal: 'G' }))
+    const { data: folder } = (await createRes.json()) as { data: { id: string } }
+
+    const res  = await updateFolder(
+      jsonReq(`/api/folders/${folder.id}`, 'PATCH', { name: 'New' }),
+      { params: { id: folder.id } }
+    )
+    const body = await json(res)
+    expect(res.status).toBe(200)
+    expect((body['data'] as Record<string, unknown>)['name']).toBe('New')
+  })
+
+  it('returns 404 for unknown folder', async () => {
+    const id  = '00000000-0000-0000-0000-000000000000'
+    const res = await updateFolder(
+      jsonReq(`/api/folders/${id}`, 'PATCH', { name: 'X' }),
+      { params: { id } }
+    )
+    expect(res.status).toBe(404)
+  })
+})
+
+// ─── DELETE /api/folders/:id ─────────────────────────────────────────────────
+
+describe('DELETE /api/folders/:id', () => {
+  it('deletes folder and returns 200', async () => {
+    const createRes = await createFolder(jsonReq('/api/folders', 'POST', { name: 'Temp', goal: 'G' }))
+    const { data: folder } = (await createRes.json()) as { data: { id: string } }
+
+    const res = await deleteFolder(req(`/api/folders/${folder.id}`), { params: { id: folder.id } })
+    expect(res.status).toBe(200)
+
+    const getRes = await getFolder(req(`/api/folders/${folder.id}`), { params: { id: folder.id } })
+    expect(getRes.status).toBe(404)
+  })
+})
+
+// ─── GET /api/tasks?folderId=<id> ────────────────────────────────────────────
+
+describe('GET /api/tasks?folderId=<id>', () => {
+  it('returns tasks in folder', async () => {
+    const folderRes  = await createFolder(jsonReq('/api/folders', 'POST', { name: 'Work', goal: 'G' }))
+    const { data: folder } = (await folderRes.json()) as { data: { id: string } }
+
+    const taskRes = await createTask(jsonReq('/api/tasks', 'POST', { title: 'Folder task' }))
+    const { data: task } = (await taskRes.json()) as { data: { id: string } }
+    await moveTask(
+      jsonReq(`/api/tasks/${task.id}/move`, 'POST', { folderId: folder.id }),
+      { params: { id: task.id } }
+    )
+
+    const listRes  = await listTasks(req(`/api/tasks?folderId=${folder.id}`))
+    const listBody = await json(listRes)
+    expect(listRes.status).toBe(200)
+    expect((listBody['data'] as unknown[]).length).toBe(1)
+  })
+})
+
+// ─── POST /api/tasks/:id/move ────────────────────────────────────────────────
+
+describe('POST /api/tasks/:id/move', () => {
+  it('moves task to a folder', async () => {
+    const folderRes = await createFolder(jsonReq('/api/folders', 'POST', { name: 'Work', goal: 'G' }))
+    const { data: folder } = (await folderRes.json()) as { data: { id: string } }
+
+    const taskRes = await createTask(jsonReq('/api/tasks', 'POST', { title: 'Move me' }))
+    const { data: task } = (await taskRes.json()) as { data: { id: string } }
+
+    const res  = await moveTask(
+      jsonReq(`/api/tasks/${task.id}/move`, 'POST', { folderId: folder.id }),
+      { params: { id: task.id } }
+    )
+    const body = await json(res)
+    expect(res.status).toBe(200)
+    expect((body['data'] as Record<string, unknown>)['folderId']).toBe(folder.id)
+
+    // Task should no longer appear in inbox
+    const inboxRes  = await listTasks(req('/api/tasks?view=inbox'))
+    const inboxBody = await json(inboxRes)
+    expect((inboxBody['data'] as unknown[]).length).toBe(0)
+  })
+
+  it('moves task back to inbox with folderId null', async () => {
+    const folderRes = await createFolder(jsonReq('/api/folders', 'POST', { name: 'Work', goal: 'G' }))
+    const { data: folder } = (await folderRes.json()) as { data: { id: string } }
+
+    const taskRes = await createTask(jsonReq('/api/tasks', 'POST', { title: 'In folder' }))
+    const { data: task } = (await taskRes.json()) as { data: { id: string } }
+    await moveTask(
+      jsonReq(`/api/tasks/${task.id}/move`, 'POST', { folderId: folder.id }),
+      { params: { id: task.id } }
+    )
+
+    const res  = await moveTask(
+      jsonReq(`/api/tasks/${task.id}/move`, 'POST', { folderId: null }),
+      { params: { id: task.id } }
+    )
+    const body = await json(res)
+    expect((body['data'] as Record<string, unknown>)['folderId']).toBeNull()
+
+    const inboxRes  = await listTasks(req('/api/tasks?view=inbox'))
+    const inboxBody = await json(inboxRes)
+    expect((inboxBody['data'] as unknown[]).length).toBe(1)
+  })
+
+  it('returns 404 for unknown task', async () => {
+    const id  = '00000000-0000-0000-0000-000000000000'
+    const res = await moveTask(
+      jsonReq(`/api/tasks/${id}/move`, 'POST', { folderId: null }),
+      { params: { id } }
+    )
+    expect(res.status).toBe(404)
+  })
+
+  it('returns 400 for invalid body', async () => {
+    const taskRes = await createTask(jsonReq('/api/tasks', 'POST', { title: 'X' }))
+    const { data: task } = (await taskRes.json()) as { data: { id: string } }
+    const res = await moveTask(
+      jsonReq(`/api/tasks/${task.id}/move`, 'POST', { folderId: 'not-a-uuid' }),
+      { params: { id: task.id } }
+    )
+    expect(res.status).toBe(400)
   })
 })

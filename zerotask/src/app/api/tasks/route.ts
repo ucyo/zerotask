@@ -3,14 +3,20 @@ import { getTaskService } from '@/services/task_service'
 import { CreateTaskBodySchema } from '../../../../contracts/api'
 import { ok, badRequest, serverError } from '@/lib/api-helpers'
 
-// GET /api/tasks?view=inbox|done|snoozed  or  ?tag=<name>
+// GET /api/tasks?view=inbox|done|snoozed  or  ?tag=<name>  or  ?folderId=<id>
 export async function GET(request: Request): Promise<NextResponse> {
   try {
-    const url      = new URL(request.url)
-    const tagParam = url.searchParams.get('tag')
+    const url         = new URL(request.url)
+    const tagParam    = url.searchParams.get('tag')
+    const folderParam = url.searchParams.get('folderId')
 
     if (tagParam) {
       const tasks = getTaskService().listByTag(tagParam)
+      return ok(tasks)
+    }
+
+    if (folderParam) {
+      const tasks = getTaskService().listByFolder(folderParam)
       return ok(tasks)
     }
 
