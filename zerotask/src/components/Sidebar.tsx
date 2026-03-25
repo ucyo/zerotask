@@ -4,8 +4,8 @@ import type { TagInfo } from '@/hooks/useTags'
 import type { ClientFolder } from '@/types/client'
 
 type Props = {
-  view:             'inbox' | 'done' | 'snoozed' | 'tag' | 'folder'
-  onViewChange:     (view: 'inbox' | 'done' | 'snoozed') => void
+  view:             'inbox' | 'done' | 'snoozed' | 'tag' | 'folder' | 'next'
+  onViewChange:     (view: 'inbox' | 'done' | 'snoozed' | 'next') => void
   selectedTag:      string | null
   onTagSelect:      (name: string) => void
   tags:             TagInfo[]
@@ -94,6 +94,13 @@ export function Sidebar({
           count={doneCount}
           active={view === 'done'}
           onClick={() => onViewChange('done')}
+        />
+        <NavItem
+          label="Next"
+          count={0}
+          active={view === 'next'}
+          onClick={() => onViewChange('next')}
+          icon="⚡"
         />
 
         {/* Folders section */}

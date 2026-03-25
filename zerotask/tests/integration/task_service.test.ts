@@ -1,15 +1,18 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { getDb } from '@/db/client'
-import { tasks, tags, taskTags } from '@/db/schema'
+import { tasks, tags, taskTags, folders } from '@/db/schema'
 import { createTaskService } from '@/services/task_service'
+import { createFolderService } from '@/services/folder_service'
 
-const db      = getDb()
-const service = createTaskService(db)
+const db            = getDb()
+const service       = createTaskService(db)
+const folderService = createFolderService(db)
 
 beforeEach(() => {
   db.delete(taskTags).run()
   db.delete(tags).run()
   db.delete(tasks).run()
+  db.delete(folders).run()
 })
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -387,4 +390,93 @@ describe('TaskService', () => {
     })
   })
 
+})
+
+// ─── TaskService.listNext ─────────────────────────────────────────────────────
+
+describe('TaskService.listNext', () => {
+  it('returns empty array when no folder tasks exist', () => {
+    makeTask({ title: 'Inbox task' })
+    expect(service.listNext()).toEqual([])
+  })
+
+  it('ignores inbox tasks (no folder_id)', () => {
+    const folder = folderService.create({ name: 'Work', goal: 'G' })
+    makeTask({ title: 'Inbox only' })
+    const t = makeTask({ title: 'Folder task', folderId: folder.id })
+    const next = service.listNext()
+    expect(next).toHaveLength(1)
+    expect(next[0]!.task.id).toBe(t.id)
+  })
+
+  it('returns standalone undone task at depth 0', () => {
+    const folder = folderService.create({ name: 'Work', goal: 'G' })
+    const t = makeTask({ title: 'Standalone', folderId: folder.id })
+    const next = service.listNext()
+    expect(next).toHaveLength(1)
+    expect(next[0]!.task.id).toBe(t.id)
+    expect(next[0]!.depth).toBe(0)
+    expect(next[0]!.folder.id).toBe(folder.id)
+  })
+
+  it('stops at first undone task in a branch (does not go deeper)', () => {
+    const folder = folderService.create({ name: 'Work', goal: 'G' })
+    const parent = makeTask({ title: 'Parent', folderId: folder.id })
+    makeTask({ title: 'Child', folderId: folder.id, parentId: parent.id })
+    const next = service.listNext()
+    expect(next).toHaveLength(1)
+    expect(next[0]!.task.id).toBe(parent.id)
+    expect(next[0]!.depth).toBe(0)
+  })
+
+  it('recurses into children when parent is done', () => {
+    const folder = folderService.create({ name: 'Work', goal: 'G' })
+    const parent = makeTask({ title: 'Parent', folderId: folder.id })
+    service.markDone(parent.id)
+    const child = makeTask({ title: 'Child', folderId: folder.id, parentId: parent.id })
+    const next = service.listNext()
+    expect(next).toHaveLength(1)
+    expect(next[0]!.task.id).toBe(child.id)
+    expect(next[0]!.depth).toBe(1)
+  })
+
+  it('returns one result per branch in a multi-branch tree', () => {
+    const folder = folderService.create({ name: 'Work', goal: 'G' })
+    const root = makeTask({ title: 'Root', folderId: folder.id })
+    service.markDone(root.id)
+    const b1 = makeTask({ title: 'Branch 1', folderId: folder.id, parentId: root.id })
+    const b2 = makeTask({ title: 'Branch 2', folderId: folder.id, parentId: root.id })
+    const next = service.listNext()
+    expect(next).toHaveLength(2)
+    const ids = next.map(n => n.task.id)
+    expect(ids).toContain(b1.id)
+    expect(ids).toContain(b2.id)
+    expect(next.every(n => n.depth === 1)).toBe(true)
+  })
+
+  it('ignores fully-done branches', () => {
+    const folder = folderService.create({ name: 'Work', goal: 'G' })
+    const root = makeTask({ title: 'Root', folderId: folder.id })
+    service.markDone(root.id)
+    const child = makeTask({ title: 'Child', folderId: folder.id, parentId: root.id })
+    service.markDone(child.id)
+    expect(service.listNext()).toEqual([])
+  })
+
+  it('orders by folder name then depth', () => {
+    const f1 = folderService.create({ name: 'Alpha', goal: 'G' })
+    const f2 = folderService.create({ name: 'Zeta', goal: 'G' })
+    makeTask({ title: 'Z task', folderId: f2.id })
+    makeTask({ title: 'A task', folderId: f1.id })
+    const next = service.listNext()
+    expect(next[0]!.folder.name).toBe('Alpha')
+    expect(next[1]!.folder.name).toBe('Zeta')
+  })
+
+  it('ignores snoozed tasks', () => {
+    const folder = folderService.create({ name: 'Work', goal: 'G' })
+    const t = makeTask({ title: 'Snoozed', folderId: folder.id })
+    service.snooze(t.id, new Date(Date.now() + 60_000))
+    expect(service.listNext()).toEqual([])
+  })
 })

@@ -24,6 +24,12 @@ export type ClientFolder = {
   updatedAt: string  // ISO 8601
 }
 
+export type ClientNextTask = {
+  task:   ClientTask
+  folder: ClientFolder
+  depth:  number
+}
+
 /**
  * Recursive lineage tree — mirrors TaskTree from contracts/task.ts
  * but using ClientTask (dates as strings).

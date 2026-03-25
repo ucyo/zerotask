@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Added (M12.1 + M12.2)
+- `contracts/task.ts` — `NextTask = { task: Task; folder: Folder; depth: number }`
+- `contracts/task_service.ts` — `listNext(): NextTask[]`
+- `src/services/task_service.ts` — `listNext()`: fetches non-snoozed folder tasks, builds per-folder forests, DFS per branch (stop at first undone, recurse past done), sorted by folder name then depth
+- `src/app/api/tasks/next/route.ts` — `GET /api/tasks/next`
+- `src/types/client.ts` — `ClientNextTask` type
+- `src/components/NextTable.tsx` — table: Title + depth indent (↳) + ↕ thread button, 📁 Folder badge, Tags, Modified; loading skeleton; "✨ All clear" empty state
+- `src/components/Sidebar.tsx` — ⚡ Next nav item above Folders
+- `src/components/Layout.tsx` — `'next'` view, `nextItems`/`nextLoading` state, `refreshNext()` fetches on view entry and in `refreshAll`, page title `ZeroTask — Next`
+- 9 new integration tests for `listNext` in `task_service.test.ts`
+
 ### Added (M11.1 + M11.2)
 - `@xyflow/react` v12 dependency installed
 - `src/hooks/useFolderGraph.ts` — `useMemo`-based hook; builds child map, identifies root tasks, computes Reingold-Tilford subtree widths, assigns top-down positions; returns typed `nodes` + `edges` for React Flow

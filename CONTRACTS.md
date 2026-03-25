@@ -94,6 +94,14 @@ export type TaskTree = {
   parent:   TaskTree | null
   children: TaskTree[]
 }
+
+// Next view
+import type { Folder } from './folder'
+export type NextTask = {
+  task:   Task
+  folder: Folder
+  depth:  number    // distance from branch root (0 = root-level task)
+}
 ```
 
 ---
@@ -244,6 +252,16 @@ export interface TaskService {
    * Capped at 5 levels deep in each direction.
    */
   getTree(id: string): TaskTree
+
+  /**
+   * Return the "next" undone task per branch across all folders.
+   * Algorithm per folder: build task forest from parent_id relationships;
+   * walk each branch depth-first — if the current task is undone, it is the
+   * next task for that branch (stop); if done, recurse into children.
+   * Snoozed and inbox tasks are excluded. Fully-done branches produce no result.
+   * Ordered by folder name ASC, then depth ASC.
+   */
+  listNext(): NextTask[]
 }
 ```
 
@@ -355,6 +373,7 @@ serverError(message?)  // 500 { error: message }
 | `GET` | `/api/folders/:id` | — | 200 `Folder` | 404, 500 |
 | `PATCH` | `/api/folders/:id` | `UpdateFolderBodySchema` | 200 `Folder` | 400, 404, 500 |
 | `DELETE` | `/api/folders/:id` | — | 200 `null` | 500 |
+| `GET` | `/api/tasks/next` | — | 200 `NextTask[]` | 500 |
 
 ---
 

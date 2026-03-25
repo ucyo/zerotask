@@ -3,8 +3,10 @@ import { randomUUID } from 'crypto'
 import { getDb } from '@/db/client'
 import { tasks, tags, taskTags } from '@/db/schema'
 import type { TaskService } from '../../contracts/task_service'
-import type { Task, Tag, TaskTree, CreateTaskInput, UpdateTaskInput } from '../../contracts/task'
+import type { Task, Tag, TaskTree, NextTask, CreateTaskInput, UpdateTaskInput } from '../../contracts/task'
 import { CreateTaskInputSchema } from '../../contracts/task'
+import type { Folder } from '../../contracts/folder'
+import { folders as foldersTable } from '@/db/schema'
 
 type DbInstance  = ReturnType<typeof getDb>
 type DbRow       = typeof tasks.$inferSelect
@@ -252,6 +254,97 @@ export class DrizzleTaskService implements TaskService {
     // SQLite FK constraints are off by default — clean up task_tags manually
     this.db.delete(taskTags).where(eq(taskTags.task_id, id)).run()
     this.db.delete(tasks).where(eq(tasks.id, id)).run()
+  }
+
+  listNext(): NextTask[] {
+    const now = Date.now()
+
+    // Fetch all non-snoozed folder tasks
+    const rows = this.db
+      .select()
+      .from(tasks)
+      .where(and(
+        isNotNull(tasks.folder_id),
+        or(isNull(tasks.snooze_until), lte(tasks.snooze_until, now))
+      ))
+      .all()
+
+    if (rows.length === 0) return []
+
+    // Fetch all folders as a map
+    const folderDbRows = this.db.select().from(foldersTable).all()
+    const folderMap = new Map<string, Folder>(
+      folderDbRows.map(f => [f.id, {
+        id:        f.id,
+        name:      f.name,
+        goal:      f.goal,
+        createdAt: new Date(f.created_at),
+        updatedAt: new Date(f.updated_at),
+      }])
+    )
+
+    // Fetch tags for all rows
+    const tagsMap = this.tagsForMany(rows.map(r => r.id))
+
+    // Group rows by folder
+    const byFolder = new Map<string, DbRow[]>()
+    for (const row of rows) {
+      if (!row.folder_id) continue
+      const list = byFolder.get(row.folder_id) ?? []
+      list.push(row)
+      byFolder.set(row.folder_id, list)
+    }
+
+    const results: NextTask[] = []
+
+    for (const [folderId, folderTaskRows] of Array.from(byFolder.entries())) {
+      const folder = folderMap.get(folderId)
+      if (!folder) continue
+
+      const taskSet = new Set(folderTaskRows.map((r: DbRow) => r.id))
+
+      // Build child map within this folder
+      const childMap = new Map<string, DbRow[]>()
+      for (const row of folderTaskRows) {
+        if (row.parent_id && taskSet.has(row.parent_id)) {
+          const list = childMap.get(row.parent_id) ?? []
+          list.push(row)
+          childMap.set(row.parent_id, list)
+        }
+      }
+
+      // Root rows: no parent, or parent outside this folder
+      const rootRows = folderTaskRows.filter(
+        (r: DbRow) => !r.parent_id || !taskSet.has(r.parent_id)
+      )
+
+      // DFS: find shallowest undone task per branch
+      const resolvedFolder = folder
+      const collect = (row: DbRow, depth: number) => {
+        if (row.status !== 'done') {
+          results.push({
+            task:   rowToTask(row, tagsMap.get(row.id) ?? []),
+            folder: resolvedFolder,
+            depth,
+          })
+          return  // stop — this is the next action for this branch
+        }
+        // Done — recurse into children
+        for (const child of (childMap.get(row.id) ?? [])) {
+          collect(child, depth + 1)
+        }
+      }
+
+      for (const root of rootRows) collect(root, 0)
+    }
+
+    // Sort by folder name ASC, then depth ASC
+    results.sort((a, b) => {
+      const fn = a.folder.name.localeCompare(b.folder.name)
+      return fn !== 0 ? fn : a.depth - b.depth
+    })
+
+    return results
   }
 
   getTree(id: string): TaskTree {

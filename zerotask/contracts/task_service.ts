@@ -1,4 +1,4 @@
-import type { Task, Tag, TaskTree, CreateTaskInput, UpdateTaskInput } from './task'
+import type { Task, Tag, TaskTree, NextTask, CreateTaskInput, UpdateTaskInput } from './task'
 
 export interface TaskService {
   /** Create a new task in the inbox (or in a folder if folderId is provided).
@@ -69,4 +69,14 @@ export interface TaskService {
    * Capped at 5 levels deep in each direction.
    */
   getTree(id: string): TaskTree
+
+  /**
+   * Return the "next" undone task per branch across all folders.
+   * Algorithm per folder: build task forest from parent_id relationships;
+   * walk each branch depth-first — if the current task is undone, it is the
+   * next task for that branch (stop); if done, recurse into children.
+   * Snoozed and inbox tasks are excluded. Fully-done branches produce no result.
+   * Ordered by folder name ASC, then depth ASC.
+   */
+  listNext(): NextTask[]
 }

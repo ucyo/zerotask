@@ -73,7 +73,7 @@
 
 ## Current: M10 - Folders
 
-Next sub-milestone: **M12.1** — Next view service and API
+**All milestones M0–M12 complete ✅**
 
 - [x] M9.1: completed — multi-tag DB schema (tags + task_tags tables), service methods (addTag/removeTag/listTags/listByTag), new API routes, 78/78 tests pass
   - Gates: ✅ static | ✅ contract | ✅ integration (78/78 pass)
@@ -99,6 +99,13 @@ Next sub-milestone: **M12.1** — Next view service and API
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (107/107 pass)
 - [x] M11.2: completed — folderView state, ☰ Table / ⬡ Graph toggle in folder header, FolderGraph wired into Layout, resets on folder/view change
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (107/107 pass)
+
+## Completed: M12 - Next View ✅
+
+- [x] M12.1: completed — NextTask contract, listNext() service (DFS per branch, snoozed excluded, sorted by folder+depth), GET /api/tasks/next, 9 integration tests
+  - Gates: ✅ static | ✅ contract | ✅ integration (116/116 pass)
+- [x] M12.2: completed — ⚡ Next sidebar nav, NextTable (Title/depth/Folder/Tags/Modified), Layout 'next' view with refreshNext(), page title
+  - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (116/116 pass)
 
 ---
 

@@ -368,17 +368,17 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 > **Architecture Note:** The Next view shows exactly one task per branch across all folders — the shallowest undone task in each connected chain. Algorithm: for each folder, build the task forest from `parent_id` relationships; treat tasks with no parent (or parent outside the folder) as branch roots; walk each branch depth-first to find the first undone task. Standalone undone tasks (no parent, no children) are their own branch and always appear. The view excludes inbox tasks (no `folder_id`). Implemented server-side for correctness and efficiency.
 
 #### M12.1 - Next view service and API
-- [ ] 🔒 Define `NextTask` type in `contracts/task.ts` — `{ task: Task; folder: Folder; depth: number }` where `depth` is distance from branch root
-- [ ] 🔒 Add `listNext(): NextTask[]` to `TaskService` interface in `contracts/task_service.ts`
-- [ ] Implement `listNext()` in `src/services/task_service.ts` — fetches all folder tasks, builds per-folder forests, walks branches to find shallowest undone task per branch; returns list ordered by folder name then depth
-- [ ] Create `app/api/tasks/next/route.ts` — `GET /api/tasks/next` returns `NextTask[]`
-- [ ] 🧪 Add integration tests in `tests/integration/task_service.test.ts` — verify `listNext` returns correct tasks for multi-branch folder, standalone tasks, ignores inbox tasks, ignores fully-done branches
+- [x] 🔒 Define `NextTask` type in `contracts/task.ts` — `{ task: Task; folder: Folder; depth: number }` where `depth` is distance from branch root
+- [x] 🔒 Add `listNext(): NextTask[]` to `TaskService` interface in `contracts/task_service.ts`
+- [x] Implement `listNext()` in `src/services/task_service.ts` — fetches all folder tasks, builds per-folder forests, walks branches to find shallowest undone task per branch; returns list ordered by folder name then depth
+- [x] Create `app/api/tasks/next/route.ts` — `GET /api/tasks/next` returns `NextTask[]`
+- [x] 🧪 Add integration tests in `tests/integration/task_service.test.ts` — verify `listNext` returns correct tasks for multi-branch folder, standalone tasks, ignores inbox tasks, ignores fully-done branches
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M12.2 - Next view UI
-- [ ] Add "Next" nav item to `src/components/Sidebar.tsx` — above the Folders section; no count badge needed
-- [ ] Add `'next'` view type to `Layout.tsx`; fetch from `GET /api/tasks/next`
-- [ ] Create `src/components/NextTable.tsx` — table with columns: Title+snippet, Folder, Tags, Modified; folder name shown as a badge in the Folder column
-- [ ] Wire task selection in `NextTable` to open task detail pane as normal
-- [ ] Update page title for next view: `"ZeroTask — Next"`
+- [x] Add "Next" nav item to `src/components/Sidebar.tsx` — above the Folders section; no count badge needed
+- [x] Add `'next'` view type to `Layout.tsx`; fetch from `GET /api/tasks/next`
+- [x] Create `src/components/NextTable.tsx` — table with columns: Title+snippet, Folder, Tags, Modified; folder name shown as a badge in the Folder column
+- [x] Wire task selection in `NextTable` to open task detail pane as normal
+- [x] Update page title for next view: `"ZeroTask — Next"`
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->

@@ -73,3 +73,13 @@ export type TaskTree = {
   parent:   TaskTree | null
   children: TaskTree[]
 }
+
+// ─── Next view ────────────────────────────────────────────────────────────────
+
+import type { Folder } from './folder'
+
+export type NextTask = {
+  task:   Task
+  folder: Folder
+  depth:  number    // distance from branch root (0 = root-level task)
+}

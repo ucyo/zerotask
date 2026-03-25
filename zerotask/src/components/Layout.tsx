@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { Sidebar } from './Sidebar'
 import { TaskTable } from './TaskTable'
 import { SortableHeader, type SortCol, type SortDir } from './SortableHeader'
@@ -12,13 +12,14 @@ import { SnoozePopover } from './SnoozePopover'
 import { ShortcutsHelp } from './ShortcutsHelp'
 import { FolderModal } from './FolderModal'
 import { FolderGraph } from './FolderGraph'
+import { NextTable } from './NextTable'
 import { useTasks } from '@/hooks/useTasks'
 import { useTags } from '@/hooks/useTags'
 import { useFolders } from '@/hooks/useFolders'
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
-import type { ClientTask, ClientFolder } from '@/types/client'
+import type { ClientTask, ClientFolder, ClientNextTask } from '@/types/client'
 
-type View = 'inbox' | 'done' | 'snoozed' | 'tag' | 'folder'
+type View = 'inbox' | 'done' | 'snoozed' | 'tag' | 'folder' | 'next'
 
 export function Layout() {
   const [view,              setView]              = useState<View>('inbox')
@@ -42,11 +43,14 @@ export function Layout() {
   // Folder task counts (folderId → count)
   const [folderTaskCounts, setFolderTaskCounts] = useState<Record<string, number>>({})
 
-  const inbox      = useTasks('inbox')
-  const done       = useTasks('done')
-  const snoozed    = useTasks('snoozed')
-  const tagTasks   = useTasks('tag',    selectedTag      ?? undefined)
+  const inbox       = useTasks('inbox')
+  const done        = useTasks('done')
+  const snoozed     = useTasks('snoozed')
+  const tagTasks    = useTasks('tag',    selectedTag      ?? undefined)
   const folderTasks = useTasks('folder', selectedFolderId ?? undefined)
+
+  const [nextItems,   setNextItems]   = useState<ClientNextTask[]>([])
+  const [nextLoading, setNextLoading] = useState(false)
 
   const { tags,    refresh: refreshTags }    = useTags()
   const { folders, refresh: refreshFolders } = useFolders()
@@ -79,9 +83,27 @@ export function Layout() {
 
   useEffect(() => { void refreshFolderCounts(folders) }, [folders, refreshFolderCounts])
 
+  const refreshNext = useCallback(async () => {
+    setNextLoading(true)
+    try {
+      const res  = await fetch('/api/tasks/next')
+      const data = await res.json() as { data: ClientNextTask[] }
+      setNextItems(data.data ?? [])
+    } catch { /* swallow */ } finally {
+      setNextLoading(false)
+    }
+  }, [])
+
+  // Fetch next items whenever we enter the next view
+  const prevView = useRef<View>('inbox')
+  useEffect(() => {
+    if (view === 'next' && prevView.current !== 'next') void refreshNext()
+    prevView.current = view
+  }, [view, refreshNext])
+
   // ── View navigation ──────────────────────────────────────────────────────────
 
-  function handleViewChange(next: 'inbox' | 'done' | 'snoozed') {
+  function handleViewChange(next: 'inbox' | 'done' | 'snoozed' | 'next') {
     setView(next)
     setSelectedTag(null)
     setSelectedFolderId(null)
@@ -154,6 +176,8 @@ export function Layout() {
     } else if (view === 'tag' && selectedTag) {
       const n = tagTasks.tasks.length
       document.title = n > 0 ? `ZeroTask — #${selectedTag} (${n})` : `ZeroTask — #${selectedTag}`
+    } else if (view === 'next') {
+      document.title = 'ZeroTask — Next'
     } else if (view === 'folder' && selectedFolder) {
       const n = folderTasks.tasks.length
       document.title = n > 0
@@ -191,6 +215,7 @@ export function Layout() {
     folderTasks.refresh()
     void refreshTags()
     void refreshFolders()
+    if (view === 'next') void refreshNext()
   }
 
   function handleSort(col: SortCol) {
@@ -238,6 +263,7 @@ export function Layout() {
   const viewHeading =
     view === 'inbox'    ? 'Inbox'
     : view === 'snoozed'  ? 'Snoozed'
+    : view === 'next'     ? 'Next'
     : view === 'tag'      ? `#${selectedTag}`
     : view === 'folder'   ? (selectedFolder?.name ?? 'Folder')
     : 'Done'
@@ -337,7 +363,16 @@ export function Layout() {
 
           {/* Task list */}
           <div className="flex-1 overflow-hidden">
-            {view === 'snoozed' ? (
+            {view === 'next' ? (
+              <div className="h-full overflow-y-auto">
+                <NextTable
+                  items={nextItems}
+                  selectedId={selectedTask?.id ?? null}
+                  onSelect={setSelectedTask}
+                  loading={nextLoading}
+                />
+              </div>
+            ) : view === 'snoozed' ? (
               <div className="h-full overflow-y-auto">
                 <SnoozedList
                   tasks={current.tasks}
