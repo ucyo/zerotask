@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { Inbox, Clock, CheckCircle, Zap, FolderPlus, Folder, Tag, PenLine, Pencil, Trash2 } from 'lucide-react'
+import { Inbox, Clock, CheckCircle, Zap, FolderPlus, Folder, Tag, PenLine, Pencil, Trash2, Plus } from 'lucide-react'
 import type { TagInfo } from '@/hooks/useTags'
 import type { ClientFolder } from '@/types/client'
 
@@ -108,28 +108,32 @@ export function Sidebar({
         />
 
         {/* Folders section */}
-        {folders.length > 0 && (
-          <>
-            <div className="pt-4 pb-1 px-3 flex items-center gap-1.5">
-              <Folder size={11} className="text-[#6b6480]" />
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#6b6480]">
-                Folders
-              </span>
-            </div>
-            {folders.map(f => (
-              <FolderNavItem
-                key={f.id}
-                folder={f}
-                count={folderTaskCounts[f.id] ?? 0}
-                active={view === 'folder' && selectedFolderId === f.id}
-                confirmingDelete={deleteConfirmId === f.id}
-                onClick={() => onFolderSelect(f)}
-                onEdit={() => onFolderEdit(f)}
-                onDelete={() => onFolderDelete(f)}
-              />
-            ))}
-          </>
-        )}
+        <div className="pt-4 pb-1 px-3 flex items-center gap-1.5">
+          <Folder size={11} className="text-[#6b6480]" />
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#6b6480] flex-1">
+            Folders
+          </span>
+          <button
+            onClick={onFolderCreate}
+            title="New folder"
+            className="p-0.5 rounded text-[#6b6480] hover:text-[#c4bfd4] hover:bg-[#211f28]
+                       transition-colors duration-75"
+          >
+            <Plus size={13} />
+          </button>
+        </div>
+        {folders.map(f => (
+          <FolderNavItem
+            key={f.id}
+            folder={f}
+            count={folderTaskCounts[f.id] ?? 0}
+            active={view === 'folder' && selectedFolderId === f.id}
+            confirmingDelete={deleteConfirmId === f.id}
+            onClick={() => onFolderSelect(f)}
+            onEdit={() => onFolderEdit(f)}
+            onDelete={() => onFolderDelete(f)}
+          />
+        ))}
 
         {/* Tags section */}
         {tags.length > 0 && (
