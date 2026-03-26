@@ -79,7 +79,7 @@ export function NextTable({ items, selectedId, onSelect, loading }: Props) {
                         {'↳'.padStart(depth, ' ')}
                       </span>
                     )}
-                    <p className={`text-sm font-medium truncate leading-snug flex-1
+                    <p className={`text-sm font-semibold truncate leading-snug flex-1
                       ${selected ? 'text-indigo-900' : 'text-zinc-800'}`}>
                       {task.title}
                     </p>

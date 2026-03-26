@@ -28,7 +28,7 @@ export function TaskTableRow({ task, selected, onSelect, onOpenTree }: Props) {
       {/* Title + description snippet */}
       <td className="px-4 py-2.5 min-w-0">
         <div className="flex items-center gap-1.5 group/title">
-          <p className={`text-sm font-medium truncate leading-snug flex-1
+          <p className={`text-sm font-semibold truncate leading-snug flex-1
             ${selected ? 'text-indigo-900' : 'text-zinc-800'}`}>
             {task.title}
           </p>

@@ -113,7 +113,8 @@
 
 - [x] M13.1: Color system & design tokens — indigo-500 primary, warm dark sidebar (#16151a), zinc grey scale, violet tag chips consistent
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (116/116 pass)
-- [ ] M13.2: Typography & visual hierarchy — task title weight, page heading size, letter-spacing
+- [x] M13.2: Typography & visual hierarchy — task title font-semibold, page heading text-xl tracking-tight, column headers keep tracking-wide uppercase
+  - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (116/116 pass)
 - [ ] M13.3: Depth & elevation system — 5-level shadow scale, button/sidebar/popover shadows
 - [ ] M13.4: Layout, spacing & component polish — sidebar section separation, ghost "New folder" button, accent borders, wordmark, row transitions
 - [ ] M13.5: Iconography — install lucide-react, replace all emoji icons with SVG throughout

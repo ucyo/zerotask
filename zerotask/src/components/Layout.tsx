@@ -318,7 +318,7 @@ export function Layout() {
 
           {/* Header */}
           <div className="px-4 py-3 border-b border-zinc-200 flex items-center gap-2 flex-shrink-0">
-            <h2 className="text-sm font-semibold text-zinc-700 uppercase tracking-wide">
+            <h2 className="text-xl font-semibold text-zinc-800 tracking-tight">
               {viewHeading}
             </h2>
             <span className={`ml-1 text-xs text-zinc-400 font-mono transition-opacity duration-200

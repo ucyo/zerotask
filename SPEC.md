@@ -398,9 +398,9 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M13.2 - Typography & visual hierarchy
-- [ ] Raise task title font-weight to `font-semibold` (600) in `TaskTableRow.tsx` — creates a clear title vs. description-snippet distinction; currently both render at weight 400 making rows hard to scan
-- [ ] Raise page section headings ("INBOX", "SNOOZED", "DONE", etc.) from 14px to 18–20px (`text-lg` or `text-xl`) in `Layout.tsx` — currently the heading is the same size as a table column header
-- [ ] Add `tracking-wide` (letter-spacing) to page section headings and the "INBOX"-style labels — complements the uppercase/small-caps treatment and makes them feel deliberate rather than accidental
+- [x] Raise task title font-weight to `font-semibold` (600) in `TaskTableRow.tsx` — creates a clear title vs. description-snippet distinction; currently both render at weight 400 making rows hard to scan
+- [x] Raise page section headings ("INBOX", "SNOOZED", "DONE", etc.) from 14px to 18–20px (`text-lg` or `text-xl`) in `Layout.tsx` — currently the heading is the same size as a table column header
+- [x] Add `tracking-wide` (letter-spacing) to page section headings and the "INBOX"-style labels — complements the uppercase/small-caps treatment and makes them feel deliberate rather than accidental
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M13.3 - Depth & elevation system
