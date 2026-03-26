@@ -67,7 +67,7 @@ export function NextTable({ items, selectedId, onSelect, loading }: Props) {
               <tr
                 key={task.id}
                 onClick={() => onSelect(task)}
-                className={`cursor-pointer border-b border-zinc-100 transition-colors duration-75
+                className={`cursor-pointer border-b border-zinc-100 transition-colors duration-150
                   ${selected ? 'bg-indigo-50' : 'hover:bg-zinc-50'}`}
               >
                 {/* Title + snippet */}

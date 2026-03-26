@@ -412,11 +412,11 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 
 #### M13.4 - Layout, spacing & component polish
 - [ ] Add `8px` extra top-margin (or a faint 1px separator line) above "FOLDERS" and "TAGS" section labels in `Sidebar.tsx` — currently the spacing between the nav items above and the section label below is ambiguous; the label should clearly belong to what follows it
-- [ ] Style "New folder" button as a secondary/ghost action in `Sidebar.tsx` — transparent background, subtle border (`border border-white/15`), white text — so it no longer visually competes with the solid primary "New task" button
-- [ ] Add a `4px` left accent border in amber/orange to the snooze resurface notification banner in `Layout.tsx` — `border-l-4 border-amber-600`; makes the notification feel intentional rather than just a colored box
-- [ ] Add a `3px` left accent border in the primary color to the active nav item in `Sidebar.tsx` — use a transparent `3px` border on inactive items to prevent layout shift; currently active state uses only a slightly lighter background with no directional cue
-- [ ] Split the "ZeroTask" wordmark into two colors in `Sidebar.tsx` — "Zero" in white, "Task" in the primary color — simple brand identity that requires one line of CSS
-- [ ] Add `transition-colors duration-150` to all task table rows in `TaskTableRow.tsx` — hover and selection state currently snaps with no animation, making interactions feel abrupt
+- [x] Style "New folder" button as a secondary/ghost action in `Sidebar.tsx` — transparent background, subtle border (`border border-white/15`), white text — so it no longer visually competes with the solid primary "New task" button
+- [x] Add a `4px` left accent border in amber/orange to the snooze resurface notification banner in `Layout.tsx` — `border-l-4 border-amber-600`; makes the notification feel intentional rather than just a colored box
+- [x] Add a `3px` left accent border in the primary color to the active nav item in `Sidebar.tsx` — use a transparent `3px` border on inactive items to prevent layout shift; currently active state uses only a slightly lighter background with no directional cue
+- [x] Split the "ZeroTask" wordmark into two colors in `Sidebar.tsx` — "Zero" in white, "Task" in the primary color — simple brand identity that requires one line of CSS
+- [x] Add `transition-colors duration-150` to all task table rows in `TaskTableRow.tsx` — hover and selection state currently snaps with no animation, making interactions feel abrupt
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M13.5 - Iconography

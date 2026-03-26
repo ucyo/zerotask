@@ -363,7 +363,7 @@ export function Layout() {
 
           {/* Resurface banner */}
           {showBanner && (
-            <div className="flex items-center gap-2 px-4 py-2 bg-amber-50 border-b border-amber-100 text-xs text-amber-700 flex-shrink-0">
+            <div className="flex items-center gap-2 px-4 py-2 bg-amber-50 border-b border-amber-100 border-l-4 border-l-amber-400 text-xs text-amber-700 flex-shrink-0">
               <span>🔔</span>
               <span className="flex-1">
                 {resurfaced.length === 1

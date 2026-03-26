@@ -18,7 +18,7 @@ export function SnoozedListItem({ task, selected, onSelect, folderName }: Props)
     <div
       onClick={onSelect}
       className={`
-        px-4 py-3 cursor-pointer border-l-2 transition-colors duration-75
+        px-4 py-3 cursor-pointer border-l-2 transition-colors duration-150
         ${selected
           ? 'bg-indigo-50 border-indigo-500'
           : 'border-transparent hover:bg-zinc-50'

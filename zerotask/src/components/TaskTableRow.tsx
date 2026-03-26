@@ -16,7 +16,7 @@ export function TaskTableRow({ task, selected, onSelect, onOpenTree }: Props) {
     <tr
       onClick={onSelect}
       className={`
-        cursor-pointer border-b border-zinc-100 transition-colors duration-75
+        cursor-pointer border-b border-zinc-100 transition-colors duration-150
         ${selected
           ? 'bg-indigo-50'
           : overdue

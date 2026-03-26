@@ -176,10 +176,10 @@ function NavItem({
       onClick={onClick}
       className={`
         w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm text-left
-        transition-colors duration-75
+        transition-colors duration-75 border-l-2
         ${active
-          ? 'bg-[#2e2b38] text-white'
-          : 'text-[#9d98ae] hover:bg-[#211f28] hover:text-[#c4bfd4]'
+          ? 'bg-[#2e2b38] text-white border-indigo-400'
+          : 'text-[#9d98ae] hover:bg-[#211f28] hover:text-[#c4bfd4] border-transparent'
         }
       `}
     >
@@ -221,11 +221,12 @@ function FolderNavItem({
       className={`
         group w-full flex items-center gap-1 px-3 py-2 rounded-md text-sm
         transition-colors duration-75 cursor-pointer
+        border-l-2
         ${confirmingDelete
-          ? 'bg-red-900/40 text-red-300'
+          ? 'bg-red-900/40 text-red-300 border-transparent'
           : active
-            ? 'bg-[#2e2b38] text-white'
-            : 'text-[#9d98ae] hover:bg-[#211f28] hover:text-[#c4bfd4]'
+            ? 'bg-[#2e2b38] text-white border-indigo-400'
+            : 'text-[#9d98ae] hover:bg-[#211f28] hover:text-[#c4bfd4] border-transparent'
         }
       `}
       onClick={onClick}
