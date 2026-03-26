@@ -55,7 +55,7 @@ export function QuickCapture({ onCreated, onClose }: Props) {
       onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}
     >
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg mx-4 overflow-hidden
-                      border border-gray-100">
+                      border border-zinc-100">
 
         {/* Title input — always visible */}
         <div className="px-5 pt-5 pb-3">
@@ -68,7 +68,7 @@ export function QuickCapture({ onCreated, onClose }: Props) {
               if (e.key === 'Enter' && !e.shiftKey && !expanded) void submit()
             }}
             placeholder="What needs to be done?"
-            className="w-full text-base text-gray-900 placeholder-gray-300
+            className="w-full text-base text-zinc-900 placeholder-zinc-300
                        border-0 outline-none focus:ring-0 bg-transparent"
           />
         </div>
@@ -82,17 +82,17 @@ export function QuickCapture({ onCreated, onClose }: Props) {
               placeholder="Notes (optional)…"
               rows={3}
               autoFocus
-              className="w-full text-sm text-gray-600 placeholder-gray-300 border-0
+              className="w-full text-sm text-zinc-600 placeholder-zinc-300 border-0
                          outline-none focus:ring-0 bg-transparent resize-none"
             />
             <div className="flex items-center gap-2">
-              <label className="text-xs text-gray-400 font-mono">Due</label>
+              <label className="text-xs text-zinc-400 font-mono">Due</label>
               <input
                 type="date"
                 value={dueDate}
                 onChange={e => setDueDate(e.target.value)}
                 min={new Date().toISOString().split('T')[0]}
-                className="text-sm text-gray-600 border-0 outline-none focus:ring-0
+                className="text-sm text-zinc-600 border-0 outline-none focus:ring-0
                            bg-transparent cursor-pointer"
               />
             </div>
@@ -104,26 +104,26 @@ export function QuickCapture({ onCreated, onClose }: Props) {
         )}
 
         {/* Footer */}
-        <div className="px-5 py-3 border-t border-gray-100 flex items-center gap-3">
+        <div className="px-5 py-3 border-t border-zinc-100 flex items-center gap-3">
           <button
             onClick={() => setExpanded(e => !e)}
-            className="text-xs text-gray-400 hover:text-gray-600 transition-colors"
+            className="text-xs text-zinc-400 hover:text-zinc-600 transition-colors"
           >
             {expanded ? '▲ Less' : '▼ Add details'}
           </button>
           <div className="flex-1" />
           <button
             onClick={onClose}
-            className="px-3 py-1.5 text-sm text-gray-400 hover:text-gray-600
-                       rounded-lg hover:bg-gray-50 transition-colors"
+            className="px-3 py-1.5 text-sm text-zinc-400 hover:text-zinc-600
+                       rounded-lg hover:bg-zinc-50 transition-colors"
           >
             Cancel
           </button>
           <button
             onClick={() => void submit()}
             disabled={!title.trim() || submitting}
-            className="px-4 py-1.5 text-sm font-medium text-white bg-gray-900
-                       rounded-lg hover:bg-gray-700 disabled:opacity-40 transition-colors"
+            className="px-4 py-1.5 text-sm font-medium text-white bg-zinc-900
+                       rounded-lg hover:bg-zinc-700 disabled:opacity-40 transition-colors"
           >
             {submitting ? 'Creating…' : 'Create'}
           </button>

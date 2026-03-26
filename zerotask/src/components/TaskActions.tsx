@@ -41,7 +41,7 @@ export function TaskActions({ task, onDone, onUpdate }: Props) {
   const isDone = task.status === 'done'
 
   return (
-    <div className="flex items-center gap-1 px-4 py-2 border-b border-gray-100 bg-white relative">
+    <div className="flex items-center gap-1 px-4 py-2 border-b border-zinc-100 bg-white relative">
 
       {/* Mark Done */}
       {!isDone && (
@@ -64,7 +64,7 @@ export function TaskActions({ task, onDone, onUpdate }: Props) {
             disabled={busy}
             active={snoozeOpen}
             title="Snooze (s)"
-            className="text-gray-600 hover:bg-gray-100"
+            className="text-zinc-600 hover:bg-zinc-100"
           >
             🔔 Snooze
           </ActionButton>
@@ -83,7 +83,7 @@ export function TaskActions({ task, onDone, onUpdate }: Props) {
         disabled={busy}
         active={false}
         title="Create follow-up (f)"
-        className="text-gray-600 hover:bg-purple-50 hover:text-purple-700"
+        className="text-zinc-600 hover:bg-purple-50 hover:text-purple-700"
       >
         ↩ Follow-up
       </ActionButton>
@@ -95,7 +95,7 @@ export function TaskActions({ task, onDone, onUpdate }: Props) {
           disabled={busy}
           active={moveOpen}
           title="Move to folder"
-          className="text-gray-600 hover:bg-gray-100"
+          className="text-zinc-600 hover:bg-zinc-100"
         >
           📁 Move
         </ActionButton>

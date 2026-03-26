@@ -20,8 +20,8 @@ export function SnoozedListItem({ task, selected, onSelect, folderName }: Props)
       className={`
         px-4 py-3 cursor-pointer border-l-2 transition-colors duration-75
         ${selected
-          ? 'bg-blue-50 border-blue-500'
-          : 'border-transparent hover:bg-gray-50'
+          ? 'bg-indigo-50 border-indigo-500'
+          : 'border-transparent hover:bg-zinc-50'
         }
       `}
     >
@@ -33,13 +33,13 @@ export function SnoozedListItem({ task, selected, onSelect, folderName }: Props)
 
       {/* Task title — secondary */}
       <p className={`text-sm truncate leading-snug
-        ${selected ? 'text-blue-900 font-medium' : 'text-gray-700'}`}>
+        ${selected ? 'text-indigo-900 font-medium' : 'text-zinc-700'}`}>
         {task.title}
       </p>
 
       {/* Description snippet */}
       {task.description && (
-        <p className="text-xs text-gray-400 truncate mt-0.5">
+        <p className="text-xs text-zinc-400 truncate mt-0.5">
           {task.description.slice(0, 80)}
         </p>
       )}
@@ -58,7 +58,7 @@ export function SnoozedListItem({ task, selected, onSelect, folderName }: Props)
           ))}
           {folderName && (
             <span className="text-xs font-medium px-1.5 py-0.5 rounded-full
-                             bg-blue-100 text-blue-700 leading-none
+                             bg-indigo-100 text-indigo-700 leading-none
                              flex items-center gap-0.5">
               <span className="text-[10px]">📁</span>{folderName}
             </span>

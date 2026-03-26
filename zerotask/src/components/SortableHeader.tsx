@@ -22,7 +22,7 @@ export function SortableHeader({ col, label, activeCol, activeDir, width, onClic
         px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide
         cursor-pointer select-none transition-colors duration-75
         ${width ?? ''}
-        ${active ? 'text-blue-600' : 'text-gray-500 hover:text-gray-700'}
+        ${active ? 'text-indigo-600' : 'text-zinc-500 hover:text-zinc-700'}
       `}
     >
       <span className="flex items-center gap-1">

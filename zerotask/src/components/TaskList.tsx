@@ -21,11 +21,11 @@ export function TaskList({ tasks, selectedId, onSelect, loading, error, view }: 
 
   if (loading) {
     return (
-      <div className="divide-y divide-gray-100">
+      <div className="divide-y divide-zinc-100">
         {[1, 2, 3].map(i => (
           <div key={i} className="px-4 py-3 animate-pulse">
-            <div className="h-3 bg-gray-200 rounded w-3/4 mb-2" />
-            <div className="h-2 bg-gray-100 rounded w-1/2" />
+            <div className="h-3 bg-zinc-200 rounded w-3/4 mb-2" />
+            <div className="h-2 bg-zinc-100 rounded w-1/2" />
           </div>
         ))}
       </div>
@@ -38,13 +38,13 @@ export function TaskList({ tasks, selectedId, onSelect, loading, error, view }: 
         {view === 'inbox' ? (
           <>
             <span className="text-4xl mb-3">🎉</span>
-            <p className="text-sm font-medium text-gray-600">Inbox zero</p>
-            <p className="text-xs text-gray-400 mt-1">Nothing left to process.</p>
+            <p className="text-sm font-medium text-zinc-600">Inbox zero</p>
+            <p className="text-xs text-zinc-400 mt-1">Nothing left to process.</p>
           </>
         ) : (
           <>
             <span className="text-4xl mb-3">📭</span>
-            <p className="text-sm text-gray-400">Nothing done yet.</p>
+            <p className="text-sm text-zinc-400">Nothing done yet.</p>
           </>
         )}
       </div>
@@ -52,7 +52,7 @@ export function TaskList({ tasks, selectedId, onSelect, loading, error, view }: 
   }
 
   return (
-    <div className="divide-y divide-gray-100">
+    <div className="divide-y divide-zinc-100">
       {tasks.map(task => (
         <TaskListItem
           key={task.id}

@@ -16,15 +16,15 @@ export function NextTable({ items, selectedId, onSelect, loading }: Props) {
 
   if (loading) {
     return (
-      <div className="divide-y divide-gray-100">
+      <div className="divide-y divide-zinc-100">
         {[1, 2, 3].map(i => (
           <div key={i} className="px-4 py-3 animate-pulse flex gap-4">
             <div className="flex-1">
-              <div className="h-3 bg-gray-200 rounded w-3/4 mb-1.5" />
-              <div className="h-2 bg-gray-100 rounded w-1/2" />
+              <div className="h-3 bg-zinc-200 rounded w-3/4 mb-1.5" />
+              <div className="h-2 bg-zinc-100 rounded w-1/2" />
             </div>
-            <div className="h-3 bg-gray-100 rounded w-20 mt-0.5" />
-            <div className="h-3 bg-gray-100 rounded w-16 mt-0.5" />
+            <div className="h-3 bg-zinc-100 rounded w-20 mt-0.5" />
+            <div className="h-3 bg-zinc-100 rounded w-16 mt-0.5" />
           </div>
         ))}
       </div>
@@ -35,8 +35,8 @@ export function NextTable({ items, selectedId, onSelect, loading }: Props) {
     return (
       <div className="flex flex-col items-center justify-center h-full py-16 text-center">
         <span className="text-4xl mb-3">✨</span>
-        <p className="text-sm font-medium text-gray-600">All clear</p>
-        <p className="text-xs text-gray-400 mt-1">No next actions across any folder.</p>
+        <p className="text-sm font-medium text-zinc-600">All clear</p>
+        <p className="text-xs text-zinc-400 mt-1">No next actions across any folder.</p>
       </div>
     )
   }
@@ -45,17 +45,17 @@ export function NextTable({ items, selectedId, onSelect, loading }: Props) {
     <>
       <table className="w-full table-fixed border-collapse">
         <thead className="sticky top-0 z-10">
-          <tr className="border-b border-gray-200 bg-white">
-            <th className="px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
+          <tr className="border-b border-zinc-200 bg-white">
+            <th className="px-4 py-2 text-left text-xs font-semibold text-zinc-500 uppercase tracking-wide">
               Title
             </th>
-            <th className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide w-32">
+            <th className="px-3 py-2 text-left text-xs font-semibold text-zinc-500 uppercase tracking-wide w-32">
               Folder
             </th>
-            <th className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide w-28">
+            <th className="px-3 py-2 text-left text-xs font-semibold text-zinc-500 uppercase tracking-wide w-28">
               Tags
             </th>
-            <th className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide w-28">
+            <th className="px-3 py-2 text-left text-xs font-semibold text-zinc-500 uppercase tracking-wide w-28">
               Modified
             </th>
           </tr>
@@ -67,34 +67,34 @@ export function NextTable({ items, selectedId, onSelect, loading }: Props) {
               <tr
                 key={task.id}
                 onClick={() => onSelect(task)}
-                className={`cursor-pointer border-b border-gray-100 transition-colors duration-75
-                  ${selected ? 'bg-blue-50' : 'hover:bg-gray-50'}`}
+                className={`cursor-pointer border-b border-zinc-100 transition-colors duration-75
+                  ${selected ? 'bg-indigo-50' : 'hover:bg-zinc-50'}`}
               >
                 {/* Title + snippet */}
                 <td className="px-4 py-2.5 min-w-0">
                   <div className="flex items-center gap-1.5 group/title">
                     {/* Depth indent hint */}
                     {depth > 0 && (
-                      <span className="text-gray-300 text-xs flex-shrink-0 font-mono">
+                      <span className="text-zinc-300 text-xs flex-shrink-0 font-mono">
                         {'↳'.padStart(depth, ' ')}
                       </span>
                     )}
                     <p className={`text-sm font-medium truncate leading-snug flex-1
-                      ${selected ? 'text-blue-900' : 'text-gray-800'}`}>
+                      ${selected ? 'text-indigo-900' : 'text-zinc-800'}`}>
                       {task.title}
                     </p>
                     <button
                       onClick={e => { e.stopPropagation(); setTreeTask(task) }}
                       title="View task thread"
-                      className="flex-shrink-0 bg-gray-100 text-gray-500 hover:bg-blue-100
-                                 hover:text-blue-600 transition-colors duration-100
+                      className="flex-shrink-0 bg-zinc-100 text-zinc-500 hover:bg-indigo-100
+                                 hover:text-indigo-600 transition-colors duration-100
                                  text-xs font-semibold leading-none px-2 py-1 rounded-full"
                     >
                       ↕
                     </button>
                   </div>
                   {task.description && (
-                    <p className="text-xs text-gray-400 truncate mt-0.5 leading-snug">
+                    <p className="text-xs text-zinc-400 truncate mt-0.5 leading-snug">
                       {task.description.slice(0, 80)}
                     </p>
                   )}
@@ -103,7 +103,7 @@ export function NextTable({ items, selectedId, onSelect, loading }: Props) {
                 {/* Folder badge */}
                 <td className="px-3 py-2.5 w-32">
                   <span className="inline-flex items-center gap-1 text-xs font-medium
-                                   px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700
+                                   px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700
                                    leading-none whitespace-nowrap max-w-full truncate">
                     <span className="text-[10px]">📁</span>
                     <span className="truncate">{folder.name}</span>
@@ -123,14 +123,14 @@ export function NextTable({ items, selectedId, onSelect, loading }: Props) {
                       ))}
                     </div>
                   ) : (
-                    <span className="text-xs text-gray-200">—</span>
+                    <span className="text-xs text-zinc-200">—</span>
                   )}
                 </td>
 
                 {/* Modified */}
                 <td className="px-3 py-2.5 w-28 whitespace-nowrap">
                   <span className={`text-xs font-mono
-                    ${selected ? 'text-blue-400' : 'text-gray-400'}`}>
+                    ${selected ? 'text-indigo-400' : 'text-zinc-400'}`}>
                     {formatDate(task.updatedAt)}
                   </span>
                 </td>

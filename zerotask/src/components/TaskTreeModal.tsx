@@ -41,7 +41,7 @@ export function TaskTreeModal({ task, onNavigate, onClose }: Props) {
         {/* Header */}
         <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
           <div>
-            <p className="text-xs text-gray-400 font-mono uppercase tracking-wide mb-0.5">
+            <p className="text-xs text-zinc-400 font-mono uppercase tracking-wide mb-0.5">
               Task thread
             </p>
             <p className="text-sm font-semibold text-gray-800 truncate max-w-xs">
@@ -50,7 +50,7 @@ export function TaskTreeModal({ task, onNavigate, onClose }: Props) {
           </div>
           <button
             onClick={onClose}
-            className="text-gray-300 hover:text-gray-500 text-lg leading-none flex-shrink-0"
+            className="text-zinc-300 hover:text-zinc-500 text-lg leading-none flex-shrink-0"
           >
             ✕
           </button>
@@ -60,9 +60,9 @@ export function TaskTreeModal({ task, onNavigate, onClose }: Props) {
         <div className="px-5 py-4 space-y-4">
           {loading && (
             <div className="space-y-2 animate-pulse">
-              <div className="h-3 bg-gray-100 rounded w-1/3" />
+              <div className="h-3 bg-zinc-100 rounded w-1/3" />
               <div className="h-3 bg-gray-200 rounded w-2/3" />
-              <div className="h-3 bg-gray-100 rounded w-1/2" />
+              <div className="h-3 bg-zinc-100 rounded w-1/2" />
             </div>
           )}
 
@@ -71,7 +71,7 @@ export function TaskTreeModal({ task, onNavigate, onClose }: Props) {
               {/* Ancestors */}
               {ancestors.length > 0 && (
                 <div>
-                  <p className="text-xs text-gray-400 font-mono uppercase tracking-wide mb-2">
+                  <p className="text-xs text-zinc-400 font-mono uppercase tracking-wide mb-2">
                     Originated from
                   </p>
                   <div className="space-y-1 border-l-2 border-gray-100 pl-3">
@@ -80,9 +80,9 @@ export function TaskTreeModal({ task, onNavigate, onClose }: Props) {
                         key={a.id}
                         onClick={() => navigate(a)}
                         className="flex items-center gap-2 w-full text-left text-sm
-                                   text-gray-500 hover:text-blue-600 transition-colors group"
+                                   text-zinc-500 hover:text-indigo-600 transition-colors group"
                       >
-                        <span className="text-gray-300 text-xs">↑</span>
+                        <span className="text-zinc-300 text-xs">↑</span>
                         <span className="truncate group-hover:underline">{a.title}</span>
                         {a.status === 'done' && <span className="text-xs text-green-500 flex-shrink-0">✓</span>}
                       </button>
@@ -92,21 +92,21 @@ export function TaskTreeModal({ task, onNavigate, onClose }: Props) {
               )}
 
               {/* Current task */}
-              <div className="flex items-start gap-3 rounded-lg bg-blue-50 border border-blue-100 px-3 py-2.5">
-                <span className="text-blue-400 text-xs mt-0.5 flex-shrink-0">●</span>
+              <div className="flex items-start gap-3 rounded-lg bg-indigo-50 border border-indigo-100 px-3 py-2.5">
+                <span className="text-indigo-400 text-xs mt-0.5 flex-shrink-0">●</span>
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-blue-800 truncate">{task.title}</p>
+                  <p className="text-sm font-semibold text-indigo-800 truncate">{task.title}</p>
                   {task.description && (
-                    <p className="text-xs text-blue-400 truncate mt-0.5">{task.description.slice(0, 60)}</p>
+                    <p className="text-xs text-indigo-400 truncate mt-0.5">{task.description.slice(0, 60)}</p>
                   )}
-                  <p className="text-xs text-blue-300 font-mono mt-0.5">← current task</p>
+                  <p className="text-xs text-indigo-300 font-mono mt-0.5">← current task</p>
                 </div>
               </div>
 
               {/* Follow-ups */}
               {tree.children.length > 0 && (
                 <div>
-                  <p className="text-xs text-gray-400 font-mono uppercase tracking-wide mb-2">
+                  <p className="text-xs text-zinc-400 font-mono uppercase tracking-wide mb-2">
                     Follow-ups
                   </p>
                   <div className="space-y-1 border-l-2 border-gray-100 pl-3">
@@ -117,7 +117,7 @@ export function TaskTreeModal({ task, onNavigate, onClose }: Props) {
 
               {/* No lineage */}
               {ancestors.length === 0 && tree.children.length === 0 && (
-                <p className="text-sm text-gray-400 text-center py-4">
+                <p className="text-sm text-zinc-400 text-center py-4">
                   This task has no linked ancestors or follow-ups.
                 </p>
               )}
@@ -145,9 +145,9 @@ function ChildList({
           <button
             onClick={() => onNavigate(node.task)}
             className="flex items-center gap-2 w-full text-left text-sm
-                       text-gray-500 hover:text-blue-600 transition-colors group py-0.5"
+                       text-zinc-500 hover:text-indigo-600 transition-colors group py-0.5"
           >
-            <span className="text-gray-300 text-xs flex-shrink-0">↓</span>
+            <span className="text-zinc-300 text-xs flex-shrink-0">↓</span>
             <span className="truncate group-hover:underline">{node.task.title}</span>
             {node.task.status === 'done' && <span className="text-xs text-green-500 flex-shrink-0">✓</span>}
           </button>

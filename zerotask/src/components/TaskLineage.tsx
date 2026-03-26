@@ -56,7 +56,7 @@ export function TaskLineage({ task, onNavigate }: Props) {
               <button
                 key={ancestor.id}
                 onClick={() => onNavigate(ancestor)}
-                className="flex items-center gap-1.5 text-sm text-blue-500 hover:text-blue-700
+                className="flex items-center gap-1.5 text-sm text-indigo-500 hover:text-indigo-700
                            hover:underline w-full text-left transition-colors"
               >
                 <span className="text-gray-300 font-mono text-xs select-none">
@@ -127,7 +127,7 @@ function ChildList({
         <div key={node.task.id}>
           <button
             onClick={() => onNavigate(node.task)}
-            className="flex items-center gap-1.5 text-sm text-blue-500 hover:text-blue-700
+            className="flex items-center gap-1.5 text-sm text-indigo-500 hover:text-indigo-700
                        hover:underline w-full text-left transition-colors"
           >
             <span className="text-gray-300 font-mono text-xs select-none">

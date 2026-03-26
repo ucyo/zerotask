@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Planned (M13 - UI Polish & Visual Design)
+- ✅ M13.1: Color system — `indigo-500` primary throughout (buttons, selected rows, active nav badges, sort headers, drag handles, folder goal banner, FolderGraph root node, all modals/popovers); sidebar background `#16151a` with warm purple tint (`Zero`white/`Task`indigo-400 wordmark, `#2a2736` borders, `#211f28` hover, `#2e2b38` active); `gray-*` → `zinc-*` throughout all content-area components for consistent warm undertone; tag chips unified as `violet-100/700` everywhere
+- M13.2: Typography — task title `font-semibold`, page headings raised to 18–20px, `tracking-wide` on section labels
+- M13.3: Depth — 5-level CSS shadow scale, shadows on button/sidebar/popovers
+- M13.4: Polish — sidebar section spacing, ghost "New folder" button, amber accent border on snooze banner, primary accent border on active nav item, two-color "ZeroTask" wordmark, row hover transitions
+- M13.5: Iconography — install `lucide-react`, replace all emoji icons with consistent SVG icons throughout
+- M13.6: Empty states — redesign right panel empty state with icon + heading + subline; audit inbox empty state
+- M13.7: Mobile — hamburger sidebar, full-width task list, list↔detail navigation, 44px touch targets
+
 ### Added (resizable panels)
 - `src/hooks/useDragResize.ts` — generic drag-resize hook returning `[size, onMouseDown]`; clamps to min/max, prevents text selection during drag
 - `src/components/Layout.tsx` — sidebar drag handle (col-resize, 160–480 px) and list/detail drag handle (row-resize, 150–700 px); sidebar wraps in flex div driven by `sidebarWidth`

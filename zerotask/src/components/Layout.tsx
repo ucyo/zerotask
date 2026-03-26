@@ -302,7 +302,7 @@ export function Layout() {
       {/* Sidebar drag handle */}
       <div
         onMouseDown={e => onSidebarMouseDown(e, 'x')}
-        className="w-1 flex-shrink-0 h-full bg-gray-200 hover:bg-blue-400
+        className="w-1 flex-shrink-0 h-full bg-zinc-200 hover:bg-indigo-400
                    cursor-col-resize transition-colors duration-150 group"
         title="Drag to resize sidebar"
       />
@@ -317,33 +317,33 @@ export function Layout() {
         >
 
           {/* Header */}
-          <div className="px-4 py-3 border-b border-gray-200 flex items-center gap-2 flex-shrink-0">
-            <h2 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">
+          <div className="px-4 py-3 border-b border-zinc-200 flex items-center gap-2 flex-shrink-0">
+            <h2 className="text-sm font-semibold text-zinc-700 uppercase tracking-wide">
               {viewHeading}
             </h2>
-            <span className={`ml-1 text-xs text-gray-400 font-mono transition-opacity duration-200
+            <span className={`ml-1 text-xs text-zinc-400 font-mono transition-opacity duration-200
                              ${current.loading ? 'opacity-100' : 'opacity-0'}`}>
               ↻
             </span>
             {/* Table / Graph toggle — folder view only */}
             {view === 'folder' && (
-              <div className="ml-auto flex items-center rounded-md border border-gray-200 overflow-hidden text-xs">
+              <div className="ml-auto flex items-center rounded-md border border-zinc-200 overflow-hidden text-xs">
                 <button
                   onClick={() => setFolderView('table')}
                   className={`px-3 py-1.5 font-medium transition-colors ${
                     folderView === 'table'
-                      ? 'bg-gray-800 text-white'
-                      : 'text-gray-500 hover:bg-gray-50'
+                      ? 'bg-zinc-800 text-white'
+                      : 'text-zinc-500 hover:bg-zinc-50'
                   }`}
                 >
                   ☰ Table
                 </button>
                 <button
                   onClick={() => setFolderView('graph')}
-                  className={`px-3 py-1.5 font-medium transition-colors border-l border-gray-200 ${
+                  className={`px-3 py-1.5 font-medium transition-colors border-l border-zinc-200 ${
                     folderView === 'graph'
-                      ? 'bg-gray-800 text-white'
-                      : 'text-gray-500 hover:bg-gray-50'
+                      ? 'bg-zinc-800 text-white'
+                      : 'text-zinc-500 hover:bg-zinc-50'
                   }`}
                 >
                   ⬡ Graph
@@ -354,8 +354,8 @@ export function Layout() {
 
           {/* Folder goal banner */}
           {view === 'folder' && selectedFolder && (
-            <div className="px-4 py-2.5 bg-blue-50 border-b border-blue-100 flex-shrink-0">
-              <p className="text-xs text-blue-700 leading-relaxed">
+            <div className="px-4 py-2.5 bg-indigo-50 border-b border-indigo-100 flex-shrink-0">
+              <p className="text-xs text-indigo-700 leading-relaxed">
                 <span className="font-semibold">Goal: </span>{selectedFolder.goal}
               </p>
             </div>
@@ -417,9 +417,9 @@ export function Layout() {
                   error={current.error}
                   view={view === 'folder' ? 'inbox' : view as 'inbox' | 'done' | 'tag'}
                   renderHeader={() => (
-                    <tr className="border-b border-gray-200 bg-white">
+                    <tr className="border-b border-zinc-200 bg-white">
                       <SortableHeader col="title"     label="Title"    activeCol={sortCol} activeDir={sortDir} onClick={handleSort} />
-                      <th className="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 w-32">Tags</th>
+                      <th className="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500 w-32">Tags</th>
                       <SortableHeader col="createdAt" label="Created"  activeCol={sortCol} activeDir={sortDir} onClick={handleSort} width="w-28" />
                       <SortableHeader col="updatedAt" label="Modified" activeCol={sortCol} activeDir={sortDir} onClick={handleSort} width="w-28" />
                     </tr>
@@ -433,7 +433,7 @@ export function Layout() {
         {/* Vertical drag handle */}
         <div
           onMouseDown={e => onListMouseDown(e, 'y')}
-          className="h-1 flex-shrink-0 w-full bg-gray-200 hover:bg-blue-400
+          className="h-1 flex-shrink-0 w-full bg-zinc-200 hover:bg-indigo-400
                      cursor-row-resize transition-colors duration-150"
           title="Drag to resize panels"
         />
@@ -510,11 +510,11 @@ function SnoozedList({
 }) {
   if (loading) {
     return (
-      <div className="divide-y divide-gray-100">
+      <div className="divide-y divide-zinc-100">
         {[1, 2, 3].map(i => (
           <div key={i} className="px-4 py-3 animate-pulse">
-            <div className="h-3 bg-gray-200 rounded w-1/3 mb-2" />
-            <div className="h-3 bg-gray-100 rounded w-3/4" />
+            <div className="h-3 bg-zinc-200 rounded w-1/3 mb-2" />
+            <div className="h-3 bg-zinc-100 rounded w-3/4" />
           </div>
         ))}
       </div>
@@ -525,14 +525,14 @@ function SnoozedList({
     return (
       <div className="flex flex-col items-center justify-center h-full py-16 text-center">
         <span className="text-4xl mb-3">😴</span>
-        <p className="text-sm font-medium text-gray-600">Nothing snoozed</p>
-        <p className="text-xs text-gray-400 mt-1">Tasks you snooze will appear here.</p>
+        <p className="text-sm font-medium text-zinc-600">Nothing snoozed</p>
+        <p className="text-xs text-zinc-400 mt-1">Tasks you snooze will appear here.</p>
       </div>
     )
   }
 
   return (
-    <div className="divide-y divide-gray-100">
+    <div className="divide-y divide-zinc-100">
       {tasks.map(task => (
         <SnoozedListItem
           key={task.id}

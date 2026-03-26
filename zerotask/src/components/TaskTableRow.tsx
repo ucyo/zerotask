@@ -16,12 +16,12 @@ export function TaskTableRow({ task, selected, onSelect, onOpenTree }: Props) {
     <tr
       onClick={onSelect}
       className={`
-        cursor-pointer border-b border-gray-100 transition-colors duration-75
+        cursor-pointer border-b border-zinc-100 transition-colors duration-75
         ${selected
-          ? 'bg-blue-50'
+          ? 'bg-indigo-50'
           : overdue
             ? 'bg-red-50 hover:bg-red-100'
-            : 'hover:bg-gray-50'
+            : 'hover:bg-zinc-50'
         }
       `}
     >
@@ -29,22 +29,22 @@ export function TaskTableRow({ task, selected, onSelect, onOpenTree }: Props) {
       <td className="px-4 py-2.5 min-w-0">
         <div className="flex items-center gap-1.5 group/title">
           <p className={`text-sm font-medium truncate leading-snug flex-1
-            ${selected ? 'text-blue-900' : 'text-gray-800'}`}>
+            ${selected ? 'text-indigo-900' : 'text-zinc-800'}`}>
             {task.title}
           </p>
           {/* Thread button */}
           <button
             onClick={e => { e.stopPropagation(); onOpenTree() }}
             title="View task thread"
-            className="flex-shrink-0 bg-gray-100 text-gray-500 hover:bg-blue-100
-                       hover:text-blue-600 transition-colors duration-100
+            className="flex-shrink-0 bg-zinc-100 text-zinc-500 hover:bg-indigo-100
+                       hover:text-indigo-600 transition-colors duration-100
                        text-xs font-semibold leading-none px-2 py-1 rounded-full"
           >
             ↕
           </button>
         </div>
         {task.description && (
-          <p className="text-xs text-gray-400 truncate mt-0.5 leading-snug">
+          <p className="text-xs text-zinc-400 truncate mt-0.5 leading-snug">
             {task.description.slice(0, 80)}
           </p>
         )}
@@ -65,13 +65,13 @@ export function TaskTableRow({ task, selected, onSelect, onOpenTree }: Props) {
             ))}
           </div>
         ) : (
-          <span className="text-xs text-gray-200">—</span>
+          <span className="text-xs text-zinc-200">—</span>
         )}
       </td>
 
       {/* Created */}
       <td className="px-3 py-2.5 w-28 whitespace-nowrap">
-        <span className="text-xs text-gray-400 font-mono">
+        <span className="text-xs text-zinc-400 font-mono">
           {formatDate(task.createdAt)}
         </span>
       </td>
@@ -79,7 +79,7 @@ export function TaskTableRow({ task, selected, onSelect, onOpenTree }: Props) {
       {/* Modified */}
       <td className="px-3 py-2.5 w-28 whitespace-nowrap">
         <span className={`text-xs font-mono
-          ${selected ? 'text-blue-400' : 'text-gray-400'}`}>
+          ${selected ? 'text-indigo-400' : 'text-zinc-400'}`}>
           {formatDate(task.updatedAt)}
         </span>
       </td>

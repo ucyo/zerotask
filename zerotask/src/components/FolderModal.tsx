@@ -57,14 +57,14 @@ export function FolderModal({ folder, onSaved, onClose }: Props) {
 
       {/* Modal */}
       <div className="relative bg-white rounded-xl shadow-2xl w-full max-w-md mx-4 p-6">
-        <h2 className="text-base font-semibold text-gray-900 mb-5">
+        <h2 className="text-base font-semibold text-zinc-900 mb-5">
           {folder ? 'Edit folder' : 'New folder'}
         </h2>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Name */}
           <div>
-            <label className="block text-xs font-medium text-gray-500 mb-1">
+            <label className="block text-xs font-medium text-zinc-500 mb-1">
               Name <span className="text-red-400">*</span>
             </label>
             <input
@@ -74,15 +74,15 @@ export function FolderModal({ folder, onSaved, onClose }: Props) {
               onChange={e => setName(e.target.value)}
               placeholder="e.g. Work, Personal, Side project"
               maxLength={200}
-              className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2
-                         outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
-                         placeholder-gray-300"
+              className="w-full text-sm border border-zinc-200 rounded-lg px-3 py-2
+                         outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent
+                         placeholder-zinc-300"
             />
           </div>
 
           {/* Goal */}
           <div>
-            <label className="block text-xs font-medium text-gray-500 mb-1">
+            <label className="block text-xs font-medium text-zinc-500 mb-1">
               Goal <span className="text-red-400">*</span>
             </label>
             <textarea
@@ -91,9 +91,9 @@ export function FolderModal({ folder, onSaved, onClose }: Props) {
               placeholder="What are you trying to achieve with this folder?"
               rows={3}
               maxLength={1000}
-              className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2
-                         outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
-                         placeholder-gray-300 resize-none"
+              className="w-full text-sm border border-zinc-200 rounded-lg px-3 py-2
+                         outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent
+                         placeholder-zinc-300 resize-none"
             />
           </div>
 
@@ -105,16 +105,16 @@ export function FolderModal({ folder, onSaved, onClose }: Props) {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm text-gray-500 hover:text-gray-700
-                         rounded-lg hover:bg-gray-100 transition-colors"
+              className="px-4 py-2 text-sm text-zinc-500 hover:text-zinc-700
+                         rounded-lg hover:bg-zinc-100 transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving || !name.trim() || !goal.trim()}
-              className="px-4 py-2 text-sm font-medium text-white bg-blue-500
-                         hover:bg-blue-400 rounded-lg transition-colors disabled:opacity-50
+              className="px-4 py-2 text-sm font-medium text-white bg-indigo-500
+                         hover:bg-indigo-400 rounded-lg transition-colors disabled:opacity-50
                          disabled:cursor-not-allowed"
             >
               {saving ? 'Saving…' : folder ? 'Save' : 'Create'}

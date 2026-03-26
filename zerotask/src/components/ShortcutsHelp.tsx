@@ -57,11 +57,11 @@ export function ShortcutsHelp({ onClose }: Props) {
       <div className="bg-white rounded-xl shadow-xl w-full max-w-sm mx-4 overflow-hidden">
 
         {/* Header */}
-        <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-gray-700">Keyboard shortcuts</h2>
+        <div className="px-5 py-4 border-b border-zinc-100 flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-zinc-700">Keyboard shortcuts</h2>
           <button
             onClick={onClose}
-            className="text-gray-300 hover:text-gray-500 text-lg leading-none"
+            className="text-zinc-300 hover:text-zinc-500 text-lg leading-none"
           >
             ✕
           </button>
@@ -71,17 +71,17 @@ export function ShortcutsHelp({ onClose }: Props) {
         <div className="px-5 py-4 space-y-5">
           {GROUPS.map(group => (
             <div key={group.label}>
-              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide font-mono mb-2">
+              <p className="text-xs font-semibold text-zinc-400 uppercase tracking-wide font-mono mb-2">
                 {group.label}
               </p>
               <div className="space-y-1.5">
                 {group.shortcuts.map(({ key, description }) => (
                   <div key={key} className="flex items-center gap-3">
                     <kbd className="flex-shrink-0 w-8 text-center text-xs font-mono font-medium
-                                   bg-gray-100 text-gray-600 rounded px-1.5 py-1 border border-gray-200">
+                                   bg-zinc-100 text-zinc-600 rounded px-1.5 py-1 border border-zinc-200">
                       {key}
                     </kbd>
-                    <span className="text-sm text-gray-600">{description}</span>
+                    <span className="text-sm text-zinc-600">{description}</span>
                   </div>
                 ))}
               </div>

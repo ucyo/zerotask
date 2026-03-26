@@ -42,32 +42,32 @@ export function MoveFolderPopover({ taskId, onMoved, onClose }: Props) {
   return (
     <div
       ref={ref}
-      className="absolute top-full left-0 mt-1 z-20 w-52 bg-white border border-gray-200
+      className="absolute top-full left-0 mt-1 z-20 w-52 bg-white border border-zinc-200
                  rounded-lg shadow-lg overflow-hidden text-xs"
     >
       {loading ? (
-        <div className="px-3 py-2 text-gray-400">Loading…</div>
+        <div className="px-3 py-2 text-zinc-400">Loading…</div>
       ) : (
         <ul>
           {/* Inbox option */}
           <li>
             <button
               onMouseDown={e => { e.preventDefault(); void move(null) }}
-              className="w-full text-left px-3 py-2 hover:bg-blue-50 text-gray-700
-                         hover:text-blue-700 transition-colors flex items-center gap-2"
+              className="w-full text-left px-3 py-2 hover:bg-indigo-50 text-zinc-700
+                         hover:text-indigo-700 transition-colors flex items-center gap-2"
             >
               <span>📥</span> Inbox
             </button>
           </li>
           {folders.length > 0 && (
-            <li className="border-t border-gray-100" />
+            <li className="border-t border-zinc-100" />
           )}
           {folders.map(f => (
             <li key={f.id}>
               <button
                 onMouseDown={e => { e.preventDefault(); void move(f.id) }}
-                className="w-full text-left px-3 py-2 hover:bg-blue-50 text-gray-700
-                           hover:text-blue-700 transition-colors flex items-center gap-2"
+                className="w-full text-left px-3 py-2 hover:bg-indigo-50 text-zinc-700
+                           hover:text-indigo-700 transition-colors flex items-center gap-2"
               >
                 <span>📁</span>
                 <span className="truncate">{f.name}</span>
@@ -75,7 +75,7 @@ export function MoveFolderPopover({ taskId, onMoved, onClose }: Props) {
             </li>
           ))}
           {folders.length === 0 && (
-            <li className="px-3 py-2 text-gray-400 italic">No folders yet</li>
+            <li className="px-3 py-2 text-zinc-400 italic">No folders yet</li>
           )}
         </ul>
       )}

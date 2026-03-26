@@ -32,6 +32,7 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 | M10 | Folders | Flat folders with a goal string; tasks move from inbox into folders |
 | M11 | Folder Graph View | Git-branch-style graph view of tasks within a folder, toggleable with table view |
 | M12 | Next View | Cross-folder view showing the next undone task per branch across all folders |
+| M13 | UI Polish & Visual Design | Comprehensive visual overhaul based on Refactoring UI principles: color system, typography hierarchy, depth/shadows, iconography, empty states, mobile layout |
 
 ---
 
@@ -381,4 +382,62 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 - [x] Create `src/components/NextTable.tsx` — table with columns: Title+snippet, Folder, Tags, Modified; folder name shown as a badge in the Folder column
 - [x] Wire task selection in `NextTable` to open task detail pane as normal
 - [x] Update page title for next view: `"ZeroTask — Next"`
+<!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
+
+---
+
+### M13 - UI Polish & Visual Design
+
+> **Architecture Note:** Pure frontend changes — no API, service, or contract modifications. All changes are in `src/components/`, `src/app/globals.css`, and Tailwind class usage. The goal is to apply Refactoring UI principles throughout: establish a deliberate color system, create clear visual hierarchy, add depth via shadows, replace emoji with SVG icons, design proper empty states, and make the layout responsive on mobile. Sub-milestones are ordered from foundational (color tokens) to surface (polish) to structural (mobile layout).
+
+#### M13.1 - Color system & design tokens
+- [x] Choose and apply a distinctive primary color to replace the generic `blue-500` — recommended: indigo `#6366f1` (hsl 239°, 84%, 67%) for a warmer feel, or teal `#0d9488` (hsl 173°, 80%, 32%) for a cooler feel; update all uses of `blue-500`/`blue-600` throughout components
+- [x] Give the sidebar background a subtle tint to distinguish it from generic dark grey — recommended warm: `#16151a` (hsl 270°, 7%, 9%) or cool: `#0f172a` (slate-900); currently pure `gray-900` with no character
+- [x] Establish a consistent grey temperature: either warm (add a hint of orange/yellow saturation) or cool (add blue saturation) across all grey text and background tokens — greys must share the same hue throughout, not mix warm and cool arbitrarily
+- [x] Unify tag chip colors — all user-defined tags use one consistent chip style (e.g. violet-100 bg / violet-700 text throughout); reserve visually distinct chip colors only for system-level states if any exist; remove the current inconsistency where some tags appear indigo and others violet for no semantic reason
+<!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
+
+#### M13.2 - Typography & visual hierarchy
+- [ ] Raise task title font-weight to `font-semibold` (600) in `TaskTableRow.tsx` — creates a clear title vs. description-snippet distinction; currently both render at weight 400 making rows hard to scan
+- [ ] Raise page section headings ("INBOX", "SNOOZED", "DONE", etc.) from 14px to 18–20px (`text-lg` or `text-xl`) in `Layout.tsx` — currently the heading is the same size as a table column header
+- [ ] Add `tracking-wide` (letter-spacing) to page section headings and the "INBOX"-style labels — complements the uppercase/small-caps treatment and makes them feel deliberate rather than accidental
+<!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
+
+#### M13.3 - Depth & elevation system
+- [ ] Define a 5-level shadow scale in `globals.css` as CSS custom properties: `--shadow-1` through `--shadow-5` — from a tiny 1px button shadow to a large modal shadow; document what each level is for (1=buttons, 2=hover/active rows, 3=dropdowns/popovers, 4=panels, 5=modals)
+- [ ] Apply `--shadow-1` to the "New task" primary button — it currently has zero elevation and feels unclickable
+- [ ] Apply a subtle right-edge shadow or border to the sidebar to visually separate it from the content area — currently the division relies entirely on background color with no depth cue
+- [ ] Apply `--shadow-3` to all popover and dropdown components (`SnoozePopover.tsx`, `MoveFolderPopover.tsx`, tag autocomplete dropdown in `TaskDetail.tsx`) — they currently have no elevation and blend into the page
+<!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
+
+#### M13.4 - Layout, spacing & component polish
+- [ ] Add `8px` extra top-margin (or a faint 1px separator line) above "FOLDERS" and "TAGS" section labels in `Sidebar.tsx` — currently the spacing between the nav items above and the section label below is ambiguous; the label should clearly belong to what follows it
+- [ ] Style "New folder" button as a secondary/ghost action in `Sidebar.tsx` — transparent background, subtle border (`border border-white/15`), white text — so it no longer visually competes with the solid primary "New task" button
+- [ ] Add a `4px` left accent border in amber/orange to the snooze resurface notification banner in `Layout.tsx` — `border-l-4 border-amber-600`; makes the notification feel intentional rather than just a colored box
+- [ ] Add a `3px` left accent border in the primary color to the active nav item in `Sidebar.tsx` — use a transparent `3px` border on inactive items to prevent layout shift; currently active state uses only a slightly lighter background with no directional cue
+- [ ] Split the "ZeroTask" wordmark into two colors in `Sidebar.tsx` — "Zero" in white, "Task" in the primary color — simple brand identity that requires one line of CSS
+- [ ] Add `transition-colors duration-150` to all task table rows in `TaskTableRow.tsx` — hover and selection state currently snaps with no animation, making interactions feel abrupt
+<!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
+
+#### M13.5 - Iconography
+- [ ] Install a consistent SVG icon library — recommended: `lucide-react` (already commonly used with Tailwind; tree-shakeable; consistent 24px / 1.5px stroke weight)
+- [ ] Replace all emoji icons in `Sidebar.tsx` navigation with Lucide SVG icons — Inbox → `Inbox`, Snoozed → `Clock`, Done → `CheckCircle`, Next → `Zap`, Folders section → `Folder`, Tags section → `Tag`
+- [ ] Replace the ✏️ emoji in the "New task" button with a Lucide `PenLine` icon
+- [ ] Replace the 📁 emoji in the "New folder" button with a Lucide `FolderPlus` icon
+- [ ] Replace the action button emojis in `TaskActions.tsx` (Done, Snooze, Move, Follow-up) with matching Lucide icons
+- [ ] Replace the folder 📁, pencil ✏, trash 🗑 emoji used inline in folder rows in `Sidebar.tsx` with Lucide `Folder`, `Pencil`, `Trash2` icons — ensures consistent sizing and color control
+<!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
+
+#### M13.6 - Empty states
+- [ ] Redesign the right detail panel empty state in `Layout.tsx` / `TaskDetail.tsx` — replace the two lines of near-invisible grey text ("No task selected / Click a task to view details") with: a centered Lucide icon (e.g. `ClipboardList`) at 48px in a muted color, a slightly larger heading ("Nothing selected"), a softer subline ("Pick a task from the list, or press `c` to create one"), all at a visible but non-competing grey
+- [ ] Verify the existing inbox empty state ("Inbox zero 🎉" in `TaskTable.tsx`) is styled consistently with the new empty state language and icon approach — update if it looks out of place after M13.1–M13.5 changes
+<!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
+
+#### M13.7 - Mobile responsive layout
+- [ ] Add a hamburger/menu button to the top of the main content area visible only on viewports below `md` (768px) — clicking it toggles the sidebar open/closed as an overlay or slide-in drawer
+- [ ] Hide the sidebar by default on mobile (`hidden md:flex` on the sidebar container) — on mobile, the sidebar must not share horizontal space with the task list
+- [ ] Make the task list full-width on mobile — on `md:` and above, restore the three-panel layout; below `md:`, the task list occupies the full viewport width
+- [ ] Implement mobile navigation between list and detail: tapping a task row on mobile navigates to a full-screen detail view; a back button/chevron returns to the list — the detail panel must not attempt to coexist with the list on narrow screens
+- [ ] Ensure the sidebar can be dismissed on mobile by tapping the overlay backdrop or pressing Escape
+- [ ] Verify tag chips, action buttons, and form inputs all have touch targets of at least 44px height on mobile
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->

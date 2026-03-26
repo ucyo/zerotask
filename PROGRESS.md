@@ -71,7 +71,7 @@
 
 ## Completed: M9 - Tag System Overhaul ✅
 
-## Current: M10 - Folders
+## Current: M13 - UI Polish & Visual Design
 
 **All milestones M0–M12 complete ✅**
 
@@ -106,6 +106,21 @@
   - Gates: ✅ static | ✅ contract | ✅ integration (116/116 pass)
 - [x] M12.2: completed — ⚡ Next sidebar nav, NextTable (Title/depth/Folder/Tags/Modified), Layout 'next' view with refreshNext(), page title
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (116/116 pass)
+
+---
+
+## Planned: M13 - UI Polish & Visual Design
+
+- [x] M13.1: Color system & design tokens — indigo-500 primary, warm dark sidebar (#16151a), zinc grey scale, violet tag chips consistent
+  - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (116/116 pass)
+- [ ] M13.2: Typography & visual hierarchy — task title weight, page heading size, letter-spacing
+- [ ] M13.3: Depth & elevation system — 5-level shadow scale, button/sidebar/popover shadows
+- [ ] M13.4: Layout, spacing & component polish — sidebar section separation, ghost "New folder" button, accent borders, wordmark, row transitions
+- [ ] M13.5: Iconography — install lucide-react, replace all emoji icons with SVG throughout
+- [ ] M13.6: Empty states — right panel empty state redesign, inbox empty state consistency check
+- [ ] M13.7: Mobile responsive layout — hamburger menu, full-width task list, list↔detail navigation on mobile
+
+Source: Refactoring UI audit — 17 suggestions covering color, hierarchy, depth, icons, empty states, and mobile layout.
 
 ---
 

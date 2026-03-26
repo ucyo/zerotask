@@ -36,10 +36,10 @@ export function SnoozePopover({ onSnooze, onClose, modal = false }: Props) {
       ref={ref}
       className={modal
         ? 'bg-white rounded-xl shadow-xl p-4 w-64 text-sm'
-        : 'absolute top-full mt-1 left-0 z-50 bg-white border border-gray-200 rounded-lg shadow-lg p-3 w-52 text-sm'
+        : 'absolute top-full mt-1 left-0 z-50 bg-white border border-zinc-200 rounded-lg shadow-lg p-3 w-52 text-sm'
       }
     >
-      <p className="text-xs text-gray-400 font-mono uppercase tracking-wide mb-2">
+      <p className="text-xs text-zinc-400 font-mono uppercase tracking-wide mb-2">
         Snooze until…
       </p>
 
@@ -50,21 +50,21 @@ export function SnoozePopover({ onSnooze, onClose, modal = false }: Props) {
         <QuickOption label="Next week"    onClick={() => pick(daysFromNow(7))} />
       </div>
 
-      <div className="mt-3 pt-3 border-t border-gray-100">
-        <label className="text-xs text-gray-400 block mb-1">Custom date</label>
+      <div className="mt-3 pt-3 border-t border-zinc-100">
+        <label className="text-xs text-zinc-400 block mb-1">Custom date</label>
         <div className="flex gap-1">
           <input
             type="date"
             value={custom}
             onChange={e => setCustom(e.target.value)}
             min={new Date().toISOString().split('T')[0]}
-            className="flex-1 text-xs border border-gray-200 rounded px-2 py-1 outline-none"
+            className="flex-1 text-xs border border-zinc-200 rounded px-2 py-1 outline-none"
           />
           <button
             onClick={() => { if (custom) pick(new Date(custom)) }}
             disabled={!custom}
-            className="text-xs bg-gray-800 text-white rounded px-2 py-1
-                       disabled:opacity-30 hover:bg-gray-700 transition-colors"
+            className="text-xs bg-zinc-800 text-white rounded px-2 py-1
+                       disabled:opacity-30 hover:bg-zinc-700 transition-colors"
           >
             Set
           </button>
@@ -91,8 +91,8 @@ function QuickOption({ label, onClick }: { label: string; onClick: () => void })
   return (
     <button
       onClick={onClick}
-      className="w-full text-left px-2 py-1.5 rounded text-gray-700 text-sm
-                 hover:bg-gray-50 transition-colors"
+      className="w-full text-left px-2 py-1.5 rounded text-zinc-700 text-sm
+                 hover:bg-zinc-50 transition-colors"
     >
       {label}
     </button>

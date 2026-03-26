@@ -25,14 +25,14 @@ function RootNode({ data }: NodeProps) {
   const d = data as RootNodeData
   return (
     <div
-      className="w-[280px] rounded-xl bg-blue-600 text-white shadow-lg px-4 py-3
-                 border-2 border-blue-400 select-none"
+      className="w-[280px] rounded-xl bg-indigo-600 text-white shadow-lg px-4 py-3
+                 border-2 border-indigo-400 select-none"
     >
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-blue-200 mb-0.5">
+      <p className="text-[10px] font-semibold uppercase tracking-widest text-indigo-200 mb-0.5">
         {d.name}
       </p>
       <p className="text-sm font-medium leading-snug line-clamp-2">{d.label}</p>
-      <Handle type="source" position={Position.Bottom} className="!bg-blue-300" />
+      <Handle type="source" position={Position.Bottom} className="!bg-indigo-300" />
     </div>
   )
 }
@@ -50,8 +50,8 @@ function TaskNode({ data }: NodeProps) {
         w-[220px] rounded-lg px-3 py-2.5 shadow-sm border select-none
         transition-colors duration-75
         ${done
-          ? 'bg-gray-50 border-gray-200 text-gray-400'
-          : 'bg-white border-gray-200 text-gray-800 hover:border-blue-300 hover:shadow-md'
+          ? 'bg-zinc-50 border-zinc-200 text-zinc-400'
+          : 'bg-white border-zinc-200 text-zinc-800 hover:border-indigo-300 hover:shadow-md'
         }
       `}
     >
@@ -59,7 +59,7 @@ function TaskNode({ data }: NodeProps) {
       <div className="flex items-start gap-1.5">
         {done && <span className="text-green-400 text-xs mt-0.5 flex-shrink-0">✓</span>}
         <p className={`text-xs font-medium leading-snug line-clamp-2
-          ${done ? 'line-through text-gray-400' : 'text-gray-800'}`}>
+          ${done ? 'line-through text-zinc-400' : 'text-zinc-800'}`}>
           {task.title}
         </p>
       </div>
@@ -70,7 +70,7 @@ function TaskNode({ data }: NodeProps) {
               key={tag}
               className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium
                 ${done
-                  ? 'bg-gray-100 text-gray-400'
+                  ? 'bg-zinc-100 text-zinc-400'
                   : 'bg-violet-100 text-violet-700'
                 }`}
             >
@@ -104,7 +104,7 @@ export function FolderGraph({ tasks, folder, onSelect }: Props) {
     return (
       <div className="flex flex-col items-center justify-center h-full py-16 text-center">
         <span className="text-4xl mb-3">📭</span>
-        <p className="text-sm text-gray-400">No tasks in this folder yet.</p>
+        <p className="text-sm text-zinc-400">No tasks in this folder yet.</p>
       </div>
     )
   }

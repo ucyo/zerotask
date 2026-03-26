@@ -43,12 +43,12 @@ export function Sidebar({
   onCompose,
 }: Props) {
   return (
-    <aside className="flex flex-col w-full h-full bg-gray-900 text-gray-300 flex-shrink-0 select-none">
+    <aside className="flex flex-col w-full h-full bg-[#16151a] text-[#c4bfd4] flex-shrink-0 select-none">
 
       {/* App name */}
-      <div className="px-4 py-4 border-b border-gray-700">
-        <span className="text-white font-semibold tracking-wide text-sm font-mono">
-          ZeroTask
+      <div className="px-4 py-4 border-b border-[#2a2736]">
+        <span className="text-sm font-semibold tracking-wide font-mono">
+          <span className="text-white">Zero</span><span className="text-indigo-400">Task</span>
         </span>
       </div>
 
@@ -57,7 +57,7 @@ export function Sidebar({
         <button
           onClick={onCompose}
           className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-md
-                     bg-blue-500 hover:bg-blue-400 text-white text-sm font-medium
+                     bg-indigo-500 hover:bg-indigo-400 text-white text-sm font-medium
                      transition-colors duration-75"
         >
           <span className="text-base leading-none">✏</span>
@@ -66,7 +66,7 @@ export function Sidebar({
         <button
           onClick={onFolderCreate}
           className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-md
-                     border border-gray-700 text-gray-400 hover:bg-gray-800 hover:text-gray-200
+                     border border-[#2a2736] text-[#9d98ae] hover:bg-[#211f28] hover:text-[#c4bfd4]
                      text-sm font-medium transition-colors duration-75"
         >
           <span className="text-xs leading-none">📁</span>
@@ -106,8 +106,8 @@ export function Sidebar({
         {/* Folders section */}
         {folders.length > 0 && (
           <>
-            <div className="pt-3 pb-1 px-3">
-              <span className="text-xs font-semibold uppercase tracking-wider text-gray-600">
+            <div className="pt-4 pb-1 px-3">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#6b6480]">
                 Folders
               </span>
             </div>
@@ -129,8 +129,8 @@ export function Sidebar({
         {/* Tags section */}
         {tags.length > 0 && (
           <>
-            <div className="pt-3 pb-1 px-3">
-              <span className="text-xs font-semibold uppercase tracking-wider text-gray-600">
+            <div className="pt-4 pb-1 px-3">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#6b6480]">
                 Tags
               </span>
             </div>
@@ -148,9 +148,9 @@ export function Sidebar({
       </nav>
 
       {/* Footer hint */}
-      <div className="px-4 py-3 border-t border-gray-700 text-xs text-gray-500 font-mono">
-        Press <kbd className="bg-gray-700 text-gray-300 rounded px-1">c</kbd> to compose
-        · <kbd className="bg-gray-700 text-gray-300 rounded px-1">?</kbd> for help
+      <div className="px-4 py-3 border-t border-[#2a2736] text-xs text-[#6b6480] font-mono">
+        Press <kbd className="bg-[#2e2b38] text-[#c4bfd4] rounded px-1">c</kbd> to compose
+        · <kbd className="bg-[#2e2b38] text-[#c4bfd4] rounded px-1">?</kbd> for help
       </div>
     </aside>
   )
@@ -178,8 +178,8 @@ function NavItem({
         w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm text-left
         transition-colors duration-75
         ${active
-          ? 'bg-gray-700 text-white'
-          : 'text-gray-400 hover:bg-gray-800 hover:text-gray-200'
+          ? 'bg-[#2e2b38] text-white'
+          : 'text-[#9d98ae] hover:bg-[#211f28] hover:text-[#c4bfd4]'
         }
       `}
     >
@@ -188,7 +188,7 @@ function NavItem({
       {count > 0 && (
         <span className={`
           text-xs font-semibold rounded-full px-2 py-0.5 leading-none flex-shrink-0
-          ${active ? 'bg-blue-500 text-white' : 'bg-gray-700 text-gray-300'}
+          ${active ? 'bg-indigo-500 text-white' : 'bg-[#2e2b38] text-[#9d98ae]'}
         `}>
           {count}
         </span>
@@ -224,8 +224,8 @@ function FolderNavItem({
         ${confirmingDelete
           ? 'bg-red-900/40 text-red-300'
           : active
-            ? 'bg-gray-700 text-white'
-            : 'text-gray-400 hover:bg-gray-800 hover:text-gray-200'
+            ? 'bg-[#2e2b38] text-white'
+            : 'text-[#9d98ae] hover:bg-[#211f28] hover:text-[#c4bfd4]'
         }
       `}
       onClick={onClick}
@@ -266,7 +266,7 @@ function FolderNavItem({
       {!confirmingDelete && count > 0 && (
         <span className={`
           text-xs font-semibold rounded-full px-1.5 py-0.5 leading-none flex-shrink-0
-          ${active ? 'bg-blue-500 text-white' : 'bg-gray-700 text-gray-300'}
+          ${active ? 'bg-indigo-500 text-white' : 'bg-[#2e2b38] text-[#9d98ae]'}
         `}>
           {count}
         </span>

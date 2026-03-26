@@ -17,17 +17,17 @@ type Props = {
 }
 
 const DEFAULT_HEADER = (
-  <tr className="border-b border-gray-200 bg-white">
-    <th className="px-4 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">
+  <tr className="border-b border-zinc-200 bg-white">
+    <th className="px-4 py-2 text-left text-xs font-semibold text-zinc-500 uppercase tracking-wide">
       Title
     </th>
-    <th className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide w-24">
+    <th className="px-3 py-2 text-left text-xs font-semibold text-zinc-500 uppercase tracking-wide w-24">
       Tag
     </th>
-    <th className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide w-28">
+    <th className="px-3 py-2 text-left text-xs font-semibold text-zinc-500 uppercase tracking-wide w-28">
       Created
     </th>
-    <th className="px-3 py-2 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide w-28">
+    <th className="px-3 py-2 text-left text-xs font-semibold text-zinc-500 uppercase tracking-wide w-28">
       Modified
     </th>
   </tr>
@@ -40,15 +40,15 @@ export function TaskTable({
   // ── Loading ───────────────────────────────────────────────────────────────
   if (loading) {
     return (
-      <div className="divide-y divide-gray-100">
+      <div className="divide-y divide-zinc-100">
         {[1, 2, 3].map(i => (
           <div key={i} className="px-4 py-3 animate-pulse flex gap-4">
             <div className="flex-1">
-              <div className="h-3 bg-gray-200 rounded w-3/4 mb-1.5" />
-              <div className="h-2 bg-gray-100 rounded w-1/2" />
+              <div className="h-3 bg-zinc-200 rounded w-3/4 mb-1.5" />
+              <div className="h-2 bg-zinc-100 rounded w-1/2" />
             </div>
-            <div className="h-3 bg-gray-100 rounded w-16 mt-0.5" />
-            <div className="h-3 bg-gray-100 rounded w-16 mt-0.5" />
+            <div className="h-3 bg-zinc-100 rounded w-16 mt-0.5" />
+            <div className="h-3 bg-zinc-100 rounded w-16 mt-0.5" />
           </div>
         ))}
       </div>
@@ -67,13 +67,13 @@ export function TaskTable({
         {view === 'inbox' ? (
           <>
             <span className="text-4xl mb-3">🎉</span>
-            <p className="text-sm font-medium text-gray-600">Inbox zero</p>
-            <p className="text-xs text-gray-400 mt-1">Nothing left to process.</p>
+            <p className="text-sm font-medium text-zinc-600">Inbox zero</p>
+            <p className="text-xs text-zinc-400 mt-1">Nothing left to process.</p>
           </>
         ) : (
           <>
             <span className="text-4xl mb-3">📭</span>
-            <p className="text-sm text-gray-400">Nothing done yet.</p>
+            <p className="text-sm text-zinc-400">Nothing done yet.</p>
           </>
         )}
       </div>

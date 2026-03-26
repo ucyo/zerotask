@@ -18,17 +18,17 @@ export function TaskListItem({ task, selected, onSelect }: Props) {
       className={`
         px-4 py-3 cursor-pointer border-l-2 transition-colors duration-75
         ${selected
-          ? 'bg-blue-50 border-blue-500'
+          ? 'bg-indigo-50 border-indigo-500'
           : overdue
             ? 'bg-red-50 border-red-300 hover:bg-red-100'
-            : 'border-transparent hover:bg-gray-50'
+            : 'border-transparent hover:bg-zinc-50'
         }
       `}
     >
       {/* Title row */}
       <div className="flex items-start gap-2">
         <p className={`flex-1 text-sm font-medium truncate leading-snug
-          ${selected ? 'text-blue-900' : 'text-gray-800'}`}>
+          ${selected ? 'text-indigo-900' : 'text-zinc-800'}`}>
           {task.title}
         </p>
 
@@ -46,7 +46,7 @@ export function TaskListItem({ task, selected, onSelect }: Props) {
 
       {/* Description snippet */}
       {task.description && (
-        <p className="text-xs text-gray-400 truncate mt-0.5 leading-snug">
+        <p className="text-xs text-zinc-400 truncate mt-0.5 leading-snug">
           {task.description.slice(0, 80)}
         </p>
       )}
@@ -54,7 +54,7 @@ export function TaskListItem({ task, selected, onSelect }: Props) {
       {/* Due date */}
       {dueLbl && (
         <p className={`text-xs mt-1 font-mono leading-none
-          ${overdue ? 'text-red-500 font-semibold' : 'text-gray-400'}`}>
+          ${overdue ? 'text-red-500 font-semibold' : 'text-zinc-400'}`}>
           {overdue ? '⚠ ' : ''}{dueLbl}
         </p>
       )}

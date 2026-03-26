@@ -142,7 +142,7 @@ export function TaskDetail({ task, onUpdate, onDone }: Props) {
             done
           </span>
         )}
-        <span className="ml-auto text-xs font-mono text-gray-300">
+        <span className="ml-auto text-xs font-mono text-zinc-300">
           {saveState === 'saving' && 'Saving…'}
           {saveState === 'saved'  && '✓ Saved'}
           {saveState === 'error'  && '⚠ Error saving'}
@@ -156,8 +156,8 @@ export function TaskDetail({ task, onUpdate, onDone }: Props) {
         onChange={e => setTitle(e.target.value)}
         onBlur={handleTitleBlur}
         placeholder="Task title"
-        className="w-full text-xl font-semibold text-gray-900 bg-transparent border-0
-                   outline-none focus:ring-0 placeholder-gray-300 mb-4 leading-snug"
+        className="w-full text-xl font-semibold text-zinc-900 bg-transparent border-0
+                   outline-none focus:ring-0 placeholder-zinc-300 mb-4 leading-snug"
       />
 
       {/* ── Description ───────────────────────────────── */}
@@ -167,16 +167,16 @@ export function TaskDetail({ task, onUpdate, onDone }: Props) {
         onBlur={handleDescriptionBlur}
         placeholder="Add notes…"
         rows={6}
-        className="w-full text-sm text-gray-600 bg-transparent border-0 outline-none
-                   focus:ring-0 placeholder-gray-300 resize-none leading-relaxed mb-4"
+        className="w-full text-sm text-zinc-600 bg-transparent border-0 outline-none
+                   focus:ring-0 placeholder-zinc-300 resize-none leading-relaxed mb-4"
       />
 
       {/* ── Metadata ──────────────────────────────────── */}
-      <div className="space-y-3 border-t border-gray-100 pt-4">
+      <div className="space-y-3 border-t border-zinc-100 pt-4">
 
         {/* Tags */}
         <div className="flex items-start gap-3">
-          <span className="text-xs text-gray-400 font-mono uppercase tracking-wide w-20 pt-1">
+          <span className="text-xs text-zinc-400 font-mono uppercase tracking-wide w-20 pt-1">
             Tags
           </span>
 
@@ -215,21 +215,21 @@ export function TaskDetail({ task, onUpdate, onDone }: Props) {
                 onBlur={() => setTimeout(() => setShowSuggest(false), 150)}
                 onKeyDown={handleTagKeyDown}
                 placeholder={task.tags.length === 0 ? 'Add tag…' : ''}
-                className="flex-1 min-w-[80px] text-xs text-gray-600 bg-transparent
-                           border-0 outline-none focus:ring-0 placeholder-gray-300"
+                className="flex-1 min-w-[80px] text-xs text-zinc-600 bg-transparent
+                           border-0 outline-none focus:ring-0 placeholder-zinc-300"
               />
             </div>
 
             {/* Autocomplete dropdown */}
             {showSuggest && suggestions.length > 0 && (
-              <ul className="absolute z-10 left-0 mt-1 w-48 bg-white border border-gray-200
+              <ul className="absolute z-10 left-0 mt-1 w-48 bg-white border border-zinc-200
                              rounded-lg shadow-lg overflow-hidden text-xs">
                 {suggestions.map(s => (
                   <li key={s}>
                     <button
                       onMouseDown={e => { e.preventDefault(); void addTag(s) }}
                       className="w-full text-left px-3 py-1.5 hover:bg-violet-50
-                                 text-gray-700 hover:text-violet-700 transition-colors"
+                                 text-zinc-700 hover:text-violet-700 transition-colors"
                     >
                       {s}
                     </button>
@@ -242,20 +242,20 @@ export function TaskDetail({ task, onUpdate, onDone }: Props) {
 
         {/* Due date */}
         <div className="flex items-center gap-3">
-          <span className="text-xs text-gray-400 font-mono uppercase tracking-wide w-20">
+          <span className="text-xs text-zinc-400 font-mono uppercase tracking-wide w-20">
             Due date
           </span>
           <input
             type="date"
             value={dueDate}
             onChange={e => handleDueDateChange(e.target.value)}
-            className="text-sm text-gray-700 bg-transparent border-0 outline-none
+            className="text-sm text-zinc-700 bg-transparent border-0 outline-none
                        focus:ring-0 cursor-pointer"
           />
           {dueDate && (
             <button
               onClick={() => handleDueDateChange('')}
-              className="text-xs text-gray-300 hover:text-gray-500 transition-colors"
+              className="text-xs text-zinc-300 hover:text-zinc-500 transition-colors"
               title="Clear due date"
             >
               ✕
@@ -266,10 +266,10 @@ export function TaskDetail({ task, onUpdate, onDone }: Props) {
         {/* Snooze info */}
         {task.snoozeUntil && new Date(task.snoozeUntil) > new Date() && (
           <div className="flex items-center gap-3">
-            <span className="text-xs text-gray-400 font-mono uppercase tracking-wide w-20">
+            <span className="text-xs text-zinc-400 font-mono uppercase tracking-wide w-20">
               Snoozed
             </span>
-            <span className="text-sm text-gray-500 flex items-center gap-1">
+            <span className="text-sm text-zinc-500 flex items-center gap-1">
               🕐 Until {new Date(task.snoozeUntil).toLocaleDateString('en-GB', {
                 day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
               })}
@@ -279,23 +279,23 @@ export function TaskDetail({ task, onUpdate, onDone }: Props) {
 
         {/* Folder */}
         <div className="flex items-center gap-3">
-          <span className="text-xs text-gray-400 font-mono uppercase tracking-wide w-20">
+          <span className="text-xs text-zinc-400 font-mono uppercase tracking-wide w-20">
             Folder
           </span>
-          <span className="text-xs text-gray-500 flex items-center gap-1">
+          <span className="text-xs text-zinc-500 flex items-center gap-1">
             {currentFolder
               ? <><span>📁</span>{currentFolder.name}</>
-              : <span className="text-gray-300">Inbox</span>
+              : <span className="text-zinc-300">Inbox</span>
             }
           </span>
         </div>
 
         {/* Created */}
         <div className="flex items-center gap-3 pt-1">
-          <span className="text-xs text-gray-300 font-mono uppercase tracking-wide w-20">
+          <span className="text-xs text-zinc-300 font-mono uppercase tracking-wide w-20">
             Created
           </span>
-          <span className="text-xs text-gray-300 font-mono">
+          <span className="text-xs text-zinc-300 font-mono">
             {new Date(task.createdAt).toLocaleDateString('en-GB', {
               day: 'numeric', month: 'short', year: 'numeric',
             })}
@@ -311,8 +311,8 @@ export function TaskDetail({ task, onUpdate, onDone }: Props) {
 export function TaskDetailEmpty() {
   return (
     <div className="h-full flex flex-col items-center justify-center gap-2 text-center">
-      <p className="text-gray-300 text-sm select-none">No task selected</p>
-      <p className="text-gray-200 text-xs select-none">Click a task to view details</p>
+      <p className="text-zinc-300 text-sm select-none">No task selected</p>
+      <p className="text-zinc-200 text-xs select-none">Click a task to view details</p>
     </div>
   )
 }
