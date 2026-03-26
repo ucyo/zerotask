@@ -70,14 +70,14 @@ export function TaskTableRow({ task, selected, onSelect, onOpenTree }: Props) {
       </td>
 
       {/* Created — hidden on mobile */}
-      <td className="hidden md:table-cell px-3 py-2.5 w-28 whitespace-nowrap">
+      <td className="hidden md:table-cell px-3 py-3 w-32 whitespace-nowrap">
         <span className="text-xs text-zinc-400 font-mono">
           {formatDate(task.createdAt)}
         </span>
       </td>
 
       {/* Modified */}
-      <td className="px-3 py-2.5 w-28 whitespace-nowrap">
+      <td className="px-3 py-3 w-32 whitespace-nowrap">
         <span className={`text-xs font-mono
           ${selected ? 'text-indigo-400' : 'text-zinc-400'}`}>
           {formatDate(task.updatedAt)}

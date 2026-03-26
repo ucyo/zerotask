@@ -56,7 +56,7 @@ export function NextTable({ items, selectedId, onSelect, loading }: Props) {
             <th className="px-3 py-2 text-left text-xs font-semibold text-zinc-500 uppercase tracking-wide w-28">
               Tags
             </th>
-            <th className="px-3 py-2 text-left text-xs font-semibold text-zinc-500 uppercase tracking-wide w-28">
+            <th className="px-3 py-2 text-left text-xs font-semibold text-zinc-500 uppercase tracking-wide w-32">
               Modified
             </th>
           </tr>
@@ -129,7 +129,7 @@ export function NextTable({ items, selectedId, onSelect, loading }: Props) {
                 </td>
 
                 {/* Modified */}
-                <td className="px-3 py-2.5 w-28 whitespace-nowrap">
+                <td className="px-3 py-3 w-32 whitespace-nowrap">
                   <span className={`text-xs font-mono
                     ${selected ? 'text-indigo-400' : 'text-zinc-400'}`}>
                     {formatDate(task.updatedAt)}

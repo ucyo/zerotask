@@ -497,8 +497,8 @@ export function Layout() {
                     <tr className="border-b border-zinc-200 bg-white">
                       <SortableHeader col="title"     label="Title"    activeCol={sortCol} activeDir={sortDir} onClick={handleSort} />
                       <th className="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500 w-32">Tags</th>
-                      <SortableHeader col="createdAt" label="Created"  activeCol={sortCol} activeDir={sortDir} onClick={handleSort} width="hidden md:table-cell w-28" />
-                      <SortableHeader col="updatedAt" label="Modified" activeCol={sortCol} activeDir={sortDir} onClick={handleSort} width="w-28" />
+                      <SortableHeader col="createdAt" label="Created"  activeCol={sortCol} activeDir={sortDir} onClick={handleSort} width="hidden md:table-cell w-32" />
+                      <SortableHeader col="updatedAt" label="Modified" activeCol={sortCol} activeDir={sortDir} onClick={handleSort} width="w-32" />
                     </tr>
                   )}
                 />
