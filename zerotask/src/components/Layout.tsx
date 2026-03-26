@@ -367,68 +367,67 @@ export function Layout() {
       {/* ── Right side ───────────────────────────────── */}
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
 
+        {/* Header — always visible so the back button is reachable on mobile */}
+        <div className="px-4 py-3 border-b border-zinc-200 flex items-center gap-2 flex-shrink-0">
+          {/* Mobile: back button when task selected */}
+          {selectedTask ? (
+            <button
+              onClick={() => setSelectedTask(null)}
+              className="md:hidden flex items-center gap-1 text-indigo-500 hover:text-indigo-700
+                         text-sm font-medium mr-1"
+            >
+              <ChevronLeft size={18} />
+            </button>
+          ) : (
+            /* Mobile: hamburger when no task selected */
+            <button
+              onClick={() => setSidebarOpen(true)}
+              className="md:hidden flex items-center justify-center w-8 h-8 rounded-md
+                         text-zinc-500 hover:bg-zinc-100 transition-colors mr-1"
+            >
+              <Menu size={18} />
+            </button>
+          )}
+          <h2 className="text-xl font-semibold text-zinc-800 tracking-tight truncate">
+            {selectedTask && isMobileLayout ? selectedTask.title : viewHeading}
+          </h2>
+          <span className={`ml-1 text-xs text-zinc-400 font-mono transition-opacity duration-200 flex-shrink-0
+                           ${current.loading ? 'opacity-100' : 'opacity-0'}`}>
+            ↻
+          </span>
+          {/* Table / Graph toggle — folder view only, hidden on mobile when task is open */}
+          {view === 'folder' && !selectedTask && (
+            <div className="ml-auto flex items-center rounded-md border border-zinc-200 overflow-hidden text-xs flex-shrink-0">
+              <button
+                onClick={() => setFolderView('table')}
+                className={`flex items-center gap-1 px-3 py-1.5 font-medium transition-colors ${
+                  folderView === 'table'
+                    ? 'bg-zinc-800 text-white'
+                    : 'text-zinc-500 hover:bg-zinc-50'
+                }`}
+              >
+                <LayoutList size={13} /> Table
+              </button>
+              <button
+                onClick={() => setFolderView('graph')}
+                className={`flex items-center gap-1 px-3 py-1.5 font-medium transition-colors border-l border-zinc-200 ${
+                  folderView === 'graph'
+                    ? 'bg-zinc-800 text-white'
+                    : 'text-zinc-500 hover:bg-zinc-50'
+                }`}
+              >
+                <GitFork size={13} /> Graph
+              </button>
+            </div>
+          )}
+        </div>
+
         {/* Task list panel — hidden on mobile when a task is selected */}
         <div
           className={`flex-col overflow-hidden flex-shrink-0
                       ${selectedTask ? 'hidden md:flex' : 'flex flex-1 md:flex-shrink-0 md:flex-none'}`}
           style={isMobileLayout ? undefined : { height: listHeight }}
         >
-
-          {/* Header */}
-          <div className="px-4 py-3 border-b border-zinc-200 flex items-center gap-2 flex-shrink-0">
-            {/* Mobile: back button when task selected */}
-            {selectedTask && (
-              <button
-                onClick={() => setSelectedTask(null)}
-                className="md:hidden flex items-center gap-1 text-indigo-500 hover:text-indigo-700
-                           text-sm font-medium mr-1"
-              >
-                <ChevronLeft size={16} />
-              </button>
-            )}
-            {/* Mobile: hamburger when no task selected */}
-            {!selectedTask && (
-              <button
-                onClick={() => setSidebarOpen(true)}
-                className="md:hidden flex items-center justify-center w-8 h-8 rounded-md
-                           text-zinc-500 hover:bg-zinc-100 transition-colors mr-1"
-              >
-                <Menu size={18} />
-              </button>
-            )}
-            <h2 className="text-xl font-semibold text-zinc-800 tracking-tight">
-              {selectedTask && isMobileLayout ? selectedTask.title : viewHeading}
-            </h2>
-            <span className={`ml-1 text-xs text-zinc-400 font-mono transition-opacity duration-200
-                             ${current.loading ? 'opacity-100' : 'opacity-0'}`}>
-              ↻
-            </span>
-            {/* Table / Graph toggle — folder view only */}
-            {view === 'folder' && (
-              <div className="ml-auto flex items-center rounded-md border border-zinc-200 overflow-hidden text-xs">
-                <button
-                  onClick={() => setFolderView('table')}
-                  className={`px-3 py-1.5 font-medium transition-colors ${
-                    folderView === 'table'
-                      ? 'bg-zinc-800 text-white'
-                      : 'text-zinc-500 hover:bg-zinc-50'
-                  }`}
-                >
-                  <LayoutList size={13} /> Table
-                </button>
-                <button
-                  onClick={() => setFolderView('graph')}
-                  className={`px-3 py-1.5 font-medium transition-colors border-l border-zinc-200 ${
-                    folderView === 'graph'
-                      ? 'bg-zinc-800 text-white'
-                      : 'text-zinc-500 hover:bg-zinc-50'
-                  }`}
-                >
-                  <GitFork size={13} /> Graph
-                </button>
-              </div>
-            )}
-          </div>
 
           {/* Folder goal banner */}
           {view === 'folder' && selectedFolder && (
