@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { CheckCircle2, Inbox } from 'lucide-react'
 import type { ClientTask } from '@/types/client'
 import { TaskTableRow } from './TaskTableRow'
 import { TaskTreeModal } from './TaskTreeModal'
@@ -63,17 +64,22 @@ export function TaskTable({
   // ── Empty ─────────────────────────────────────────────────────────────────
   if (tasks.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center h-full py-16 text-center">
+      <div className="flex flex-col items-center justify-center h-full py-16 text-center gap-3">
         {view === 'inbox' ? (
           <>
-            <span className="text-4xl mb-3">🎉</span>
-            <p className="text-sm font-medium text-zinc-600">Inbox zero</p>
-            <p className="text-xs text-zinc-400 mt-1">Nothing left to process.</p>
+            <CheckCircle2 size={36} className="text-zinc-200" strokeWidth={1.25} />
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-zinc-500">Inbox zero</p>
+              <p className="text-xs text-zinc-400">Nothing left to process. Nice work.</p>
+            </div>
           </>
         ) : (
           <>
-            <span className="text-4xl mb-3">📭</span>
-            <p className="text-sm text-zinc-400">Nothing done yet.</p>
+            <Inbox size={36} className="text-zinc-200" strokeWidth={1.25} />
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-zinc-500">Nothing here yet</p>
+              <p className="text-xs text-zinc-400">Tasks you complete will appear here.</p>
+            </div>
           </>
         )}
       </div>

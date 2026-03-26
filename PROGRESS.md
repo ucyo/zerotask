@@ -121,7 +121,8 @@
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (116/116 pass)
 - [x] M13.5: Iconography — lucide-react installed; all emoji replaced with SVG in Sidebar, TaskActions, MoveFolderPopover, SnoozedListItem, NextTable, TaskDetail, Layout
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (116/116 pass)
-- [ ] M13.6: Empty states — right panel empty state redesign, inbox empty state consistency check
+- [x] M13.6: Empty states — TaskDetailEmpty redesigned with ClipboardList icon + heading + keyboard shortcut hint; TaskTable empty states use CheckCircle2/Inbox SVG icons instead of emoji
+  - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (116/116 pass)
 - [ ] M13.7: Mobile responsive layout — hamburger menu, full-width task list, list↔detail navigation on mobile
 
 Source: Refactoring UI audit — 17 suggestions covering color, hierarchy, depth, icons, empty states, and mobile layout.

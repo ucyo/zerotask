@@ -429,8 +429,8 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M13.6 - Empty states
-- [ ] Redesign the right detail panel empty state in `Layout.tsx` / `TaskDetail.tsx` — replace the two lines of near-invisible grey text ("No task selected / Click a task to view details") with: a centered Lucide icon (e.g. `ClipboardList`) at 48px in a muted color, a slightly larger heading ("Nothing selected"), a softer subline ("Pick a task from the list, or press `c` to create one"), all at a visible but non-competing grey
-- [ ] Verify the existing inbox empty state ("Inbox zero 🎉" in `TaskTable.tsx`) is styled consistently with the new empty state language and icon approach — update if it looks out of place after M13.1–M13.5 changes
+- [x] Redesign the right detail panel empty state in `Layout.tsx` / `TaskDetail.tsx` — replace the two lines of near-invisible grey text ("No task selected / Click a task to view details") with: a centered Lucide icon (e.g. `ClipboardList`) at 48px in a muted color, a slightly larger heading ("Nothing selected"), a softer subline ("Pick a task from the list, or press `c` to create one"), all at a visible but non-competing grey
+- [x] Verify the existing inbox empty state ("Inbox zero 🎉" in `TaskTable.tsx`) is styled consistently with the new empty state language and icon approach — update if it looks out of place after M13.1–M13.5 changes
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M13.7 - Mobile responsive layout

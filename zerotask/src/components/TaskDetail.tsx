@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { Clock, Folder } from 'lucide-react'
+import { Clock, Folder, ClipboardList } from 'lucide-react'
 import type { ClientTask } from '@/types/client'
 import { TaskActions } from './TaskActions'
 import { useTags } from '@/hooks/useTags'
@@ -311,9 +311,16 @@ export function TaskDetail({ task, onUpdate, onDone }: Props) {
 
 export function TaskDetailEmpty() {
   return (
-    <div className="h-full flex flex-col items-center justify-center gap-2 text-center">
-      <p className="text-zinc-300 text-sm select-none">No task selected</p>
-      <p className="text-zinc-200 text-xs select-none">Click a task to view details</p>
+    <div className="h-full flex flex-col items-center justify-center gap-3 text-center px-8">
+      <ClipboardList size={40} className="text-zinc-200" strokeWidth={1.25} />
+      <div className="space-y-1">
+        <p className="text-zinc-500 text-sm font-medium select-none">Nothing selected</p>
+        <p className="text-zinc-400 text-xs select-none leading-relaxed">
+          Pick a task from the list, or press{' '}
+          <kbd className="bg-zinc-100 text-zinc-500 rounded px-1 py-0.5 font-mono text-[10px]">c</kbd>
+          {' '}to create one
+        </p>
+      </div>
     </div>
   )
 }
