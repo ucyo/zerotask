@@ -9,7 +9,7 @@
 - ✅ M13.4: Polish — `border-l-4 border-l-amber-400` on snooze banner; `border-l-2 border-indigo-400` on active nav items (border-transparent on inactive for stable layout); row transitions bumped to duration-150 in TaskTableRow, NextTable, SnoozedListItem; section spacing/ghost button/wordmark done in M13.1
 - ✅ M13.5: Iconography — `lucide-react` installed; Sidebar nav: Inbox/Clock/CheckCircle/Zap/Folder/Tag icons; section labels get tiny icon prefixes; PenLine on New task, FolderPlus on New folder, Pencil/Trash2 on folder CRUD; TaskActions: CheckCircle2/Bell/CornerDownLeft/Folder/CheckCheck; MoveFolderPopover: Inbox/Folder; SnoozedListItem: Clock/Folder; NextTable: Folder; TaskDetail: Clock/Folder; Layout: Bell on banner, LayoutList/GitFork on table/graph toggle
 - ✅ M13.6: Empty states — TaskDetailEmpty: ClipboardList icon (40px, strokeWidth 1.25) + "Nothing selected" heading + "Pick a task… or press c" subline with inline kbd; TaskTable: emoji replaced with CheckCircle2 (inbox zero) and Inbox (done/tag) SVG icons at consistent size/stroke
-- M13.7: Mobile — hamburger sidebar, full-width task list, list↔detail navigation, 44px touch targets
+- ✅ M13.7: Mobile — sidebar hidden on mobile (md:hidden/md:flex), hamburger (Menu icon) opens slide-in drawer overlay with backdrop dismiss; back button (ChevronLeft) when task selected; task list fills full screen on mobile (flex-1, no fixed height), hidden when task selected; detail panel fills full screen when task selected; CREATED column hidden on mobile (hidden md:table-cell); row padding py-2.5→py-3 for 44px touch targets
 
 ### Added (resizable panels)
 - `src/hooks/useDragResize.ts` — generic drag-resize hook returning `[size, onMouseDown]`; clamps to min/max, prevents text selection during drag

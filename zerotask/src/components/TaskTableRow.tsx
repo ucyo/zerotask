@@ -26,7 +26,7 @@ export function TaskTableRow({ task, selected, onSelect, onOpenTree }: Props) {
       `}
     >
       {/* Title + description snippet */}
-      <td className="px-4 py-2.5 min-w-0">
+      <td className="px-4 py-3 min-w-0">
         <div className="flex items-center gap-1.5 group/title">
           <p className={`text-sm font-semibold truncate leading-snug flex-1
             ${selected ? 'text-indigo-900' : 'text-zinc-800'}`}>
@@ -69,8 +69,8 @@ export function TaskTableRow({ task, selected, onSelect, onOpenTree }: Props) {
         )}
       </td>
 
-      {/* Created */}
-      <td className="px-3 py-2.5 w-28 whitespace-nowrap">
+      {/* Created — hidden on mobile */}
+      <td className="hidden md:table-cell px-3 py-2.5 w-28 whitespace-nowrap">
         <span className="text-xs text-zinc-400 font-mono">
           {formatDate(task.createdAt)}
         </span>

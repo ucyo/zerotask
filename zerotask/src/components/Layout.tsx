@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Bell, LayoutList, GitFork } from 'lucide-react'
+import { Bell, LayoutList, GitFork, Menu, X, ChevronLeft } from 'lucide-react'
 import { Sidebar } from './Sidebar'
 import { TaskTable } from './TaskTable'
 import { SortableHeader, type SortCol, type SortDir } from './SortableHeader'
@@ -40,6 +40,35 @@ export function Layout() {
   // Resizable panels
   const [sidebarWidth,  onSidebarMouseDown] = useDragResize(208, 160, 480)
   const [listHeight,    onListMouseDown]    = useDragResize(320, 150, 700)
+
+  // Mobile state
+  const [sidebarOpen,    setSidebarOpen]    = useState(false)
+  const [isMobileLayout, setIsMobileLayout] = useState(false)
+
+  useEffect(() => {
+    const mql = window.matchMedia('(max-width: 767px)')
+    setIsMobileLayout(mql.matches)
+    const handler = (e: MediaQueryListEvent) => {
+      setIsMobileLayout(e.matches)
+      if (!e.matches) setSidebarOpen(false)
+    }
+    mql.addEventListener('change', handler)
+    return () => mql.removeEventListener('change', handler)
+  }, [])
+
+  // On mobile, close sidebar when view changes
+  function handleViewChangeMobile(next: 'inbox' | 'done' | 'snoozed' | 'next') {
+    handleViewChange(next)
+    setSidebarOpen(false)
+  }
+  function handleTagSelectMobile(name: string) {
+    handleTagSelect(name)
+    setSidebarOpen(false)
+  }
+  function handleFolderSelectMobile(folder: ClientFolder) {
+    handleFolderSelect(folder)
+    setSidebarOpen(false)
+  }
 
   // Folder modal state
   const [folderModalOpen,   setFolderModalOpen]   = useState(false)
@@ -274,36 +303,63 @@ export function Layout() {
     : view === 'folder'   ? (selectedFolder?.name ?? 'Folder')
     : 'Done'
 
+  const sidebarProps = {
+    view, tags, folders, folderTaskCounts, deleteConfirmId,
+    selectedTag, selectedFolderId,
+    inboxCount: inbox.tasks.length,
+    doneCount: done.tasks.length,
+    snoozedCount: snoozed.tasks.length,
+    onFolderEdit: handleFolderEdit,
+    onFolderDelete: handleFolderDelete,
+    onFolderCreate: handleFolderCreate,
+    onCompose: () => setShowCapture(true),
+  }
+
   return (
     <div className="flex h-screen overflow-hidden bg-white">
 
-      {/* ── Sidebar + resize handle ──────────────────── */}
-      <div className="flex flex-shrink-0 h-full shadow-[2px_0_8px_rgba(0,0,0,0.18)]" style={{ width: sidebarWidth }}>
+      {/* ── Mobile sidebar overlay ───────────────────── */}
+      {sidebarOpen && (
+        <div className="md:hidden fixed inset-0 z-40 flex">
+          {/* Backdrop */}
+          <div
+            className="absolute inset-0 bg-black/50"
+            onClick={() => setSidebarOpen(false)}
+          />
+          {/* Drawer */}
+          <div className="relative z-10 w-72 h-full shadow-xl flex-shrink-0">
+            <Sidebar
+              {...sidebarProps}
+              onViewChange={handleViewChangeMobile}
+              onTagSelect={handleTagSelectMobile}
+              onFolderSelect={handleFolderSelectMobile}
+            />
+          </div>
+          {/* Close button */}
+          <button
+            onClick={() => setSidebarOpen(false)}
+            className="absolute top-3 left-[calc(18rem+8px)] z-20
+                       p-1.5 rounded-full bg-white/10 text-white hover:bg-white/20"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
+
+      {/* ── Desktop sidebar + resize handle ──────────── */}
+      <div className="hidden md:flex flex-shrink-0 h-full shadow-[2px_0_8px_rgba(0,0,0,0.18)]" style={{ width: sidebarWidth }}>
         <Sidebar
-          view={view}
+          {...sidebarProps}
           onViewChange={handleViewChange}
-          selectedTag={selectedTag}
           onTagSelect={handleTagSelect}
-          tags={tags}
-          selectedFolderId={selectedFolderId}
           onFolderSelect={handleFolderSelect}
-          onFolderEdit={handleFolderEdit}
-          onFolderDelete={handleFolderDelete}
-          onFolderCreate={handleFolderCreate}
-          folders={folders}
-          folderTaskCounts={folderTaskCounts}
-          deleteConfirmId={deleteConfirmId}
-          inboxCount={inbox.tasks.length}
-          doneCount={done.tasks.length}
-          snoozedCount={snoozed.tasks.length}
-          onCompose={() => setShowCapture(true)}
         />
       </div>
 
-      {/* Sidebar drag handle */}
+      {/* Sidebar drag handle — desktop only */}
       <div
         onMouseDown={e => onSidebarMouseDown(e, 'x')}
-        className="w-1 flex-shrink-0 h-full bg-zinc-200 hover:bg-indigo-400
+        className="hidden md:block w-1 flex-shrink-0 h-full bg-zinc-200 hover:bg-indigo-400
                    cursor-col-resize transition-colors duration-150 group"
         title="Drag to resize sidebar"
       />
@@ -311,16 +367,37 @@ export function Layout() {
       {/* ── Right side ───────────────────────────────── */}
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
 
-        {/* Task list panel */}
+        {/* Task list panel — hidden on mobile when a task is selected */}
         <div
-          className="flex flex-col overflow-hidden flex-shrink-0"
-          style={{ height: listHeight }}
+          className={`flex-col overflow-hidden flex-shrink-0
+                      ${selectedTask ? 'hidden md:flex' : 'flex flex-1 md:flex-shrink-0 md:flex-none'}`}
+          style={isMobileLayout ? undefined : { height: listHeight }}
         >
 
           {/* Header */}
           <div className="px-4 py-3 border-b border-zinc-200 flex items-center gap-2 flex-shrink-0">
+            {/* Mobile: back button when task selected */}
+            {selectedTask && (
+              <button
+                onClick={() => setSelectedTask(null)}
+                className="md:hidden flex items-center gap-1 text-indigo-500 hover:text-indigo-700
+                           text-sm font-medium mr-1"
+              >
+                <ChevronLeft size={16} />
+              </button>
+            )}
+            {/* Mobile: hamburger when no task selected */}
+            {!selectedTask && (
+              <button
+                onClick={() => setSidebarOpen(true)}
+                className="md:hidden flex items-center justify-center w-8 h-8 rounded-md
+                           text-zinc-500 hover:bg-zinc-100 transition-colors mr-1"
+              >
+                <Menu size={18} />
+              </button>
+            )}
             <h2 className="text-xl font-semibold text-zinc-800 tracking-tight">
-              {viewHeading}
+              {selectedTask && isMobileLayout ? selectedTask.title : viewHeading}
             </h2>
             <span className={`ml-1 text-xs text-zinc-400 font-mono transition-opacity duration-200
                              ${current.loading ? 'opacity-100' : 'opacity-0'}`}>
@@ -421,7 +498,7 @@ export function Layout() {
                     <tr className="border-b border-zinc-200 bg-white">
                       <SortableHeader col="title"     label="Title"    activeCol={sortCol} activeDir={sortDir} onClick={handleSort} />
                       <th className="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500 w-32">Tags</th>
-                      <SortableHeader col="createdAt" label="Created"  activeCol={sortCol} activeDir={sortDir} onClick={handleSort} width="w-28" />
+                      <SortableHeader col="createdAt" label="Created"  activeCol={sortCol} activeDir={sortDir} onClick={handleSort} width="hidden md:table-cell w-28" />
                       <SortableHeader col="updatedAt" label="Modified" activeCol={sortCol} activeDir={sortDir} onClick={handleSort} width="w-28" />
                     </tr>
                   )}
@@ -431,16 +508,22 @@ export function Layout() {
           </div>
         </div>
 
-        {/* Vertical drag handle */}
+        {/* Vertical drag handle — desktop only */}
         <div
           onMouseDown={e => onListMouseDown(e, 'y')}
-          className="h-1 flex-shrink-0 w-full bg-zinc-200 hover:bg-indigo-400
+          className="hidden md:block h-1 flex-shrink-0 w-full bg-zinc-200 hover:bg-indigo-400
                      cursor-row-resize transition-colors duration-150"
           title="Drag to resize panels"
         />
 
         {/* ── Detail panel ─────────────────────────────── */}
-        <div className="flex-1 overflow-hidden bg-white min-h-0">
+        {/* On mobile: only shown when a task is selected (fills screen).
+            On desktop: always visible as the bottom pane. */}
+        <div className={`overflow-hidden bg-white min-h-0
+                         ${selectedTask
+                           ? 'flex flex-col flex-1'
+                           : 'hidden md:flex md:flex-col md:flex-1'
+                         }`}>
           {selectedTask ? (
             <TaskDetail
               task={selectedTask}

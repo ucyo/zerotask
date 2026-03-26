@@ -72,7 +72,7 @@ export function NextTable({ items, selectedId, onSelect, loading }: Props) {
                   ${selected ? 'bg-indigo-50' : 'hover:bg-zinc-50'}`}
               >
                 {/* Title + snippet */}
-                <td className="px-4 py-2.5 min-w-0">
+                <td className="px-4 py-3 min-w-0">
                   <div className="flex items-center gap-1.5 group/title">
                     {/* Depth indent hint */}
                     {depth > 0 && (

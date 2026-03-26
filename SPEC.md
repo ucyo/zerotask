@@ -434,10 +434,10 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M13.7 - Mobile responsive layout
-- [ ] Add a hamburger/menu button to the top of the main content area visible only on viewports below `md` (768px) — clicking it toggles the sidebar open/closed as an overlay or slide-in drawer
-- [ ] Hide the sidebar by default on mobile (`hidden md:flex` on the sidebar container) — on mobile, the sidebar must not share horizontal space with the task list
-- [ ] Make the task list full-width on mobile — on `md:` and above, restore the three-panel layout; below `md:`, the task list occupies the full viewport width
-- [ ] Implement mobile navigation between list and detail: tapping a task row on mobile navigates to a full-screen detail view; a back button/chevron returns to the list — the detail panel must not attempt to coexist with the list on narrow screens
-- [ ] Ensure the sidebar can be dismissed on mobile by tapping the overlay backdrop or pressing Escape
-- [ ] Verify tag chips, action buttons, and form inputs all have touch targets of at least 44px height on mobile
+- [x] Add a hamburger/menu button to the top of the main content area visible only on viewports below `md` (768px) — clicking it toggles the sidebar open/closed as an overlay or slide-in drawer
+- [x] Hide the sidebar by default on mobile (`hidden md:flex` on the sidebar container) — on mobile, the sidebar must not share horizontal space with the task list
+- [x] Make the task list full-width on mobile — on `md:` and above, restore the three-panel layout; below `md:`, the task list occupies the full viewport width
+- [x] Implement mobile navigation between list and detail: tapping a task row on mobile navigates to a full-screen detail view; a back button/chevron returns to the list — the detail panel must not attempt to coexist with the list on narrow screens
+- [x] Ensure the sidebar can be dismissed on mobile by tapping the overlay backdrop or pressing Escape
+- [x] Verify tag chips, action buttons, and form inputs all have touch targets of at least 44px height on mobile
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->

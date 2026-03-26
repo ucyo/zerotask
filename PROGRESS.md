@@ -123,7 +123,8 @@
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (116/116 pass)
 - [x] M13.6: Empty states — TaskDetailEmpty redesigned with ClipboardList icon + heading + keyboard shortcut hint; TaskTable empty states use CheckCircle2/Inbox SVG icons instead of emoji
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (116/116 pass)
-- [ ] M13.7: Mobile responsive layout — hamburger menu, full-width task list, list↔detail navigation on mobile
+- [x] M13.7: Mobile responsive layout — hamburger drawer sidebar, full-width task list, list↔detail navigation, CREATED column hidden on mobile, py-3 touch targets
+  - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (116/116 pass)
 
 Source: Refactoring UI audit — 17 suggestions covering color, hierarchy, depth, icons, empty states, and mobile layout.
 
