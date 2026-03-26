@@ -119,7 +119,8 @@
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (116/116 pass)
 - [x] M13.4: Layout, spacing & component polish — section spacing pt-4 (M13.1), ghost New folder button (M13.1), amber border-l-4 on snooze banner, indigo border-l-2 on active nav items, two-color wordmark (M13.1), duration-150 on all task rows
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (116/116 pass)
-- [ ] M13.5: Iconography — install lucide-react, replace all emoji icons with SVG throughout
+- [x] M13.5: Iconography — lucide-react installed; all emoji replaced with SVG in Sidebar, TaskActions, MoveFolderPopover, SnoozedListItem, NextTable, TaskDetail, Layout
+  - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (116/116 pass)
 - [ ] M13.6: Empty states — right panel empty state redesign, inbox empty state consistency check
 - [ ] M13.7: Mobile responsive layout — hamburger menu, full-width task list, list↔detail navigation on mobile
 

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
+import { Bell, LayoutList, GitFork } from 'lucide-react'
 import { Sidebar } from './Sidebar'
 import { TaskTable } from './TaskTable'
 import { SortableHeader, type SortCol, type SortDir } from './SortableHeader'
@@ -336,7 +337,7 @@ export function Layout() {
                       : 'text-zinc-500 hover:bg-zinc-50'
                   }`}
                 >
-                  ☰ Table
+                  <LayoutList size={13} /> Table
                 </button>
                 <button
                   onClick={() => setFolderView('graph')}
@@ -346,7 +347,7 @@ export function Layout() {
                       : 'text-zinc-500 hover:bg-zinc-50'
                   }`}
                 >
-                  ⬡ Graph
+                  <GitFork size={13} /> Graph
                 </button>
               </div>
             )}
@@ -364,7 +365,7 @@ export function Layout() {
           {/* Resurface banner */}
           {showBanner && (
             <div className="flex items-center gap-2 px-4 py-2 bg-amber-50 border-b border-amber-100 border-l-4 border-l-amber-400 text-xs text-amber-700 flex-shrink-0">
-              <span>🔔</span>
+              <Bell size={12} />
               <span className="flex-1">
                 {resurfaced.length === 1
                   ? '1 task returned from snooze'

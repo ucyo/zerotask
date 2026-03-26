@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { Clock, Folder } from 'lucide-react'
 import type { ClientTask } from '@/types/client'
 import { TaskActions } from './TaskActions'
 import { useTags } from '@/hooks/useTags'
@@ -270,7 +271,7 @@ export function TaskDetail({ task, onUpdate, onDone }: Props) {
               Snoozed
             </span>
             <span className="text-sm text-zinc-500 flex items-center gap-1">
-              🕐 Until {new Date(task.snoozeUntil).toLocaleDateString('en-GB', {
+              <Clock size={13} /> Until {new Date(task.snoozeUntil).toLocaleDateString('en-GB', {
                 day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
               })}
             </span>
@@ -284,7 +285,7 @@ export function TaskDetail({ task, onUpdate, onDone }: Props) {
           </span>
           <span className="text-xs text-zinc-500 flex items-center gap-1">
             {currentFolder
-              ? <><span>📁</span>{currentFolder.name}</>
+              ? <><Folder size={13} />{currentFolder.name}</>
               : <span className="text-zinc-300">Inbox</span>
             }
           </span>

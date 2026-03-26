@@ -1,5 +1,7 @@
 'use client'
 
+import React from 'react'
+import { Inbox, Clock, CheckCircle, Zap, FolderPlus, Folder, Tag, PenLine, Pencil, Trash2 } from 'lucide-react'
 import type { TagInfo } from '@/hooks/useTags'
 import type { ClientFolder } from '@/types/client'
 
@@ -60,7 +62,7 @@ export function Sidebar({
                      bg-indigo-500 hover:bg-indigo-400 text-white text-sm font-medium
                      shadow-sm transition-colors duration-75"
         >
-          <span className="text-base leading-none">✏</span>
+          <PenLine size={14} />
           New task
         </button>
         <button
@@ -69,7 +71,7 @@ export function Sidebar({
                      border border-[#2a2736] text-[#9d98ae] hover:bg-[#211f28] hover:text-[#c4bfd4]
                      text-sm font-medium transition-colors duration-75"
         >
-          <span className="text-xs leading-none">📁</span>
+          <FolderPlus size={14} />
           New folder
         </button>
       </div>
@@ -81,32 +83,35 @@ export function Sidebar({
           count={inboxCount}
           active={view === 'inbox'}
           onClick={() => onViewChange('inbox')}
+          icon={<Inbox size={14} />}
         />
         <NavItem
           label="Snoozed"
           count={snoozedCount}
           active={view === 'snoozed'}
           onClick={() => onViewChange('snoozed')}
-          icon="🕐"
+          icon={<Clock size={14} />}
         />
         <NavItem
           label="Done"
           count={doneCount}
           active={view === 'done'}
           onClick={() => onViewChange('done')}
+          icon={<CheckCircle size={14} />}
         />
         <NavItem
           label="Next"
           count={0}
           active={view === 'next'}
           onClick={() => onViewChange('next')}
-          icon="⚡"
+          icon={<Zap size={14} />}
         />
 
         {/* Folders section */}
         {folders.length > 0 && (
           <>
-            <div className="pt-4 pb-1 px-3">
+            <div className="pt-4 pb-1 px-3 flex items-center gap-1.5">
+              <Folder size={11} className="text-[#6b6480]" />
               <span className="text-xs font-semibold uppercase tracking-wider text-[#6b6480]">
                 Folders
               </span>
@@ -129,7 +134,8 @@ export function Sidebar({
         {/* Tags section */}
         {tags.length > 0 && (
           <>
-            <div className="pt-4 pb-1 px-3">
+            <div className="pt-4 pb-1 px-3 flex items-center gap-1.5">
+              <Tag size={11} className="text-[#6b6480]" />
               <span className="text-xs font-semibold uppercase tracking-wider text-[#6b6480]">
                 Tags
               </span>
@@ -169,7 +175,7 @@ function NavItem({
   count:   number
   active:  boolean
   onClick: () => void
-  icon?:   string
+  icon?:   React.ReactNode
 }) {
   return (
     <button
@@ -183,7 +189,7 @@ function NavItem({
         }
       `}
     >
-      {icon && <span className="text-xs">{icon}</span>}
+      {icon && <span className="flex-shrink-0">{icon}</span>}
       <span className="flex-1 font-medium truncate">{label}</span>
       {count > 0 && (
         <span className={`
@@ -231,7 +237,7 @@ function FolderNavItem({
       `}
       onClick={onClick}
     >
-      <span className="text-xs leading-none flex-shrink-0">📁</span>
+      <Folder size={13} className="flex-shrink-0 opacity-70" />
       <span className="flex-1 font-medium truncate">{folder.name}</span>
       {/* Confirm state: prominent red pill */}
       {confirmingDelete && (
@@ -241,7 +247,7 @@ function FolderNavItem({
                      bg-red-500 text-white text-xs font-semibold animate-pulse"
           title="Click to confirm deletion"
         >
-          🗑 Delete?
+          <Trash2 size={10} /> Delete?
         </button>
       )}
       {/* Edit / delete icons — only visible on hover, hidden while confirming */}
@@ -252,14 +258,14 @@ function FolderNavItem({
             className="p-0.5 rounded hover:text-white"
             title="Edit folder"
           >
-            ✏
+            <Pencil size={12} />
           </button>
           <button
             onClick={e => { e.stopPropagation(); onDelete() }}
             className="p-0.5 rounded hover:text-red-400"
             title="Delete folder"
           >
-            🗑
+            <Trash2 size={12} />
           </button>
         </span>
       )}

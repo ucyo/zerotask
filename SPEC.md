@@ -420,12 +420,12 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M13.5 - Iconography
-- [ ] Install a consistent SVG icon library — recommended: `lucide-react` (already commonly used with Tailwind; tree-shakeable; consistent 24px / 1.5px stroke weight)
-- [ ] Replace all emoji icons in `Sidebar.tsx` navigation with Lucide SVG icons — Inbox → `Inbox`, Snoozed → `Clock`, Done → `CheckCircle`, Next → `Zap`, Folders section → `Folder`, Tags section → `Tag`
-- [ ] Replace the ✏️ emoji in the "New task" button with a Lucide `PenLine` icon
-- [ ] Replace the 📁 emoji in the "New folder" button with a Lucide `FolderPlus` icon
-- [ ] Replace the action button emojis in `TaskActions.tsx` (Done, Snooze, Move, Follow-up) with matching Lucide icons
-- [ ] Replace the folder 📁, pencil ✏, trash 🗑 emoji used inline in folder rows in `Sidebar.tsx` with Lucide `Folder`, `Pencil`, `Trash2` icons — ensures consistent sizing and color control
+- [x] Install a consistent SVG icon library — recommended: `lucide-react` (already commonly used with Tailwind; tree-shakeable; consistent 24px / 1.5px stroke weight)
+- [x] Replace all emoji icons in `Sidebar.tsx` navigation with Lucide SVG icons — Inbox → `Inbox`, Snoozed → `Clock`, Done → `CheckCircle`, Next → `Zap`, Folders section → `Folder`, Tags section → `Tag`
+- [x] Replace the ✏️ emoji in the "New task" button with a Lucide `PenLine` icon
+- [x] Replace the 📁 emoji in the "New folder" button with a Lucide `FolderPlus` icon
+- [x] Replace the action button emojis in `TaskActions.tsx` (Done, Snooze, Move, Follow-up) with matching Lucide icons
+- [x] Replace the folder 📁, pencil ✏, trash 🗑 emoji used inline in folder rows in `Sidebar.tsx` with Lucide `Folder`, `Pencil`, `Trash2` icons — ensures consistent sizing and color control
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M13.6 - Empty states

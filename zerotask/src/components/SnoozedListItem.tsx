@@ -1,5 +1,6 @@
 'use client'
 
+import { Clock, Folder } from 'lucide-react'
 import type { ClientTask } from '@/types/client'
 
 type Props = {
@@ -27,7 +28,7 @@ export function SnoozedListItem({ task, selected, onSelect, folderName }: Props)
     >
       {/* Resurface date — primary, prominent */}
       <div className={`flex items-center gap-1.5 text-sm font-semibold ${urgency} mb-1`}>
-        <span>🕐</span>
+        <Clock size={13} />
         <span>{label}</span>
       </div>
 
@@ -60,7 +61,7 @@ export function SnoozedListItem({ task, selected, onSelect, folderName }: Props)
             <span className="text-xs font-medium px-1.5 py-0.5 rounded-full
                              bg-indigo-100 text-indigo-700 leading-none
                              flex items-center gap-0.5">
-              <span className="text-[10px]">📁</span>{folderName}
+              <Folder size={10} />{folderName}
             </span>
           )}
         </div>

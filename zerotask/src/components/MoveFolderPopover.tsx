@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { Inbox, Folder } from 'lucide-react'
 import { useFolders } from '@/hooks/useFolders'
 
 type Props = {
@@ -56,7 +57,7 @@ export function MoveFolderPopover({ taskId, onMoved, onClose }: Props) {
               className="w-full text-left px-3 py-2 hover:bg-indigo-50 text-zinc-700
                          hover:text-indigo-700 transition-colors flex items-center gap-2"
             >
-              <span>📥</span> Inbox
+              <Inbox size={12} /> Inbox
             </button>
           </li>
           {folders.length > 0 && (
@@ -69,7 +70,7 @@ export function MoveFolderPopover({ taskId, onMoved, onClose }: Props) {
                 className="w-full text-left px-3 py-2 hover:bg-indigo-50 text-zinc-700
                            hover:text-indigo-700 transition-colors flex items-center gap-2"
               >
-                <span>📁</span>
+                <Folder size={12} />
                 <span className="truncate">{f.name}</span>
               </button>
             </li>

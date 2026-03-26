@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { CheckCircle2, Bell, CornerDownLeft, Folder, CheckCheck } from 'lucide-react'
 import { SnoozePopover } from './SnoozePopover'
 import { FollowUpModal } from './FollowUpModal'
 import { MoveFolderPopover } from './MoveFolderPopover'
@@ -48,11 +49,10 @@ export function TaskActions({ task, onDone, onUpdate }: Props) {
         <ActionButton
           onClick={markDone}
           disabled={busy}
-          active={false}
           title="Mark done (d)"
           className="text-green-700 hover:bg-green-50"
         >
-          ✓ Done
+          <CheckCircle2 size={13} /> Done
         </ActionButton>
       )}
 
@@ -62,11 +62,10 @@ export function TaskActions({ task, onDone, onUpdate }: Props) {
           <ActionButton
             onClick={() => setSnoozeOpen(o => !o)}
             disabled={busy}
-            active={snoozeOpen}
             title="Snooze (s)"
             className="text-zinc-600 hover:bg-zinc-100"
           >
-            🔔 Snooze
+            <Bell size={13} /> Snooze
           </ActionButton>
           {snoozeOpen && (
             <SnoozePopover
@@ -81,11 +80,10 @@ export function TaskActions({ task, onDone, onUpdate }: Props) {
       <ActionButton
         onClick={() => setFollowUpOpen(true)}
         disabled={busy}
-        active={false}
         title="Create follow-up (f)"
-        className="text-zinc-600 hover:bg-purple-50 hover:text-purple-700"
+        className="text-zinc-600 hover:bg-violet-50 hover:text-violet-700"
       >
-        ↩ Follow-up
+        <CornerDownLeft size={13} /> Follow-up
       </ActionButton>
 
       {/* Move to folder */}
@@ -93,11 +91,10 @@ export function TaskActions({ task, onDone, onUpdate }: Props) {
         <ActionButton
           onClick={() => setMoveOpen(o => !o)}
           disabled={busy}
-          active={moveOpen}
           title="Move to folder"
           className="text-zinc-600 hover:bg-zinc-100"
         >
-          📁 Move
+          <Folder size={13} /> Move
         </ActionButton>
         {moveOpen && (
           <MoveFolderPopover
@@ -110,8 +107,8 @@ export function TaskActions({ task, onDone, onUpdate }: Props) {
 
       {/* Done badge (when in done view) */}
       {isDone && (
-        <span className="text-xs text-green-600 font-medium px-2 py-1">
-          ✓ Completed
+        <span className="flex items-center gap-1 text-xs text-green-600 font-medium px-2 py-1">
+          <CheckCheck size={13} /> Completed
         </span>
       )}
 
@@ -131,12 +128,11 @@ export function TaskActions({ task, onDone, onUpdate }: Props) {
 // ─── Shared button ────────────────────────────────────────────────────────────
 
 function ActionButton({
-  children, onClick, disabled, active, title, className,
+  children, onClick, disabled, title, className,
 }: {
   children:  React.ReactNode
   onClick:   () => void
   disabled:  boolean
-  active:    boolean
   title:     string
   className: string
 }) {
@@ -146,9 +142,8 @@ function ActionButton({
       disabled={disabled}
       title={title}
       className={`
-        flex items-center gap-1 px-3 py-1.5 rounded text-xs font-medium
-        transition-colors duration-75 disabled:opacity-40
-        ${active ? '' : ''} ${className}
+        flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium
+        transition-colors duration-100 disabled:opacity-40 ${className}
       `}
     >
       {children}

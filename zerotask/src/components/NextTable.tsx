@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Folder } from 'lucide-react'
 import type { ClientNextTask, ClientTask } from '@/types/client'
 import { TaskTreeModal } from './TaskTreeModal'
 
@@ -105,7 +106,7 @@ export function NextTable({ items, selectedId, onSelect, loading }: Props) {
                   <span className="inline-flex items-center gap-1 text-xs font-medium
                                    px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700
                                    leading-none whitespace-nowrap max-w-full truncate">
-                    <span className="text-[10px]">📁</span>
+                    <Folder size={10} />
                     <span className="truncate">{folder.name}</span>
                   </span>
                 </td>
