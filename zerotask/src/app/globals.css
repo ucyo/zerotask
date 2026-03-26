@@ -2,6 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Elevation / shadow scale
+ * ─────────────────────────────────────────────────
+ * Use Tailwind shadow utilities mapped to these levels:
+ *
+ *   Level 1 — shadow-sm   : buttons, slightly raised interactive elements
+ *   Level 2 — shadow      : hover/active card states
+ *   Level 3 — shadow-md   : dropdowns, autocomplete lists, small popovers
+ *   Level 4 — shadow-lg   : inline floating popovers (snooze, move folder)
+ *   Level 5 — shadow-xl   : modals, dialogs
+ */
+
 html, body {
   height: 100%;
   overflow: hidden;

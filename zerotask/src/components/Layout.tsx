@@ -277,7 +277,7 @@ export function Layout() {
     <div className="flex h-screen overflow-hidden bg-white">
 
       {/* ── Sidebar + resize handle ──────────────────── */}
-      <div className="flex flex-shrink-0 h-full" style={{ width: sidebarWidth }}>
+      <div className="flex flex-shrink-0 h-full shadow-[2px_0_8px_rgba(0,0,0,0.18)]" style={{ width: sidebarWidth }}>
         <Sidebar
           view={view}
           onViewChange={handleViewChange}

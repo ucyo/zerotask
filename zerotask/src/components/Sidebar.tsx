@@ -58,7 +58,7 @@ export function Sidebar({
           onClick={onCompose}
           className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-md
                      bg-indigo-500 hover:bg-indigo-400 text-white text-sm font-medium
-                     transition-colors duration-75"
+                     shadow-sm transition-colors duration-75"
         >
           <span className="text-base leading-none">✏</span>
           New task

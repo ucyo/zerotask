@@ -43,7 +43,7 @@ export function MoveFolderPopover({ taskId, onMoved, onClose }: Props) {
     <div
       ref={ref}
       className="absolute top-full left-0 mt-1 z-20 w-52 bg-white border border-zinc-200
-                 rounded-lg shadow-lg overflow-hidden text-xs"
+                 rounded-lg shadow-md overflow-hidden text-xs"
     >
       {loading ? (
         <div className="px-3 py-2 text-zinc-400">Loading…</div>

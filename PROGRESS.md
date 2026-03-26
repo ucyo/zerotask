@@ -115,7 +115,8 @@
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (116/116 pass)
 - [x] M13.2: Typography & visual hierarchy — task title font-semibold, page heading text-xl tracking-tight, column headers keep tracking-wide uppercase
   - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (116/116 pass)
-- [ ] M13.3: Depth & elevation system — 5-level shadow scale, button/sidebar/popover shadows
+- [x] M13.3: Depth & elevation system — shadow scale documented in globals.css; shadow-sm on New task button; right-edge sidebar shadow; dropdowns normalised to shadow-md
+  - Gates: ✅ static | ✅ contract (n/a) | ✅ integration (116/116 pass)
 - [ ] M13.4: Layout, spacing & component polish — sidebar section separation, ghost "New folder" button, accent borders, wordmark, row transitions
 - [ ] M13.5: Iconography — install lucide-react, replace all emoji icons with SVG throughout
 - [ ] M13.6: Empty states — right panel empty state redesign, inbox empty state consistency check

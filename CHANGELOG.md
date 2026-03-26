@@ -5,7 +5,7 @@
 ### Planned (M13 - UI Polish & Visual Design)
 - ✅ M13.1: Color system — `indigo-500` primary throughout (buttons, selected rows, active nav badges, sort headers, drag handles, folder goal banner, FolderGraph root node, all modals/popovers); sidebar background `#16151a` with warm purple tint (`Zero`white/`Task`indigo-400 wordmark, `#2a2736` borders, `#211f28` hover, `#2e2b38` active); `gray-*` → `zinc-*` throughout all content-area components for consistent warm undertone; tag chips unified as `violet-100/700` everywhere
 - ✅ M13.2: Typography — task titles `font-semibold` in TaskTableRow + NextTable; page heading `text-xl font-semibold tracking-tight` (no longer uppercase small-caps); table column headers retain `uppercase tracking-wide` at `text-xs`
-- M13.3: Depth — 5-level CSS shadow scale, shadows on button/sidebar/popovers
+- ✅ M13.3: Depth — 5-level shadow scale documented in globals.css (sm→xl); shadow-sm on New task button; 2px right-edge shadow on sidebar container; dropdowns (MoveFolderPopover, tag autocomplete) normalised to shadow-md; modals remain shadow-xl/2xl
 - M13.4: Polish — sidebar section spacing, ghost "New folder" button, amber accent border on snooze banner, primary accent border on active nav item, two-color "ZeroTask" wordmark, row hover transitions
 - M13.5: Iconography — install `lucide-react`, replace all emoji icons with consistent SVG icons throughout
 - M13.6: Empty states — redesign right panel empty state with icon + heading + subline; audit inbox empty state

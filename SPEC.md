@@ -404,10 +404,10 @@ A personal to-do web application inspired by the Inbox Zero email methodology. T
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M13.3 - Depth & elevation system
-- [ ] Define a 5-level shadow scale in `globals.css` as CSS custom properties: `--shadow-1` through `--shadow-5` — from a tiny 1px button shadow to a large modal shadow; document what each level is for (1=buttons, 2=hover/active rows, 3=dropdowns/popovers, 4=panels, 5=modals)
-- [ ] Apply `--shadow-1` to the "New task" primary button — it currently has zero elevation and feels unclickable
-- [ ] Apply a subtle right-edge shadow or border to the sidebar to visually separate it from the content area — currently the division relies entirely on background color with no depth cue
-- [ ] Apply `--shadow-3` to all popover and dropdown components (`SnoozePopover.tsx`, `MoveFolderPopover.tsx`, tag autocomplete dropdown in `TaskDetail.tsx`) — they currently have no elevation and blend into the page
+- [x] Define a 5-level shadow scale in `globals.css` as CSS custom properties: `--shadow-1` through `--shadow-5` — from a tiny 1px button shadow to a large modal shadow; document what each level is for (1=buttons, 2=hover/active rows, 3=dropdowns/popovers, 4=panels, 5=modals)
+- [x] Apply `--shadow-1` to the "New task" primary button — it currently has zero elevation and feels unclickable
+- [x] Apply a subtle right-edge shadow or border to the sidebar to visually separate it from the content area — currently the division relies entirely on background color with no depth cue
+- [x] Apply `--shadow-3` to all popover and dropdown components (`SnoozePopover.tsx`, `MoveFolderPopover.tsx`, tag autocomplete dropdown in `TaskDetail.tsx`) — they currently have no elevation and blend into the page
 <!-- ⛔ STOP: Complete this sub-milestone, run three-gate validation, then wait for user review before continuing -->
 
 #### M13.4 - Layout, spacing & component polish

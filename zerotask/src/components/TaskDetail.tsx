@@ -223,7 +223,7 @@ export function TaskDetail({ task, onUpdate, onDone }: Props) {
             {/* Autocomplete dropdown */}
             {showSuggest && suggestions.length > 0 && (
               <ul className="absolute z-10 left-0 mt-1 w-48 bg-white border border-zinc-200
-                             rounded-lg shadow-lg overflow-hidden text-xs">
+                             rounded-lg shadow-md overflow-hidden text-xs">
                 {suggestions.map(s => (
                   <li key={s}>
                     <button
