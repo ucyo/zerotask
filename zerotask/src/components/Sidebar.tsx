@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { Inbox, Clock, CheckCircle, Zap, FolderPlus, Folder, Tag, PenLine, Pencil, Trash2, Plus } from 'lucide-react'
+import { Inbox, Clock, CheckCircle, Zap, Folder, Tag, PenLine, Pencil, Trash2, Plus } from 'lucide-react'
 import type { TagInfo } from '@/hooks/useTags'
 import type { ClientFolder } from '@/types/client'
 
@@ -54,8 +54,8 @@ export function Sidebar({
         </span>
       </div>
 
-      {/* Compose + New Folder buttons */}
-      <div className="px-3 pt-3 space-y-1.5">
+      {/* Compose button */}
+      <div className="px-3 pt-3">
         <button
           onClick={onCompose}
           className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-md
@@ -64,15 +64,6 @@ export function Sidebar({
         >
           <PenLine size={14} />
           New task
-        </button>
-        <button
-          onClick={onFolderCreate}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-md
-                     border border-[#2a2736] text-[#9d98ae] hover:bg-[#211f28] hover:text-[#c4bfd4]
-                     text-sm font-medium transition-colors duration-75"
-        >
-          <FolderPlus size={14} />
-          New folder
         </button>
       </div>
 
@@ -108,7 +99,7 @@ export function Sidebar({
         />
 
         {/* Folders section */}
-        <div className="pt-4 pb-1 px-3 flex items-center gap-1.5">
+        <div className="group/folders pt-4 pb-1 px-3 flex items-center gap-1.5">
           <Folder size={11} className="text-[#6b6480]" />
           <span className="text-xs font-semibold uppercase tracking-wider text-[#6b6480] flex-1">
             Folders
@@ -117,7 +108,8 @@ export function Sidebar({
             onClick={onFolderCreate}
             title="New folder"
             className="p-0.5 rounded text-[#6b6480] hover:text-[#c4bfd4] hover:bg-[#211f28]
-                       transition-colors duration-75"
+                       transition-colors duration-75
+                       opacity-0 group-hover/folders:opacity-100"
           >
             <Plus size={13} />
           </button>
